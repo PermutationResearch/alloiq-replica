@@ -10,6 +10,7 @@ stock_analysis.log
 *.bak-*
 serve.py
 requirements*.txt
+requirements/
 apps/
 config/
 data/
@@ -18,6 +19,7 @@ scripts/*.py
 scripts/*.sh
 scripts/*.plist
 tests/
+tools/
 data/cache/
 data/fundamentals/
 .DS_Store

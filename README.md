@@ -7,13 +7,13 @@ Local portfolio intelligence stack — Geoffrey Woo's AI-max portfolio tracker, 
 ```bash
 cd alloiq-replica   # repo folder name; product branding is Thelma Finance
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements/base.txt
 ./scripts/run-pipeline.sh postmarket all
-python3 serve.py
+python3 tools/serve-local.py
 # opens http://127.0.0.1:8080/portfolio
 ```
 
-Use the localhost URL from `python3 serve.py`, not `file:///.../public/dashboard.html`.
+Use the localhost URL from `python3 tools/serve-local.py`, not `file:///.../public/dashboard.html`.
 Pages fetch **`/data/latest.json`** and render client-side, so opening the raw HTML file skips the server behavior.
 
 ## Pipeline

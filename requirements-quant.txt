@@ -1,2 +1,0 @@
-# Quant analysis uses the same deps as requirements.txt (no Streamlit).
--r requirements.txt

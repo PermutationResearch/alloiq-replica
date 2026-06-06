@@ -1,0 +1,2 @@
+# Quant analysis uses the same deps as base.txt (no Streamlit).
+-r base.txt
