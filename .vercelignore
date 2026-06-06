@@ -14,7 +14,9 @@ apps/
 config/
 data/
 invest/
-scripts/
+scripts/*.py
+scripts/*.sh
+scripts/*.plist
 tests/
 data/cache/
 data/fundamentals/

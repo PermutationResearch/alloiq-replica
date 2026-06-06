@@ -58,3 +58,30 @@ alloiq-replica/
 ```
 
 For personal research — not investment advice.
+
+## yfinance MCP provider
+
+The repo includes a small MCP-compatible stdio server that wraps yfinance into
+decision-ready finance tools rather than raw endpoint calls.
+
+```bash
+python3 -m invest.mcp.yfinance_server --list-tools
+python3 -m invest.mcp.yfinance_server --call get_valuation_snapshot --args '{"ticker":"NVDA"}'
+```
+
+MCP command:
+
+```bash
+python3 -m invest.mcp.yfinance_server
+```
+
+Tools:
+
+- `get_valuation_snapshot`: valuation, quality, growth, balance-sheet risk,
+  price history, and factor-ready inputs for one ticker.
+- `compare_fundamentals`: multi-name snapshots plus cross-sectional 0-100 rank
+  scores for value, quality, growth, momentum, volatility, and liquidity.
+
+Structured prices and fundamentals stay sourced from yfinance. Web grounding is
+intentionally kept out of numeric fields and should only be used later for
+qualitative catalyst/risk notes.

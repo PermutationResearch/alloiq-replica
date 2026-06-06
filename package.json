@@ -1,0 +1,8 @@
+{
+  "name": "thelma-finance",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build": "node scripts/vercel-build.mjs"
+  }
+}
