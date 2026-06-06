@@ -5,11 +5,6 @@
   "outputDirectory": "public",
   "cleanUrls": true,
   "trailingSlash": false,
-  "functions": {
-    "api/index.py": {
-      "includeFiles": "public/**"
-    }
-  },
   "headers": [
     {
       "source": "/(.*).html",
@@ -32,8 +27,28 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/api/index"
+      "source": "/portfolio",
+      "destination": "/dashboard.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/dashboard.html"
+    },
+    {
+      "source": "/model-targets",
+      "destination": "/dashboard.html"
+    },
+    {
+      "source": "/risk-model",
+      "destination": "/dashboard.html"
+    },
+    {
+      "source": "/ai-thesis-core",
+      "destination": "/ai-thesis-core.html"
+    },
+    {
+      "source": "/symbol/:ticker",
+      "destination": "/symbol.html"
     }
   ]
 }
