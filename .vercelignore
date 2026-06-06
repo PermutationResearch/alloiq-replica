@@ -8,6 +8,14 @@ __pycache__/
 logs/
 stock_analysis.log
 *.bak-*
+serve.py
+requirements*.txt
+apps/
+config/
+data/
+invest/
+scripts/
+tests/
 data/cache/
 data/fundamentals/
 .DS_Store
