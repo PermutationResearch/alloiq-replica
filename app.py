@@ -4,7 +4,18 @@ import mimetypes
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-PUBLIC = ROOT / "public"
+PUBLIC_CANDIDATES = (
+    ROOT / "public",
+    Path.cwd() / "public",
+    ROOT.parent / "public",
+)
+
+
+def _public_root() -> Path:
+    for candidate in PUBLIC_CANDIDATES:
+        if candidate.exists():
+            return candidate.resolve()
+    return (ROOT / "public").resolve()
 
 ROUTES = {
     "/": "index.html",
@@ -18,18 +29,21 @@ ROUTES = {
 
 
 def _resolve_path(path: str) -> Path | None:
+    public = _public_root()
     clean_path = path.split("?", 1)[0].split("#", 1)[0] or "/"
     if clean_path.startswith("/symbol/"):
-        return PUBLIC / "symbol.html"
+        return public / "symbol.html"
     if clean_path in ROUTES:
-        return PUBLIC / ROUTES[clean_path]
-    candidate = (PUBLIC / clean_path.lstrip("/")).resolve()
+        return public / ROUTES[clean_path]
+    candidate = (public / clean_path.lstrip("/")).resolve()
     try:
-        candidate.relative_to(PUBLIC.resolve())
+        candidate.relative_to(public)
     except ValueError:
         return None
     if candidate.is_dir():
         candidate = candidate / "index.html"
+    if not candidate.exists() and "." not in clean_path.rsplit("/", 1)[-1]:
+        return public / "dashboard.html"
     return candidate
 
 
