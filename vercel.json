@@ -5,6 +5,11 @@
   "outputDirectory": "public",
   "cleanUrls": true,
   "trailingSlash": false,
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "public/**"
+    }
+  },
   "headers": [
     {
       "source": "/(.*).html",
@@ -27,20 +32,8 @@
   ],
   "rewrites": [
     {
-      "source": "/portfolio",
-      "destination": "/dashboard"
-    },
-    {
-      "source": "/model-targets",
-      "destination": "/dashboard"
-    },
-    {
-      "source": "/risk-model",
-      "destination": "/dashboard"
-    },
-    {
-      "source": "/symbol/:ticker",
-      "destination": "/symbol"
+      "source": "/(.*)",
+      "destination": "/api/index"
     }
   ]
 }
