@@ -1,0 +1,13 @@
+# Thelma Finance replica — example crontab (times in America/New_York)
+# Install: crontab -e and paste the lines below (adjust THELMA_ROOT).
+#
+# THELMA_ROOT=/Users/cno/alloiq-replica
+
+# Premarket — 8:00 AM ET Mon–Fri
+0 8 * * 1-5 cd /Users/cno/alloiq-replica && ./scripts/run-pipeline.sh premarket all
+
+# Postmarket — 4:30 PM ET Mon–Fri
+30 16 * * 1-5 cd /Users/cno/alloiq-replica && ./scripts/run-pipeline.sh postmarket all
+
+# Weekly study queue — Sunday 9:00 AM ET
+0 9 * * 0 cd /Users/cno/alloiq-replica && ./scripts/run-pipeline.sh weekly all

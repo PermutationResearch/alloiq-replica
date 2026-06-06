@@ -1,0 +1,49 @@
+limits:
+  max_single_name_weight: 0.15
+  max_bucket_weight: 0.45
+  max_daily_turnover: 0.08
+  max_one_ticket_delta: 0.03
+  min_signal_family_count: 2
+  earnings_blackout_days: 2
+  earnings_risk_window_days: 7
+
+scoring:
+  manager_max: 25
+  catalyst_max: 20
+  portfolio_fit_max: 12
+  price_action_max: 10
+  option_tilt_max: 5
+
+sizing:
+  starter_add_pct: 0.01
+  starter_target_pct: 0.02
+  peer_gap_add_threshold: 0.005
+  put_heavy_ratio: 0.15
+  risk_trim_fraction: 0.20
+  hold_hedge_max_weight: 0.10
+  hold_hedge_min_score: 50
+  hold_hedge_min_managers: 10
+  hedge_budget_pct: 0.01
+
+optimizer:
+  objective_mode: maximum_information_ratio
+  risk_aversion: 5.0
+  target_gross_weight: 1.0
+  target_annual_volatility: 0.20
+  minimum_leverage: 0.50
+  maximum_leverage: 1.00
+
+research_alpha_book:
+  deploy_to_target_gross: true
+  cash_remainder_proxy: null
+  expand_study_names_when_under_invested: true
+  min_study_seed_weight: 0.005
+  carver:
+    sigma_target: 0.25
+    max_names: 20
+    buffer_fraction: 0.10
+
+tier1_keys:
+  - situational-awareness
+  - altimeter
+  - dragoneer

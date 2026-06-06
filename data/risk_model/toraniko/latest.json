@@ -1,0 +1,5434 @@
+{
+  "provider": "toraniko",
+  "status": "active",
+  "as_of": "2026-06-01",
+  "horizon": "1m",
+  "sample_size": 317,
+  "regression": {
+    "status": "ok",
+    "provider": "toraniko",
+    "sample_size": 317,
+    "r_squared": 0.7111,
+    "factor_returns": {
+      "MKTBETA": 0.8652,
+      "MOM11M": -2.135,
+      "PASSOWN": 0.7637,
+      "QUALITY_VALUE": -3.122,
+      "SIZE": 0.0011
+    },
+    "sector_factor_returns": {
+      "Basic_Materials": 1.8221,
+      "Communication_Services": 0.071,
+      "Consumer_Cyclical": -3.0481,
+      "Consumer_Defensive": -1.6034,
+      "Energy": -4.5094,
+      "Financial_Services": 1.458,
+      "Healthcare": -0.2274,
+      "Industrials": -1.714,
+      "Real_Estate": -1.7796,
+      "Technology": 17.7375,
+      "Utilities": -8.2068
+    },
+    "residuals": {
+      "AA": 20.8462,
+      "AAPL": -2.1848,
+      "ACVA": 23.4505,
+      "ADBE": -3.2993,
+      "ADI": -19.2579,
+      "ADMA": -6.8501,
+      "ADPT": 0.6327,
+      "AEIS": -14.2878,
+      "AER": 4.6163,
+      "AERO": 13.868,
+      "AFRM": 8.0574,
+      "AGX": -2.5186,
+      "AIG": 0.4439,
+      "AKAM": 24.3576,
+      "AMAT": -5.0515,
+      "AMD": 15.9111,
+      "AMKR": -22.2762,
+      "AMT": 7.6514,
+      "AMZN": 0.7156,
+      "ANDG": 7.5742,
+      "ANET": -23.7219,
+      "AON": 7.7305,
+      "APD": -9.4385,
+      "APG": -11.5015,
+      "APH": -19.8931,
+      "APLD": 10.6546,
+      "APP": 29.5193,
+      "ARM": 17.4345,
+      "ARX": 20.5253,
+      "ASML": -6.586,
+      "ATI": 12.1381,
+      "AVAV": -1.5497,
+      "AVGO": -13.5652,
+      "AXON": 11.2436,
+      "AXP": -1.3216,
+      "AYI": 10.8128,
+      "BABA": -2.8072,
+      "BALL": -3.1785,
+      "BBIO": -10.8759,
+      "BE": -8.8216,
+      "BITF": 29.5436,
+      "BKNG": 6.0445,
+      "BLD": -2.0171,
+      "BLSH": -34.3366,
+      "BMRN": 8.993,
+      "BRK-A": 5.0788,
+      "BSX": -7.1165,
+      "BTDR": 13.9803,
+      "BTGO": -19.639,
+      "CAI": -16.0397,
+      "CART": 8.4364,
+      "CB": -2.2144,
+      "CBOE": 7.9846,
+      "CCJ": -8.3403,
+      "CCL": 7.7634,
+      "CDNS": -0.6261,
+      "CEG": -4.4939,
+      "CHYM": -35.8724,
+      "CIEN": -15.6554,
+      "CIGI": -6.1968,
+      "CLBT": 4.2659,
+      "CLF": 19.7335,
+      "CLH": -5.1528,
+      "CLS": -23.6828,
+      "CLSK": 31.2113,
+      "CNQ": 10.1261,
+      "COF": -3.9229,
+      "COHR": -15.5315,
+      "COIN": -11.8661,
+      "COLD": 24.6471,
+      "CORZ": 13.7821,
+      "CP": 6.5873,
+      "CPNG": -11.8928,
+      "CPRT": 4.5132,
+      "CRDO": 10.014,
+      "CRM": 2.8314,
+      "CRS": 11.3894,
+      "CRWD": 16.7509,
+      "CRWV": -14.5246,
+      "CSCO": 14.3125,
+      "CSGP": -8.0484,
+      "CSX": 5.0576,
+      "CVNA": -13.5191,
+      "CVX": 5.7349,
+      "DAKT": -12.3975,
+      "DAL": 22.9829,
+      "DASH": -5.5539,
+      "DDOG": 17.9069,
+      "DELL": 19.3965,
+      "DHR": 3.5276,
+      "DLR": -5.3889,
+      "DMRA": -5.3768,
+      "DNOW": -6.1939,
+      "DUK": 5.7959,
+      "DVA": 30.8393,
+      "ELV": 10.6304,
+      "EMR": 3.4909,
+      "ENPH": 18.5646,
+      "ENTG": -25.9608,
+      "EQIX": -0.6628,
+      "EQPT": -8.7381,
+      "ESAB": -5.3902,
+      "ETN": -6.3715,
+      "ETOR": 19.6089,
+      "EW": 6.0509,
+      "FCX": 10.1789,
+      "FDX": -7.0326,
+      "FERG": -8.4283,
+      "FICO": 9.2978,
+      "FLS": 4.4922,
+      "FN": -29.4767,
+      "FPS": 35.1077,
+      "FROG": 18.0883,
+      "FTNT": 24.3333,
+      "FTV": -17.2212,
+      "GEMI": 6.215,
+      "GEV": -12.5716,
+      "GFS": 1.1349,
+      "GLBE": 4.3324,
+      "GLW": -16.8501,
+      "GOOG": -0.5311,
+      "GOOGL": -0.6066,
+      "GPC": -6.1568,
+      "GSHD": -9.5155,
+      "GTLB": 20.0994,
+      "GTM": -24.7952,
+      "HCA": -5.006,
+      "HHH": 8.0412,
+      "HIVE": 29.6406,
+      "HLF": -5.893,
+      "HLT": 4.1307,
+      "HON": 12.5178,
+      "HOOD": 13.2658,
+      "HPE": 16.2833,
+      "HUBS": -7.76,
+      "HUM": 39.6809,
+      "HUT": 29.3428,
+      "IBKR": 7.8047,
+      "ICE": -5.0273,
+      "INBX": -19.4801,
+      "INSM": -15.1539,
+      "INTC": -10.1193,
+      "INTU": -23.8822,
+      "IOT": 7.2402,
+      "IREN": 27.8216,
+      "ISRG": -9.5497,
+      "JBL": -12.0426,
+      "JBS": -3.8529,
+      "JCI": -6.7433,
+      "JEF": 7.6012,
+      "KHC": 5.1939,
+      "KLAC": -11.2639,
+      "KLAR": 2.5239,
+      "KMI": 5.1532,
+      "KNX": 19.4378,
+      "KO": 5.1807,
+      "KR": -2.4427,
+      "KRC": 5.9399,
+      "LBTYK": 3.7422,
+      "LEN-B": 8.5852,
+      "LHX": 1.8846,
+      "LIN": 0.0543,
+      "LITE": -31.8376,
+      "LLYVK": 4.105,
+      "LNG": -1.8818,
+      "LRCX": -0.2844,
+      "LSCC": -7.4231,
+      "LULU": 3.8976,
+      "LYB": -13.526,
+      "LYV": 3.1952,
+      "MA": 0.4256,
+      "MCD": 1.6203,
+      "MCHP": -24.5288,
+      "MCK": -2.952,
+      "MCO": 0.4508,
+      "MDB": 17.9818,
+      "MDLN": -7.8755,
+      "MELI": -0.8907,
+      "META": 1.1854,
+      "MKSI": -9.7534,
+      "MLM": -8.4313,
+      "MOH": -7.5372,
+      "MPT": 4.0808,
+      "MRVL": 6.5623,
+      "MSFT": -1.6114,
+      "MTZ": -8.0063,
+      "MU": 17.0076,
+      "NBIS": 32.123,
+      "NCLH": -1.8034,
+      "NEE": -1.0166,
+      "NET": 2.577,
+      "NFLX": -4.3984,
+      "NOKBF": 0.0892,
+      "NOW": 22.8407,
+      "NTSK": 2.466,
+      "NU": -9.3736,
+      "NUE": 7.7148,
+      "NUVB": -0.2312,
+      "NVAX": 30.4607,
+      "NVDA": -7.2267,
+      "NVR": 5.8046,
+      "NXPI": -12.9834,
+      "NYT": 0.3649,
+      "OKLO": -2.4716,
+      "OKTA": 20.4995,
+      "OLMA": -13.297,
+      "OPCH": 8.6185,
+      "ORCL": 19.36,
+      "ORIC": -16.1697,
+      "ORKA": -15.4583,
+      "OSCR": 23.4902,
+      "PANW": 20.156,
+      "PAYP": -25.0504,
+      "PCOR": -28.2196,
+      "PDD": -3.348,
+      "PFGC": 10.6079,
+      "PGR": 2.2195,
+      "PI": -25.0873,
+      "PLTR": -8.7357,
+      "PRM": -1.202,
+      "PRVA": -10.7975,
+      "PSIX": -8.042,
+      "PTGX": -4.7306,
+      "PTON": 15.6231,
+      "PUMP": -8.9069,
+      "PWR": -5.2467,
+      "PYPL": -7.5366,
+      "Q": -13.2841,
+      "QCOM": 14.1112,
+      "QS": 20.1367,
+      "QSR": 0.4492,
+      "RAL": 10.448,
+      "RBC": -5.0769,
+      "RBLX": -18.5854,
+      "RDDT": 17.8383,
+      "RERE": 5.3745,
+      "RIOT": 31.1611,
+      "RL": 8.3208,
+      "ROG": -15.0305,
+      "ROIV": -1.4046,
+      "ROOT": 3.1241,
+      "ROP": -18.038,
+      "RPRX": 14.4783,
+      "RRX": -8.0577,
+      "RTX": 4.0772,
+      "SAIL": 15.0596,
+      "SATS": -8.2121,
+      "SCCO": 12.2491,
+      "SCHW": -1.2457,
+      "SE": 15.7596,
+      "SEI": -10.1971,
+      "SGI": -5.0183,
+      "SHAZ": 15.7488,
+      "SHOP": -22.5077,
+      "SHW": -6.9239,
+      "SION": 1.2244,
+      "SITM": -5.2167,
+      "SMCI": 21.3095,
+      "SMR": -5.6647,
+      "SMTC": 16.493,
+      "SNDK": 14.6098,
+      "SNOW": 16.9276,
+      "SNPS": -21.8898,
+      "SO": 4.4058,
+      "SOFI": 4.372,
+      "SOLS": -1.9017,
+      "SPGI": 1.536,
+      "SPOT": 14.8552,
+      "STLA": 5.1067,
+      "STX": 10.4648,
+      "SUNB": 5.1563,
+      "TBBB": 12.1035,
+      "TCEHY": -1.5737,
+      "TDG": 11.3818,
+      "TEAM": 22.8469,
+      "TECH": -7.4907,
+      "TFX": 2.0622,
+      "THC": -0.0086,
+      "TLN": 3.9833,
+      "TMO": 4.5175,
+      "TRVI": -1.7022,
+      "TSEM": -11.4114,
+      "TSM": -3.2056,
+      "TTAN": 4.9636,
+      "TTMI": -17.5502,
+      "TWLO": 20.2978,
+      "TWST": 4.4933,
+      "U": -6.5287,
+      "UBER": -17.0473,
+      "ULS": 13.2811,
+      "UNH": 4.6605,
+      "V": -0.0526,
+      "VIAV": -32.0647,
+      "VRSN": -2.4908,
+      "VRT": -5.992,
+      "VST": 6.2513,
+      "W": 10.6127,
+      "WAT": 22.143,
+      "WDAY": 10.1684,
+      "WDC": 5.6877,
+      "WING": -0.7865,
+      "WLK": -18.4125,
+      "WLTH": -3.9136,
+      "WMB": -0.3277,
+      "WRBY": 4.8058,
+      "WST": 9.4425,
+      "WTW": 4.8545,
+      "WULF": 3.1191,
+      "WVE": -21.1435,
+      "XENE": -8.199,
+      "XNDU": -35.054,
+      "XPO": -0.1623,
+      "XYZ": -11.9392,
+      "YOU": -8.722,
+      "YPF": 24.9106,
+      "Z": -14.9418,
+      "ZS": -2.0256
+    },
+    "predicted_returns": {
+      "SMR": 8.1527,
+      "HIVE": 61.0233,
+      "WVE": 9.5996,
+      "BITF": 77.7557,
+      "HUT": 38.274,
+      "WULF": 11.1009,
+      "BTDR": 44.219,
+      "APLD": 26.8928,
+      "CRWV": 26.3974,
+      "NBIS": 59.7818,
+      "BE": 6.3618,
+      "IREN": 9.0714,
+      "RIOT": 27.1916,
+      "QS": 4.4861,
+      "CLSK": 14.9579,
+      "SITM": 26.2698,
+      "SAIL": 55.5621,
+      "SNDK": 44.3792,
+      "FPS": 10.1076,
+      "CORZ": 25.6429,
+      "GEMI": 8.8751,
+      "OKLO": -1.887,
+      "CRDO": 23.7989,
+      "CLF": 9.1391,
+      "KLAR": 24.2002,
+      "BTGO": -19.5087,
+      "SHAZ": 52.186,
+      "NTSK": 24.8432,
+      "LITE": 25.2712,
+      "INTC": 26.2497,
+      "EQPT": 4.3799,
+      "INBX": -3.1768,
+      "SOFI": 7.4292,
+      "TTMI": 23.8958,
+      "NUVB": 6.9728,
+      "RBLX": 1.9549,
+      "SATS": 9.4708,
+      "COHR": 24.5678,
+      "LSCC": 24.7522,
+      "ACVA": 2.8501,
+      "WRBY": 5.1852,
+      "HPE": 41.4505,
+      "AFRM": 6.6361,
+      "COIN": 7.1822,
+      "AVAV": 3.9956,
+      "ARM": 72.9444,
+      "SEI": 1.0286,
+      "SMTC": 25.6393,
+      "RAL": 23.5309,
+      "U": 23.5802,
+      "SNOW": 84.1789,
+      "AMD": 25.2092,
+      "PI": 24.3559,
+      "CHYM": 21.6912,
+      "HOOD": 6.5229,
+      "TSEM": 22.3772,
+      "TWST": 5.3784,
+      "W": 1.6351,
+      "MU": 80.7571,
+      "CIEN": 23.4485,
+      "ENPH": 74.0628,
+      "MDB": 30.876,
+      "BLSH": 21.1641,
+      "AMKR": 21.0576,
+      "SHOP": 21.1868,
+      "ENTG": 21.9362,
+      "ADPT": 5.0269,
+      "NVAX": 3.3981,
+      "GLW": 22.708,
+      "XNDU": -11.0628,
+      "MCHP": 23.3757,
+      "STLA": 1.7614,
+      "FROG": 61.0138,
+      "CVNA": 1.2149,
+      "PTON": -0.5589,
+      "VRT": 2.7682,
+      "FN": 21.2883,
+      "AXON": 3.8264,
+      "APP": 3.876,
+      "IOT": 21.8649,
+      "DELL": 102.1876,
+      "CLS": 20.2972,
+      "AEIS": -8.8293,
+      "NCLH": 0.7858,
+      "WLK": -5.4389,
+      "MRVL": 21.0338,
+      "CRWD": 53.0663,
+      "CAI": 2.8292,
+      "BBIO": 4.6742,
+      "NET": 22.1827,
+      "OSCR": 1.3202,
+      "COLD": 2.3766,
+      "VIAV": 21.6615,
+      "DDOG": 81.8813,
+      "STX": 21.7661,
+      "MKSI": 20.6891,
+      "TLN": -4.1552,
+      "SMCI": 51.3182,
+      "RDDT": 2.1576,
+      "Q": 20.5327,
+      "DMRA": 2.8047,
+      "RERE": -0.829,
+      "PCOR": 21.0262,
+      "LRCX": 21.3385,
+      "ORIC": 2.2527,
+      "TTAN": 21.3734,
+      "AVGO": 21.7007,
+      "ORCL": 24.7443,
+      "PUMP": -1.8053,
+      "PRM": 5.4594,
+      "SNPS": 20.8848,
+      "GTLB": 25.5194,
+      "SION": 3.3492,
+      "PLTR": 21.6981,
+      "CPNG": -5.4245,
+      "XYZ": 19.7253,
+      "DASH": 0.0543,
+      "YPF": -1.8814,
+      "ORKA": -3.384,
+      "ANET": 20.2652,
+      "OKTA": 65.434,
+      "ROIV": 3.9458,
+      "MTZ": 0.808,
+      "GFS": 18.958,
+      "Z": -6.2294,
+      "CCJ": -2.7293,
+      "DNOW": 0.7825,
+      "XENE": 3.6219,
+      "BABA": -2.167,
+      "JEF": 3.2435,
+      "KLAC": 19.7113,
+      "WDC": 19.2778,
+      "SOLS": 3.7125,
+      "TRVI": 2.4289,
+      "ASML": 17.8376,
+      "ARX": 3.8406,
+      "GEV": 0.1032,
+      "ROG": 19.7524,
+      "CSGP": 1.6919,
+      "AMZN": -0.9084,
+      "ADI": 19.8694,
+      "AMAT": 19.4131,
+      "ZS": 18.9984,
+      "TWLO": 19.6387,
+      "XPO": 0.0215,
+      "GLBE": -3.2167,
+      "WLTH": 19.2982,
+      "NXPI": 18.4706,
+      "INSM": -7.9738,
+      "NOKBF": 18.4935,
+      "RRX": -1.5828,
+      "WING": -2.9693,
+      "PSIX": -38.5596,
+      "PANW": 41.4071,
+      "OLMA": 0.8751,
+      "LLYVK": 1.6322,
+      "LYB": 4.4509,
+      "KNX": -0.3623,
+      "JBL": 18.5365,
+      "PWR": 0.4237,
+      "LBTYK": 2.3425,
+      "CDNS": 19.1521,
+      "CCL": -4.0578,
+      "IBKR": 1.4532,
+      "APG": -0.5939,
+      "PTGX": 1.9621,
+      "NVDA": 18.2654,
+      "DAKT": 16.4667,
+      "SE": -4.7912,
+      "AGX": -2.1786,
+      "APH": 18.3279,
+      "MOH": 0.5698,
+      "ATI": -1.1288,
+      "TFX": 0.1988,
+      "CRS": -1.3474,
+      "SCCO": -0.3592,
+      "LYV": 2.8071,
+      "ETN": -1.3382,
+      "HUM": -0.3305,
+      "TEAM": 40.8796,
+      "FCX": 2.1091,
+      "CEG": -9.2317,
+      "VST": -8.0474,
+      "ROOT": -1.5059,
+      "ANDG": -2.8258,
+      "TBBB": -3.1035,
+      "MELI": -5.1641,
+      "ISRG": 0.6447,
+      "COF": 0.945,
+      "QCOM": 16.8806,
+      "ESAB": -3.7377,
+      "FLS": -3.6774,
+      "EMR": -2.522,
+      "CIGI": -3.4704,
+      "GPC": -2.6281,
+      "NUE": 1.753,
+      "TSM": 13.7596,
+      "TECH": -0.673,
+      "META": -1.2246,
+      "RBC": -2.1148,
+      "KHC": -0.4278,
+      "SGI": -4.7535,
+      "MPT": -2.4614,
+      "HUBS": 16.2418,
+      "NOW": 27.7708,
+      "NU": -1.2963,
+      "AERO": -5.6389,
+      "FERG": -8.2912,
+      "ULS": -2.8816,
+      "BLD": -4.633,
+      "HLT": -3.5439,
+      "AA": -0.651,
+      "DLR": -1.8172,
+      "EQIX": -0.9609,
+      "JCI": -2.2651,
+      "SUNB": -5.0387,
+      "CSCO": 17.305,
+      "PRVA": -3.5285,
+      "DAL": -4.5418,
+      "WAT": -1.1174,
+      "ETOR": -2.6612,
+      "UNH": -1.5051,
+      "RL": -5.5297,
+      "AKAM": 25.5987,
+      "FTNT": 45.694,
+      "APD": 1.8198,
+      "WDAY": 15.5587,
+      "PAYP": 12.2229,
+      "PYPL": -2.0466,
+      "YOU": 14.6501,
+      "PFGC": -3.4635,
+      "CLBT": 14.2333,
+      "KRC": -4.1961,
+      "GOOGL": -1.7946,
+      "GOOG": -2.095,
+      "HLF": -24.107,
+      "AAPL": 16.1266,
+      "AYI": -5.6087,
+      "EW": -2.0629,
+      "SPOT": -3.7825,
+      "HON": -3.0969,
+      "TMO": -2.6655,
+      "LEN-B": -7.6065,
+      "PDD": -8.8366,
+      "TDG": -3.7541,
+      "MLM": -0.1711,
+      "FTV": 15.1975,
+      "HHH": -6.1382,
+      "CP": -5.2649,
+      "FICO": 14.8046,
+      "CLH": -4.7199,
+      "GSHD": -8.2117,
+      "GTM": -16.4048,
+      "DHR": -3.0442,
+      "MSFT": 15.0155,
+      "ADMA": -17.6865,
+      "WST": -3.0159,
+      "BMRN": -4.096,
+      "RTX": -4.2025,
+      "AXP": -1.582,
+      "MDLN": -12.6552,
+      "LULU": -7.9426,
+      "WMB": -6.4211,
+      "CSX": -4.8173,
+      "FDX": -10.299,
+      "UBER": 13.6965,
+      "BKNG": -7.0899,
+      "AIG": -1.4332,
+      "TCEHY": -6.6432,
+      "THC": -5.4848,
+      "MCO": -2.0136,
+      "INTU": 13.37,
+      "SO": -9.9851,
+      "SHW": -1.0125,
+      "CRM": 13.925,
+      "ELV": -4.754,
+      "RPRX": -4.5916,
+      "V": -1.572,
+      "SCHW": -2.776,
+      "MA": -2.2907,
+      "LHX": -5.572,
+      "NEE": -11.9789,
+      "CPRT": -6.6878,
+      "JBS": -15.003,
+      "KO": -4.9141,
+      "CB": -2.2627,
+      "KR": -5.3007,
+      "LIN": -1.8173,
+      "DUK": -11.1448,
+      "OPCH": -6.2575,
+      "NFLX": -4.2544,
+      "BSX": -9.7903,
+      "AER": -8.1113,
+      "ADBE": 12.0478,
+      "AMT": -6.0724,
+      "BALL": -8.069,
+      "SPGI": -3.1104,
+      "CART": -9.3573,
+      "CVX": -7.9878,
+      "LNG": -13.5383,
+      "ROP": 12.0602,
+      "QSR": -8.9147,
+      "NVR": -9.5205,
+      "KMI": -9.3102,
+      "CBOE": -3.9715,
+      "DVA": -7.0327,
+      "BRK-A": -5.5962,
+      "NYT": -6.0589,
+      "MCD": -7.6287,
+      "CNQ": -12.0343,
+      "ICE": -4.0783,
+      "VRSN": 11.6392,
+      "HCA": -9.4283,
+      "WTW": -5.2331,
+      "AON": -4.9959,
+      "MCK": -6.572,
+      "PGR": -5.9655
+    }
+  },
+  "symbol_exposures": {
+    "SMR": {
+      "MOM11M": -1.7175,
+      "PASSOWN": -1.2323,
+      "QUALITY_VALUE": -2.0106,
+      "SIZE": -1.09
+    },
+    "HIVE": {
+      "MOM11M": -1.8366,
+      "PASSOWN": -1.4735,
+      "QUALITY_VALUE": -1.8106,
+      "SIZE": -1.8526
+    },
+    "WVE": {
+      "MOM11M": -1.7358,
+      "PASSOWN": -1.0179,
+      "QUALITY_VALUE": -1.9331,
+      "SIZE": -1.7723
+    },
+    "BITF": {
+      "MOM11M": -1.7789,
+      "PASSOWN": -1.4331,
+      "QUALITY_VALUE": -1.8712,
+      "SIZE": -1.8003
+    },
+    "HUT": {
+      "MOM11M": -1.8449,
+      "PASSOWN": -0.9156,
+      "QUALITY_VALUE": -1.7631,
+      "SIZE": -0.0
+    },
+    "WULF": {
+      "MOM11M": -1.6747,
+      "PASSOWN": -1.0522,
+      "QUALITY_VALUE": -1.9238,
+      "SIZE": -0.0
+    },
+    "BTDR": {
+      "MOM11M": -1.8241,
+      "PASSOWN": -1.4314,
+      "QUALITY_VALUE": -1.6102,
+      "SIZE": -1.093
+    },
+    "APLD": {
+      "MOM11M": -1.7119,
+      "PASSOWN": -1.0464,
+      "QUALITY_VALUE": -1.7407,
+      "SIZE": -0.0
+    },
+    "CRWV": {
+      "MOM11M": -1.6263,
+      "PASSOWN": -1.3017,
+      "QUALITY_VALUE": -1.703,
+      "SIZE": -0.0
+    },
+    "NBIS": {
+      "MOM11M": -1.7013,
+      "PASSOWN": -1.0613,
+      "QUALITY_VALUE": -1.4508,
+      "SIZE": -0.0
+    },
+    "BE": {
+      "MOM11M": -1.8711,
+      "PASSOWN": -0.7982,
+      "QUALITY_VALUE": -1.2253,
+      "SIZE": -0.0
+    },
+    "IREN": {
+      "MOM11M": -1.828,
+      "PASSOWN": -1.2691,
+      "QUALITY_VALUE": -1.2219,
+      "SIZE": -0.0
+    },
+    "RIOT": {
+      "MOM11M": -1.7869,
+      "PASSOWN": -0.8977,
+      "QUALITY_VALUE": -1.216,
+      "SIZE": -0.0
+    },
+    "QS": {
+      "MOM11M": -1.5147,
+      "PASSOWN": -1.4462,
+      "QUALITY_VALUE": -1.4544,
+      "SIZE": -0.9511
+    },
+    "CLSK": {
+      "MOM11M": -1.7138,
+      "PASSOWN": -0.5559,
+      "QUALITY_VALUE": -1.1667,
+      "SIZE": -1.0537
+    },
+    "SITM": {
+      "MOM11M": -1.4661,
+      "PASSOWN": 0.7042,
+      "QUALITY_VALUE": -1.281,
+      "SIZE": -0.0
+    },
+    "SAIL": {
+      "MOM11M": -1.3417,
+      "PASSOWN": -0.5624,
+      "QUALITY_VALUE": -1.3814,
+      "SIZE": -0.0
+    },
+    "SNDK": {
+      "MOM11M": -1.6747,
+      "PASSOWN": 0.9484,
+      "QUALITY_VALUE": -0.9278,
+      "SIZE": 1.1866
+    },
+    "FPS": {
+      "MOM11M": -1.3091,
+      "PASSOWN": -1.2545,
+      "QUALITY_VALUE": -1.3819,
+      "SIZE": -0.0
+    },
+    "CORZ": {
+      "MOM11M": -1.0942,
+      "PASSOWN": -0.6025,
+      "QUALITY_VALUE": -1.6541,
+      "SIZE": -0.0
+    },
+    "GEMI": {
+      "MOM11M": -0.8266,
+      "PASSOWN": -1.5277,
+      "QUALITY_VALUE": -1.9078,
+      "SIZE": -2.1331
+    },
+    "OKLO": {
+      "MOM11M": -1.3181,
+      "PASSOWN": -1.2849,
+      "QUALITY_VALUE": -1.1601,
+      "SIZE": -0.0
+    },
+    "CRDO": {
+      "MOM11M": -1.5799,
+      "PASSOWN": -0.9333,
+      "QUALITY_VALUE": -0.8123,
+      "SIZE": -0.0
+    },
+    "CLF": {
+      "MOM11M": -1.2022,
+      "PASSOWN": -0.1541,
+      "QUALITY_VALUE": -1.2821,
+      "SIZE": -0.0
+    },
+    "KLAR": {
+      "MOM11M": -1.1341,
+      "PASSOWN": -1.4271,
+      "QUALITY_VALUE": -1.3665,
+      "SIZE": -0.0
+    },
+    "BTGO": {
+      "MOM11M": -1.4144,
+      "PASSOWN": -1.5451,
+      "QUALITY_VALUE": -1.0017,
+      "SIZE": -2.09
+    },
+    "SHAZ": {
+      "MOM11M": -0.728,
+      "PASSOWN": -1.6937,
+      "QUALITY_VALUE": -1.8577,
+      "SIZE": -1.764
+    },
+    "NTSK": {
+      "MOM11M": -0.8433,
+      "PASSOWN": -1.1066,
+      "QUALITY_VALUE": -1.6933,
+      "SIZE": -1.0264
+    },
+    "LITE": {
+      "MOM11M": -1.2724,
+      "PASSOWN": 0.5432,
+      "QUALITY_VALUE": -1.133,
+      "SIZE": -0.0
+    },
+    "INTC": {
+      "MOM11M": -1.1304,
+      "PASSOWN": 1.4851,
+      "QUALITY_VALUE": -1.3125,
+      "SIZE": 1.6765
+    },
+    "EQPT": {
+      "MOM11M": -1.1226,
+      "PASSOWN": -1.5785,
+      "QUALITY_VALUE": -1.2936,
+      "SIZE": -0.9603
+    },
+    "INBX": {
+      "MOM11M": -0.6098,
+      "PASSOWN": -1.0897,
+      "QUALITY_VALUE": -1.9292,
+      "SIZE": -1.667
+    },
+    "SOFI": {
+      "MOM11M": -1.3229,
+      "PASSOWN": -1.1321,
+      "QUALITY_VALUE": -1.0078,
+      "SIZE": -0.0
+    },
+    "TTMI": {
+      "MOM11M": -1.6778,
+      "PASSOWN": 0.0444,
+      "QUALITY_VALUE": -0.5372,
+      "SIZE": -0.0
+    },
+    "NUVB": {
+      "MOM11M": -0.5693,
+      "PASSOWN": -1.2404,
+      "QUALITY_VALUE": -1.9438,
+      "SIZE": -1.6293
+    },
+    "RBLX": {
+      "MOM11M": -1.1756,
+      "PASSOWN": -0.858,
+      "QUALITY_VALUE": -1.1029,
+      "SIZE": -0.0
+    },
+    "SATS": {
+      "MOM11M": -0.8537,
+      "PASSOWN": 2.7105,
+      "QUALITY_VALUE": -1.4869,
+      "SIZE": -0.0
+    },
+    "COHR": {
+      "MOM11M": -1.2012,
+      "PASSOWN": 0.5552,
+      "QUALITY_VALUE": -0.9534,
+      "SIZE": -0.0
+    },
+    "LSCC": {
+      "MOM11M": -1.1943,
+      "PASSOWN": 0.7931,
+      "QUALITY_VALUE": -0.959,
+      "SIZE": -0.0
+    },
+    "ACVA": {
+      "MOM11M": -1.1703,
+      "PASSOWN": -0.7169,
+      "QUALITY_VALUE": -0.9879,
+      "SIZE": -1.8255
+    },
+    "WRBY": {
+      "MOM11M": -1.4133,
+      "PASSOWN": -0.6698,
+      "QUALITY_VALUE": -0.6544,
+      "SIZE": -1.2743
+    },
+    "HPE": {
+      "MOM11M": -1.3602,
+      "PASSOWN": 0.6053,
+      "QUALITY_VALUE": -0.6912,
+      "SIZE": -0.0
+    },
+    "AFRM": {
+      "MOM11M": -1.4418,
+      "PASSOWN": -0.7541,
+      "QUALITY_VALUE": -0.58,
+      "SIZE": -0.0
+    },
+    "COIN": {
+      "MOM11M": -1.6214,
+      "PASSOWN": 0.491,
+      "QUALITY_VALUE": -0.3275,
+      "SIZE": -0.0
+    },
+    "AVAV": {
+      "MOM11M": -1.0873,
+      "PASSOWN": -0.5559,
+      "QUALITY_VALUE": -0.9441,
+      "SIZE": -0.0
+    },
+    "ARM": {
+      "MOM11M": -1.294,
+      "PASSOWN": -0.5793,
+      "QUALITY_VALUE": -0.657,
+      "SIZE": 1.4084
+    },
+    "SEI": {
+      "MOM11M": -1.0677,
+      "PASSOWN": -0.7038,
+      "QUALITY_VALUE": -0.9391,
+      "SIZE": -0.8775
+    },
+    "SMTC": {
+      "MOM11M": -1.2697,
+      "PASSOWN": 0.627,
+      "QUALITY_VALUE": -0.6806,
+      "SIZE": -0.0
+    },
+    "RAL": {
+      "MOM11M": -0.9715,
+      "PASSOWN": -0.4461,
+      "QUALITY_VALUE": -1.0233,
+      "SIZE": -0.0
+    },
+    "U": {
+      "MOM11M": -0.7128,
+      "PASSOWN": -0.8668,
+      "QUALITY_VALUE": -1.3189,
+      "SIZE": -0.0
+    },
+    "SNOW": {
+      "MOM11M": -0.7019,
+      "PASSOWN": -0.8881,
+      "QUALITY_VALUE": -1.3002,
+      "SIZE": -0.0
+    },
+    "AMD": {
+      "MOM11M": -1.1511,
+      "PASSOWN": 1.6376,
+      "QUALITY_VALUE": -0.7002,
+      "SIZE": 1.8669
+    },
+    "PI": {
+      "MOM11M": -0.9604,
+      "PASSOWN": 1.0367,
+      "QUALITY_VALUE": -0.9328,
+      "SIZE": -1.0453
+    },
+    "CHYM": {
+      "MOM11M": -0.6833,
+      "PASSOWN": -0.6429,
+      "QUALITY_VALUE": -1.2654,
+      "SIZE": -0.0
+    },
+    "HOOD": {
+      "MOM11M": -1.6051,
+      "PASSOWN": 0.6452,
+      "QUALITY_VALUE": -0.0898,
+      "SIZE": -0.0
+    },
+    "TSEM": {
+      "MOM11M": -1.0794,
+      "PASSOWN": -0.9584,
+      "QUALITY_VALUE": -0.7054,
+      "SIZE": -0.0
+    },
+    "TWST": {
+      "MOM11M": -0.6636,
+      "PASSOWN": -0.5865,
+      "QUALITY_VALUE": -1.2085,
+      "SIZE": -1.0755
+    },
+    "W": {
+      "MOM11M": -1.0925,
+      "PASSOWN": -0.6084,
+      "QUALITY_VALUE": -0.6247,
+      "SIZE": -0.0
+    },
+    "MU": {
+      "MOM11M": -1.409,
+      "PASSOWN": 1.6643,
+      "QUALITY_VALUE": -0.166,
+      "SIZE": 2.0131
+    },
+    "CIEN": {
+      "MOM11M": -0.9283,
+      "PASSOWN": 0.6797,
+      "QUALITY_VALUE": -0.7511,
+      "SIZE": -0.0
+    },
+    "ENPH": {
+      "MOM11M": -1.3002,
+      "PASSOWN": -0.4303,
+      "QUALITY_VALUE": -0.2548,
+      "SIZE": -0.0
+    },
+    "MDB": {
+      "MOM11M": -0.8494,
+      "PASSOWN": -0.6492,
+      "QUALITY_VALUE": -0.8033,
+      "SIZE": -0.0
+    },
+    "BLSH": {
+      "MOM11M": -0.515,
+      "PASSOWN": -1.8794,
+      "QUALITY_VALUE": -1.1914,
+      "SIZE": -0.954
+    },
+    "AMKR": {
+      "MOM11M": -1.3881,
+      "PASSOWN": -0.9672,
+      "QUALITY_VALUE": -0.0737,
+      "SIZE": -0.0
+    },
+    "SHOP": {
+      "MOM11M": -1.1145,
+      "PASSOWN": -1.4389,
+      "QUALITY_VALUE": -0.4172,
+      "SIZE": 0.9223
+    },
+    "ENTG": {
+      "MOM11M": -1.3362,
+      "PASSOWN": 0.1015,
+      "QUALITY_VALUE": -0.1292,
+      "SIZE": -0.0
+    },
+    "ADPT": {
+      "MOM11M": -0.3833,
+      "PASSOWN": -0.6528,
+      "QUALITY_VALUE": -1.3039,
+      "SIZE": -1.3968
+    },
+    "NVAX": {
+      "MOM11M": -1.0068,
+      "PASSOWN": -1.0547,
+      "QUALITY_VALUE": -0.4542,
+      "SIZE": -1.5738
+    },
+    "GLW": {
+      "MOM11M": -0.971,
+      "PASSOWN": 0.6901,
+      "QUALITY_VALUE": -0.4818,
+      "SIZE": 0.9111
+    },
+    "XNDU": {
+      "MOM11M": -0.0038,
+      "PASSOWN": -1.632,
+      "QUALITY_VALUE": -1.7103,
+      "SIZE": -0.9912
+    },
+    "MCHP": {
+      "MOM11M": -0.77,
+      "PASSOWN": 1.1358,
+      "QUALITY_VALUE": -0.7244,
+      "SIZE": -0.0
+    },
+    "STLA": {
+      "MOM11M": -0.1725,
+      "PASSOWN": -1.3868,
+      "QUALITY_VALUE": -1.4847,
+      "SIZE": -0.0
+    },
+    "FROG": {
+      "MOM11M": -0.4755,
+      "PASSOWN": -0.8365,
+      "QUALITY_VALUE": -1.0707,
+      "SIZE": -0.0
+    },
+    "CVNA": {
+      "MOM11M": -1.231,
+      "PASSOWN": 0.6917,
+      "QUALITY_VALUE": -0.0773,
+      "SIZE": -0.0
+    },
+    "PTON": {
+      "MOM11M": -1.6001,
+      "PASSOWN": -0.6074,
+      "QUALITY_VALUE": 0.425,
+      "SIZE": -1.3431
+    },
+    "VRT": {
+      "MOM11M": -1.0623,
+      "PASSOWN": 0.8473,
+      "QUALITY_VALUE": -0.2248,
+      "SIZE": -0.0
+    },
+    "FN": {
+      "MOM11M": -1.2205,
+      "PASSOWN": 0.131,
+      "QUALITY_VALUE": 0.0065,
+      "SIZE": -0.0
+    },
+    "AXON": {
+      "MOM11M": -0.3,
+      "PASSOWN": 0.5408,
+      "QUALITY_VALUE": -1.1601,
+      "SIZE": -0.0
+    },
+    "APP": {
+      "MOM11M": -1.4011,
+      "PASSOWN": 0.9308,
+      "QUALITY_VALUE": 0.2446,
+      "SIZE": 1.0771
+    },
+    "IOT": {
+      "MOM11M": -0.5704,
+      "PASSOWN": -0.5936,
+      "QUALITY_VALUE": -0.8001,
+      "SIZE": -0.0
+    },
+    "DELL": {
+      "MOM11M": -1.517,
+      "PASSOWN": 0.6319,
+      "QUALITY_VALUE": 0.4202,
+      "SIZE": 1.2245
+    },
+    "CLS": {
+      "MOM11M": -1.2209,
+      "PASSOWN": -0.9701,
+      "QUALITY_VALUE": 0.0549,
+      "SIZE": -0.0
+    },
+    "AEIS": {
+      "MOM11M": -0.9237,
+      "PASSOWN": -0.0878,
+      "QUALITY_VALUE": -0.282,
+      "SIZE": -0.0
+    },
+    "NCLH": {
+      "MOM11M": -1.0209,
+      "PASSOWN": 0.4018,
+      "QUALITY_VALUE": -0.1544,
+      "SIZE": -0.0
+    },
+    "WLK": {
+      "MOM11M": -0.02,
+      "PASSOWN": -1.4279,
+      "QUALITY_VALUE": -1.4164,
+      "SIZE": -0.0
+    },
+    "MRVL": {
+      "MOM11M": -0.8846,
+      "PASSOWN": -0.5427,
+      "QUALITY_VALUE": -0.3062,
+      "SIZE": 1.0001
+    },
+    "CRWD": {
+      "MOM11M": -0.1668,
+      "PASSOWN": 1.2431,
+      "QUALITY_VALUE": -1.2011,
+      "SIZE": 1.0158
+    },
+    "CAI": {
+      "MOM11M": -0.0341,
+      "PASSOWN": -1.5619,
+      "QUALITY_VALUE": -1.3363,
+      "SIZE": -1.0329
+    },
+    "BBIO": {
+      "MOM11M": 0.1122,
+      "PASSOWN": -0.6015,
+      "QUALITY_VALUE": -1.5167,
+      "SIZE": -0.0
+    },
+    "NET": {
+      "MOM11M": -0.0988,
+      "PASSOWN": -0.6437,
+      "QUALITY_VALUE": -1.2366,
+      "SIZE": -0.0
+    },
+    "OSCR": {
+      "MOM11M": -1.4891,
+      "PASSOWN": -1.0615,
+      "QUALITY_VALUE": 0.5401,
+      "SIZE": -0.0
+    },
+    "COLD": {
+      "MOM11M": -0.1482,
+      "PASSOWN": -0.5686,
+      "QUALITY_VALUE": -1.0923,
+      "SIZE": -1.0492
+    },
+    "VIAV": {
+      "MOM11M": -0.304,
+      "PASSOWN": -0.4387,
+      "QUALITY_VALUE": -0.8792,
+      "SIZE": -0.0
+    },
+    "DDOG": {
+      "MOM11M": -0.2645,
+      "PASSOWN": 0.67,
+      "QUALITY_VALUE": -0.9046,
+      "SIZE": -0.0
+    },
+    "STX": {
+      "MOM11M": -0.7797,
+      "PASSOWN": 0.9467,
+      "QUALITY_VALUE": -0.2481,
+      "SIZE": 1.0604
+    },
+    "MKSI": {
+      "MOM11M": -1.0006,
+      "PASSOWN": 0.1025,
+      "QUALITY_VALUE": 0.0411,
+      "SIZE": -0.0
+    },
+    "TLN": {
+      "MOM11M": -0.3813,
+      "PASSOWN": 0.064,
+      "QUALITY_VALUE": -0.7442,
+      "SIZE": -0.0
+    },
+    "SMCI": {
+      "MOM11M": -1.8536,
+      "PASSOWN": 0.1149,
+      "QUALITY_VALUE": 1.1362,
+      "SIZE": -0.0
+    },
+    "RDDT": {
+      "MOM11M": -1.1148,
+      "PASSOWN": -0.6134,
+      "QUALITY_VALUE": 0.2211,
+      "SIZE": -0.0
+    },
+    "Q": {
+      "MOM11M": -1.1518,
+      "PASSOWN": 0.4444,
+      "QUALITY_VALUE": 0.2781,
+      "SIZE": -0.0
+    },
+    "DMRA": {
+      "MOM11M": -0.4951,
+      "PASSOWN": -0.8089,
+      "QUALITY_VALUE": -0.554,
+      "SIZE": -1.6492
+    },
+    "RERE": {
+      "MOM11M": -0.6142,
+      "PASSOWN": -1.4052,
+      "QUALITY_VALUE": -0.3581,
+      "SIZE": -1.8816
+    },
+    "PCOR": {
+      "MOM11M": -0.325,
+      "PASSOWN": -0.687,
+      "QUALITY_VALUE": -0.7221,
+      "SIZE": -0.0
+    },
+    "LRCX": {
+      "MOM11M": -0.9864,
+      "PASSOWN": 1.4942,
+      "QUALITY_VALUE": 0.1643,
+      "SIZE": 1.4545
+    },
+    "ORIC": {
+      "MOM11M": 0.1796,
+      "PASSOWN": -0.6803,
+      "QUALITY_VALUE": -1.3088,
+      "SIZE": -1.977
+    },
+    "TTAN": {
+      "MOM11M": 0.0589,
+      "PASSOWN": -0.7454,
+      "QUALITY_VALUE": -1.1102,
+      "SIZE": -0.0
+    },
+    "AVGO": {
+      "MOM11M": -0.6308,
+      "PASSOWN": 1.3727,
+      "QUALITY_VALUE": -0.2243,
+      "SIZE": 2.38
+    },
+    "ORCL": {
+      "MOM11M": -0.6481,
+      "PASSOWN": 0.7075,
+      "QUALITY_VALUE": -0.167,
+      "SIZE": 1.7129
+    },
+    "PUMP": {
+      "MOM11M": -0.3414,
+      "PASSOWN": -0.7271,
+      "QUALITY_VALUE": -0.5339,
+      "SIZE": -1.5512
+    },
+    "PRM": {
+      "MOM11M": 0.276,
+      "PASSOWN": -0.8834,
+      "QUALITY_VALUE": -1.2932,
+      "SIZE": -0.9757
+    },
+    "SNPS": {
+      "MOM11M": -0.6249,
+      "PASSOWN": 0.6813,
+      "QUALITY_VALUE": -0.137,
+      "SIZE": -0.0
+    },
+    "GTLB": {
+      "MOM11M": -0.3434,
+      "PASSOWN": -0.6845,
+      "QUALITY_VALUE": -0.4801,
+      "SIZE": -0.9903
+    },
+    "SION": {
+      "MOM11M": 0.2073,
+      "PASSOWN": -0.6786,
+      "QUALITY_VALUE": -1.1768,
+      "SIZE": -1.5237
+    },
+    "PLTR": {
+      "MOM11M": -0.3309,
+      "PASSOWN": 1.2447,
+      "QUALITY_VALUE": -0.4602,
+      "SIZE": 1.4204
+    },
+    "CPNG": {
+      "MOM11M": -0.2342,
+      "PASSOWN": -0.6856,
+      "QUALITY_VALUE": -0.5599,
+      "SIZE": -0.0
+    },
+    "XYZ": {
+      "MOM11M": -1.0498,
+      "PASSOWN": 0.5568,
+      "QUALITY_VALUE": 0.4945,
+      "SIZE": -0.0
+    },
+    "DASH": {
+      "MOM11M": -0.4096,
+      "PASSOWN": 0.5941,
+      "QUALITY_VALUE": -0.2912,
+      "SIZE": -0.0
+    },
+    "YPF": {
+      "MOM11M": 0.1922,
+      "PASSOWN": -1.4026,
+      "QUALITY_VALUE": -1.0392,
+      "SIZE": -0.0
+    },
+    "ORKA": {
+      "MOM11M": 0.3327,
+      "PASSOWN": -0.7559,
+      "QUALITY_VALUE": -1.2038,
+      "SIZE": -1.2041
+    },
+    "ANET": {
+      "MOM11M": -0.7791,
+      "PASSOWN": 0.9331,
+      "QUALITY_VALUE": 0.2289,
+      "SIZE": 1.0659
+    },
+    "OKTA": {
+      "MOM11M": -0.5922,
+      "PASSOWN": 0.1106,
+      "QUALITY_VALUE": 0.0131,
+      "SIZE": -0.0
+    },
+    "ROIV": {
+      "MOM11M": 0.7909,
+      "PASSOWN": -0.5456,
+      "QUALITY_VALUE": -1.7339,
+      "SIZE": -0.0
+    },
+    "MTZ": {
+      "MOM11M": -0.2101,
+      "PASSOWN": -0.2404,
+      "QUALITY_VALUE": -0.4458,
+      "SIZE": -0.0
+    },
+    "GFS": {
+      "MOM11M": -0.7091,
+      "PASSOWN": -0.5246,
+      "QUALITY_VALUE": 0.2428,
+      "SIZE": -0.0
+    },
+    "Z": {
+      "MOM11M": 0.0619,
+      "PASSOWN": -0.6582,
+      "QUALITY_VALUE": -0.7332,
+      "SIZE": -0.0
+    },
+    "CCJ": {
+      "MOM11M": -0.1854,
+      "PASSOWN": -0.9499,
+      "QUALITY_VALUE": -0.3987,
+      "SIZE": -0.0
+    },
+    "DNOW": {
+      "MOM11M": 0.1909,
+      "PASSOWN": -0.555,
+      "QUALITY_VALUE": -0.7893,
+      "SIZE": -1.4135
+    },
+    "XENE": {
+      "MOM11M": 0.9433,
+      "PASSOWN": -0.5664,
+      "QUALITY_VALUE": -1.7398,
+      "SIZE": -0.9668
+    },
+    "BABA": {
+      "MOM11M": -0.158,
+      "PASSOWN": -1.6387,
+      "QUALITY_VALUE": -0.2975,
+      "SIZE": 1.2922
+    },
+    "JEF": {
+      "MOM11M": -0.1379,
+      "PASSOWN": -0.4408,
+      "QUALITY_VALUE": -0.3083,
+      "SIZE": -0.0
+    },
+    "KLAC": {
+      "MOM11M": -0.549,
+      "PASSOWN": 1.0221,
+      "QUALITY_VALUE": 0.2708,
+      "SIZE": 1.1988
+    },
+    "WDC": {
+      "MOM11M": -0.7147,
+      "PASSOWN": 0.9012,
+      "QUALITY_VALUE": 0.4934,
+      "SIZE": 1.0153
+    },
+    "SOLS": {
+      "MOM11M": -0.1002,
+      "PASSOWN": -0.053,
+      "QUALITY_VALUE": -0.2728,
+      "SIZE": -0.0
+    },
+    "TRVI": {
+      "MOM11M": 0.5529,
+      "PASSOWN": -0.6167,
+      "QUALITY_VALUE": -1.1032,
+      "SIZE": -1.507
+    },
+    "ASML": {
+      "MOM11M": -0.4626,
+      "PASSOWN": -1.437,
+      "QUALITY_VALUE": 0.2105,
+      "SIZE": 1.7027
+    },
+    "ARX": {
+      "MOM11M": 0.851,
+      "PASSOWN": -1.5769,
+      "QUALITY_VALUE": -1.4542,
+      "SIZE": -1.1947
+    },
+    "GEV": {
+      "MOM11M": -0.4816,
+      "PASSOWN": 1.1201,
+      "QUALITY_VALUE": 0.2614,
+      "SIZE": 1.2133
+    },
+    "ROG": {
+      "MOM11M": 0.299,
+      "PASSOWN": -0.6143,
+      "QUALITY_VALUE": -0.7235,
+      "SIZE": -1.3917
+    },
+    "CSGP": {
+      "MOM11M": 0.5743,
+      "PASSOWN": 0.8687,
+      "QUALITY_VALUE": -1.015,
+      "SIZE": -0.0
+    },
+    "AMZN": {
+      "MOM11M": -0.2584,
+      "PASSOWN": 1.2463,
+      "QUALITY_VALUE": 0.0743,
+      "SIZE": 2.5718
+    },
+    "ADI": {
+      "MOM11M": -0.2443,
+      "PASSOWN": 1.2347,
+      "QUALITY_VALUE": 0.0638,
+      "SIZE": 1.0693
+    },
+    "AMAT": {
+      "MOM11M": -0.5267,
+      "PASSOWN": 1.4507,
+      "QUALITY_VALUE": 0.456,
+      "SIZE": 1.3922
+    },
+    "ZS": {
+      "MOM11M": 0.4515,
+      "PASSOWN": -1.3846,
+      "QUALITY_VALUE": -0.7742,
+      "SIZE": -0.0
+    },
+    "TWLO": {
+      "MOM11M": 0.1751,
+      "PASSOWN": 0.1691,
+      "QUALITY_VALUE": -0.4103,
+      "SIZE": -0.0
+    },
+    "XPO": {
+      "MOM11M": 0.1222,
+      "PASSOWN": 0.1506,
+      "QUALITY_VALUE": -0.3255,
+      "SIZE": -0.0
+    },
+    "GLBE": {
+      "MOM11M": -0.2883,
+      "PASSOWN": -1.2812,
+      "QUALITY_VALUE": 0.2145,
+      "SIZE": -0.9842
+    },
+    "WLTH": {
+      "MOM11M": 0.635,
+      "PASSOWN": -1.2009,
+      "QUALITY_VALUE": -0.9513,
+      "SIZE": -1.5699
+    },
+    "NXPI": {
+      "MOM11M": -0.7843,
+      "PASSOWN": 1.185,
+      "QUALITY_VALUE": 0.8685,
+      "SIZE": -0.0
+    },
+    "INSM": {
+      "MOM11M": 1.1863,
+      "PASSOWN": -0.5438,
+      "QUALITY_VALUE": -1.6377,
+      "SIZE": -0.0
+    },
+    "NOKBF": {
+      "MOM11M": 0.3325,
+      "PASSOWN": -1.3861,
+      "QUALITY_VALUE": -0.5315,
+      "SIZE": -0.0
+    },
+    "RRX": {
+      "MOM11M": -0.549,
+      "PASSOWN": 0.0001,
+      "QUALITY_VALUE": 0.6106,
+      "SIZE": -0.0
+    },
+    "WING": {
+      "MOM11M": -0.4976,
+      "PASSOWN": -0.1439,
+      "QUALITY_VALUE": 0.5566,
+      "SIZE": -1.0854
+    },
+    "PSIX": {
+      "MOM11M": -1.2507,
+      "PASSOWN": -1.8251,
+      "QUALITY_VALUE": 1.5166,
+      "SIZE": -1.9259
+    },
+    "PANW": {
+      "MOM11M": 0.3587,
+      "PASSOWN": 1.0157,
+      "QUALITY_VALUE": -0.5254,
+      "SIZE": 1.1244
+    },
+    "OLMA": {
+      "MOM11M": 0.3151,
+      "PASSOWN": -0.6196,
+      "QUALITY_VALUE": -0.4663,
+      "SIZE": -1.8409
+    },
+    "LLYVK": {
+      "MOM11M": 0.7332,
+      "PASSOWN": -1.0943,
+      "QUALITY_VALUE": -0.9921,
+      "SIZE": -0.0
+    },
+    "LYB": {
+      "MOM11M": 0.644,
+      "PASSOWN": 0.5748,
+      "QUALITY_VALUE": -0.8647,
+      "SIZE": -0.0
+    },
+    "KNX": {
+      "MOM11M": 0.209,
+      "PASSOWN": -0.0241,
+      "QUALITY_VALUE": -0.3046,
+      "SIZE": -0.0
+    },
+    "JBL": {
+      "MOM11M": -0.3529,
+      "PASSOWN": 0.6217,
+      "QUALITY_VALUE": 0.4146,
+      "SIZE": -0.0
+    },
+    "PWR": {
+      "MOM11M": 0.3184,
+      "PASSOWN": 0.8331,
+      "QUALITY_VALUE": -0.4216,
+      "SIZE": -0.0
+    },
+    "LBTYK": {
+      "MOM11M": 1.342,
+      "PASSOWN": -1.0692,
+      "QUALITY_VALUE": -1.6301,
+      "SIZE": -1.1175
+    },
+    "CDNS": {
+      "MOM11M": 0.1683,
+      "PASSOWN": 0.7939,
+      "QUALITY_VALUE": -0.0969,
+      "SIZE": -0.0
+    },
+    "CCL": {
+      "MOM11M": -0.9802,
+      "PASSOWN": 0.5171,
+      "QUALITY_VALUE": 1.3974,
+      "SIZE": -0.0
+    },
+    "IBKR": {
+      "MOM11M": -0.4239,
+      "PASSOWN": 0.5505,
+      "QUALITY_VALUE": 0.7036,
+      "SIZE": 0.8884
+    },
+    "APG": {
+      "MOM11M": 0.5113,
+      "PASSOWN": -0.172,
+      "QUALITY_VALUE": -0.4734,
+      "SIZE": -0.0
+    },
+    "PTGX": {
+      "MOM11M": 1.2569,
+      "PASSOWN": -0.5512,
+      "QUALITY_VALUE": -1.4185,
+      "SIZE": -0.0
+    },
+    "NVDA": {
+      "MOM11M": -0.4674,
+      "PASSOWN": 1.4195,
+      "QUALITY_VALUE": 0.776,
+      "SIZE": 2.8942
+    },
+    "DAKT": {
+      "MOM11M": -0.382,
+      "PASSOWN": -1.0377,
+      "QUALITY_VALUE": 0.6909,
+      "SIZE": -1.9015
+    },
+    "SE": {
+      "MOM11M": -0.5441,
+      "PASSOWN": -1.2302,
+      "QUALITY_VALUE": 0.9066,
+      "SIZE": -0.0
+    },
+    "AGX": {
+      "MOM11M": -0.1032,
+      "PASSOWN": -0.4278,
+      "QUALITY_VALUE": 0.3918,
+      "SIZE": -0.0
+    },
+    "APH": {
+      "MOM11M": -0.2234,
+      "PASSOWN": 1.2765,
+      "QUALITY_VALUE": 0.5534,
+      "SIZE": 1.0117
+    },
+    "MOH": {
+      "MOM11M": 0.6069,
+      "PASSOWN": -0.4246,
+      "QUALITY_VALUE": -0.4971,
+      "SIZE": -0.0
+    },
+    "ATI": {
+      "MOM11M": 0.2976,
+      "PASSOWN": 0.1213,
+      "QUALITY_VALUE": -0.0841,
+      "SIZE": -0.0
+    },
+    "TFX": {
+      "MOM11M": 0.5187,
+      "PASSOWN": -0.482,
+      "QUALITY_VALUE": -0.3323,
+      "SIZE": -0.9226
+    },
+    "CRS": {
+      "MOM11M": 0.2648,
+      "PASSOWN": 0.1222,
+      "QUALITY_VALUE": 0.0085,
+      "SIZE": -0.0
+    },
+    "SCCO": {
+      "MOM11M": -0.2837,
+      "PASSOWN": -1.8548,
+      "QUALITY_VALUE": 0.7164,
+      "SIZE": 0.941
+    },
+    "LYV": {
+      "MOM11M": 0.8536,
+      "PASSOWN": 1.9234,
+      "QUALITY_VALUE": -0.7125,
+      "SIZE": -0.0
+    },
+    "ETN": {
+      "MOM11M": 0.0332,
+      "PASSOWN": 0.9434,
+      "QUALITY_VALUE": 0.3652,
+      "SIZE": 0.9275
+    },
+    "HUM": {
+      "MOM11M": -0.0829,
+      "PASSOWN": 0.6323,
+      "QUALITY_VALUE": 0.5216,
+      "SIZE": -0.0
+    },
+    "TEAM": {
+      "MOM11M": 0.4582,
+      "PASSOWN": -0.5317,
+      "QUALITY_VALUE": -0.1104,
+      "SIZE": -0.0
+    },
+    "FCX": {
+      "MOM11M": 0.097,
+      "PASSOWN": 1.063,
+      "QUALITY_VALUE": 0.3789,
+      "SIZE": -0.0
+    },
+    "CEG": {
+      "MOM11M": -0.0547,
+      "PASSOWN": 1.5864,
+      "QUALITY_VALUE": 0.5907,
+      "SIZE": -0.0
+    },
+    "VST": {
+      "MOM11M": -0.0861,
+      "PASSOWN": 1.4322,
+      "QUALITY_VALUE": 0.6353,
+      "SIZE": -0.0
+    },
+    "ROOT": {
+      "MOM11M": -0.7062,
+      "PASSOWN": -1.1149,
+      "QUALITY_VALUE": 1.436,
+      "SIZE": -2.0109
+    },
+    "ANDG": {
+      "MOM11M": 0.8254,
+      "PASSOWN": -0.5701,
+      "QUALITY_VALUE": -0.4984,
+      "SIZE": -1.0779
+    },
+    "TBBB": {
+      "MOM11M": -0.0412,
+      "PASSOWN": -0.5845,
+      "QUALITY_VALUE": 0.6424,
+      "SIZE": -1.0929
+    },
+    "MELI": {
+      "MOM11M": -0.1855,
+      "PASSOWN": -0.876,
+      "QUALITY_VALUE": 0.8675,
+      "SIZE": -0.0
+    },
+    "ISRG": {
+      "MOM11M": 0.6649,
+      "PASSOWN": 1.0185,
+      "QUALITY_VALUE": -0.2074,
+      "SIZE": 0.9036
+    },
+    "COF": {
+      "MOM11M": 0.0429,
+      "PASSOWN": 0.8335,
+      "QUALITY_VALUE": 0.616,
+      "SIZE": -0.0
+    },
+    "QCOM": {
+      "MOM11M": -0.4395,
+      "PASSOWN": 1.5934,
+      "QUALITY_VALUE": 1.2424,
+      "SIZE": 1.2215
+    },
+    "ESAB": {
+      "MOM11M": -0.2298,
+      "PASSOWN": -0.2268,
+      "QUALITY_VALUE": 1.0267,
+      "SIZE": -0.932
+    },
+    "FLS": {
+      "MOM11M": -0.2559,
+      "PASSOWN": -0.0701,
+      "QUALITY_VALUE": 1.0639,
+      "SIZE": -0.0
+    },
+    "EMR": {
+      "MOM11M": 0.0712,
+      "PASSOWN": 0.7169,
+      "QUALITY_VALUE": 0.6626,
+      "SIZE": -0.0
+    },
+    "CIGI": {
+      "MOM11M": 0.2947,
+      "PASSOWN": -0.8837,
+      "QUALITY_VALUE": 0.4007,
+      "SIZE": -1.0157
+    },
+    "GPC": {
+      "MOM11M": 0.9592,
+      "PASSOWN": 0.3671,
+      "QUALITY_VALUE": -0.4235,
+      "SIZE": -0.0
+    },
+    "NUE": {
+      "MOM11M": 0.3696,
+      "PASSOWN": 1.2587,
+      "QUALITY_VALUE": 0.3544,
+      "SIZE": -0.0
+    },
+    "TSM": {
+      "MOM11M": -0.6064,
+      "PASSOWN": -1.4854,
+      "QUALITY_VALUE": 1.6035,
+      "SIZE": 2.4033
+    },
+    "TECH": {
+      "MOM11M": 0.5907,
+      "PASSOWN": 0.4025,
+      "QUALITY_VALUE": 0.1144,
+      "SIZE": -0.0
+    },
+    "META": {
+      "MOM11M": -0.1931,
+      "PASSOWN": 1.24,
+      "QUALITY_VALUE": 1.1283,
+      "SIZE": 2.2298
+    },
+    "RBC": {
+      "MOM11M": 0.808,
+      "PASSOWN": 0.0629,
+      "QUALITY_VALUE": -0.1317,
+      "SIZE": -0.0
+    },
+    "KHC": {
+      "MOM11M": 1.5524,
+      "PASSOWN": 0.3378,
+      "QUALITY_VALUE": -1.0784,
+      "SIZE": -0.0
+    },
+    "SGI": {
+      "MOM11M": 0.1666,
+      "PASSOWN": 0.0098,
+      "QUALITY_VALUE": 0.7119,
+      "SIZE": -0.0
+    },
+    "MPT": {
+      "MOM11M": 1.1054,
+      "PASSOWN": -0.8829,
+      "QUALITY_VALUE": -0.4769,
+      "SIZE": -1.2779
+    },
+    "HUBS": {
+      "MOM11M": 0.5844,
+      "PASSOWN": -0.6145,
+      "QUALITY_VALUE": 0.2063,
+      "SIZE": -0.0
+    },
+    "NOW": {
+      "MOM11M": 0.6142,
+      "PASSOWN": 1.1892,
+      "QUALITY_VALUE": 0.2022,
+      "SIZE": 0.8179
+    },
+    "NU": {
+      "MOM11M": 0.0276,
+      "PASSOWN": -0.7297,
+      "QUALITY_VALUE": 0.962,
+      "SIZE": -0.0
+    },
+    "AERO": {
+      "MOM11M": -0.4929,
+      "PASSOWN": -0.9899,
+      "QUALITY_VALUE": 1.6288,
+      "SIZE": -1.3792
+    },
+    "FERG": {
+      "MOM11M": 0.3304,
+      "PASSOWN": -0.6131,
+      "QUALITY_VALUE": 0.6088,
+      "SIZE": -0.0
+    },
+    "ULS": {
+      "MOM11M": 0.7007,
+      "PASSOWN": -0.1024,
+      "QUALITY_VALUE": 0.1469,
+      "SIZE": -0.0
+    },
+    "BLD": {
+      "MOM11M": -0.2602,
+      "PASSOWN": -0.031,
+      "QUALITY_VALUE": 1.3825,
+      "SIZE": -0.0
+    },
+    "HLT": {
+      "MOM11M": 0.743,
+      "PASSOWN": 0.7715,
+      "QUALITY_VALUE": 0.1166,
+      "SIZE": -0.0
+    },
+    "AA": {
+      "MOM11M": -0.0138,
+      "PASSOWN": 0.0165,
+      "QUALITY_VALUE": 1.0828,
+      "SIZE": -0.0
+    },
+    "DLR": {
+      "MOM11M": 0.9077,
+      "PASSOWN": 1.0012,
+      "QUALITY_VALUE": -0.0866,
+      "SIZE": -0.0
+    },
+    "EQIX": {
+      "MOM11M": 1.3383,
+      "PASSOWN": 1.2471,
+      "QUALITY_VALUE": -0.5952,
+      "SIZE": -0.0
+    },
+    "JCI": {
+      "MOM11M": 0.7974,
+      "PASSOWN": 0.8266,
+      "QUALITY_VALUE": 0.1106,
+      "SIZE": -0.0
+    },
+    "SUNB": {
+      "MOM11M": -0.0184,
+      "PASSOWN": -0.8084,
+      "QUALITY_VALUE": 1.1569,
+      "SIZE": -0.0
+    },
+    "CSCO": {
+      "MOM11M": 0.5131,
+      "PASSOWN": 1.7808,
+      "QUALITY_VALUE": 0.501,
+      "SIZE": 1.5465
+    },
+    "PRVA": {
+      "MOM11M": 1.0416,
+      "PASSOWN": -0.6538,
+      "QUALITY_VALUE": -0.1707,
+      "SIZE": -1.3392
+    },
+    "DAL": {
+      "MOM11M": -0.2597,
+      "PASSOWN": 0.5544,
+      "QUALITY_VALUE": 1.4962,
+      "SIZE": -0.0
+    },
+    "WAT": {
+      "MOM11M": 0.8281,
+      "PASSOWN": 0.6275,
+      "QUALITY_VALUE": 0.1494,
+      "SIZE": -0.0
+    },
+    "ETOR": {
+      "MOM11M": -0.1293,
+      "PASSOWN": -1.2846,
+      "QUALITY_VALUE": 1.3703,
+      "SIZE": -1.2361
+    },
+    "UNH": {
+      "MOM11M": 0.2331,
+      "PASSOWN": 1.842,
+      "QUALITY_VALUE": 0.9782,
+      "SIZE": 1.3704
+    },
+    "RL": {
+      "MOM11M": 0.1755,
+      "PASSOWN": 0.419,
+      "QUALITY_VALUE": 1.0545,
+      "SIZE": -0.0
+    },
+    "AKAM": {
+      "MOM11M": 0.7668,
+      "PASSOWN": 0.459,
+      "QUALITY_VALUE": 0.4048,
+      "SIZE": -0.0
+    },
+    "FTNT": {
+      "MOM11M": 0.8346,
+      "PASSOWN": 0.4956,
+      "QUALITY_VALUE": 0.3596,
+      "SIZE": -0.0
+    },
+    "APD": {
+      "MOM11M": 1.5307,
+      "PASSOWN": 1.0009,
+      "QUALITY_VALUE": -0.524,
+      "SIZE": -0.0
+    },
+    "WDAY": {
+      "MOM11M": 0.4937,
+      "PASSOWN": 0.6679,
+      "QUALITY_VALUE": 0.8008,
+      "SIZE": -0.0
+    },
+    "PAYP": {
+      "MOM11M": -0.0038,
+      "PASSOWN": -1.8725,
+      "QUALITY_VALUE": 1.4355,
+      "SIZE": -0.0
+    },
+    "PYPL": {
+      "MOM11M": -0.1676,
+      "PASSOWN": 0.5733,
+      "QUALITY_VALUE": 1.6545,
+      "SIZE": -0.0
+    },
+    "YOU": {
+      "MOM11M": 0.6273,
+      "PASSOWN": -0.6372,
+      "QUALITY_VALUE": 0.6812,
+      "SIZE": -0.0
+    },
+    "PFGC": {
+      "MOM11M": 1.0374,
+      "PASSOWN": 0.0188,
+      "QUALITY_VALUE": 0.1681,
+      "SIZE": -0.0
+    },
+    "CLBT": {
+      "MOM11M": 0.8173,
+      "PASSOWN": -1.5494,
+      "QUALITY_VALUE": 0.4612,
+      "SIZE": -1.1951
+    },
+    "KRC": {
+      "MOM11M": 0.8797,
+      "PASSOWN": -0.2423,
+      "QUALITY_VALUE": 0.3899,
+      "SIZE": -1.1184
+    },
+    "GOOGL": {
+      "MOM11M": 0.5983,
+      "PASSOWN": 1.1899,
+      "QUALITY_VALUE": 0.7577,
+      "SIZE": 2.8285
+    },
+    "GOOG": {
+      "MOM11M": 0.6372,
+      "PASSOWN": 0.8284,
+      "QUALITY_VALUE": 0.7388,
+      "SIZE": 2.8237
+    },
+    "HLF": {
+      "MOM11M": -0.1062,
+      "PASSOWN": -0.6623,
+      "QUALITY_VALUE": 1.7422,
+      "SIZE": -1.767
+    },
+    "AAPL": {
+      "MOM11M": 0.7924,
+      "PASSOWN": 1.4302,
+      "QUALITY_VALUE": 0.6022,
+      "SIZE": 2.8209
+    },
+    "AYI": {
+      "MOM11M": 0.179,
+      "PASSOWN": -0.0633,
+      "QUALITY_VALUE": 1.3867,
+      "SIZE": -0.0
+    },
+    "EW": {
+      "MOM11M": 1.0041,
+      "PASSOWN": 0.773,
+      "QUALITY_VALUE": 0.3675,
+      "SIZE": -0.0
+    },
+    "SPOT": {
+      "MOM11M": 0.7384,
+      "PASSOWN": -1.2171,
+      "QUALITY_VALUE": 0.7087,
+      "SIZE": -0.0
+    },
+    "HON": {
+      "MOM11M": 0.9204,
+      "PASSOWN": 1.6543,
+      "QUALITY_VALUE": 0.4957,
+      "SIZE": 0.9092
+    },
+    "TMO": {
+      "MOM11M": 0.5745,
+      "PASSOWN": 1.1173,
+      "QUALITY_VALUE": 0.9389,
+      "SIZE": 1.0163
+    },
+    "LEN-B": {
+      "MOM11M": 0.691,
+      "PASSOWN": -1.8264,
+      "QUALITY_VALUE": 0.8179,
+      "SIZE": -0.0
+    },
+    "PDD": {
+      "MOM11M": -0.0833,
+      "PASSOWN": -1.4517,
+      "QUALITY_VALUE": 1.8334,
+      "SIZE": 0.7859
+    },
+    "TDG": {
+      "MOM11M": 1.0515,
+      "PASSOWN": 0.7337,
+      "QUALITY_VALUE": 0.391,
+      "SIZE": -0.0
+    },
+    "MLM": {
+      "MOM11M": 0.9377,
+      "PASSOWN": 1.2131,
+      "QUALITY_VALUE": 0.5711,
+      "SIZE": -0.0
+    },
+    "FTV": {
+      "MOM11M": 1.071,
+      "PASSOWN": 0.4468,
+      "QUALITY_VALUE": 0.4676,
+      "SIZE": -0.0
+    },
+    "HHH": {
+      "MOM11M": 0.5188,
+      "PASSOWN": -0.5847,
+      "QUALITY_VALUE": 1.175,
+      "SIZE": -1.1534
+    },
+    "CP": {
+      "MOM11M": 1.1199,
+      "PASSOWN": -0.8636,
+      "QUALITY_VALUE": 0.4374,
+      "SIZE": -0.0
+    },
+    "FICO": {
+      "MOM11M": 0.9157,
+      "PASSOWN": 0.5998,
+      "QUALITY_VALUE": 0.7371,
+      "SIZE": -0.0
+    },
+    "CLH": {
+      "MOM11M": 1.1643,
+      "PASSOWN": -0.0693,
+      "QUALITY_VALUE": 0.4268,
+      "SIZE": -0.0
+    },
+    "GSHD": {
+      "MOM11M": 0.6967,
+      "PASSOWN": -0.5733,
+      "QUALITY_VALUE": 1.0351,
+      "SIZE": -1.7807
+    },
+    "GTM": {
+      "MOM11M": 0.2273,
+      "PASSOWN": -0.718,
+      "QUALITY_VALUE": 1.641,
+      "SIZE": -1.9053
+    },
+    "DHR": {
+      "MOM11M": 0.977,
+      "PASSOWN": 0.7336,
+      "QUALITY_VALUE": 0.691,
+      "SIZE": 0.8254
+    },
+    "MSFT": {
+      "MOM11M": 0.8498,
+      "PASSOWN": 1.4022,
+      "QUALITY_VALUE": 0.9118,
+      "SIZE": 2.6375
+    },
+    "ADMA": {
+      "MOM11M": 0.2926,
+      "PASSOWN": -0.5794,
+      "QUALITY_VALUE": 1.624,
+      "SIZE": -1.5456
+    },
+    "WST": {
+      "MOM11M": 1.2121,
+      "PASSOWN": 0.5576,
+      "QUALITY_VALUE": 0.4778,
+      "SIZE": -0.0
+    },
+    "BMRN": {
+      "MOM11M": 0.9441,
+      "PASSOWN": -0.0423,
+      "QUALITY_VALUE": 0.8603,
+      "SIZE": -0.0
+    },
+    "RTX": {
+      "MOM11M": 1.2376,
+      "PASSOWN": 1.0932,
+      "QUALITY_VALUE": 0.4958,
+      "SIZE": 1.1735
+    },
+    "AXP": {
+      "MOM11M": 0.7823,
+      "PASSOWN": 1.4713,
+      "QUALITY_VALUE": 1.0762,
+      "SIZE": 1.1122
+    },
+    "MDLN": {
+      "MOM11M": 0.9945,
+      "PASSOWN": -0.5638,
+      "QUALITY_VALUE": 0.8199,
+      "SIZE": -0.0
+    },
+    "LULU": {
+      "MOM11M": 0.2946,
+      "PASSOWN": 0.291,
+      "QUALITY_VALUE": 1.7146,
+      "SIZE": -0.0
+    },
+    "WMB": {
+      "MOM11M": 1.3847,
+      "PASSOWN": 1.6942,
+      "QUALITY_VALUE": 0.357,
+      "SIZE": -0.0
+    },
+    "CSX": {
+      "MOM11M": 1.1509,
+      "PASSOWN": 0.714,
+      "QUALITY_VALUE": 0.6588,
+      "SIZE": -0.0
+    },
+    "FDX": {
+      "MOM11M": 0.9711,
+      "PASSOWN": 0.5952,
+      "QUALITY_VALUE": 0.9133,
+      "SIZE": -0.0
+    },
+    "UBER": {
+      "MOM11M": 0.5166,
+      "PASSOWN": 1.1588,
+      "QUALITY_VALUE": 1.502,
+      "SIZE": 0.892
+    },
+    "BKNG": {
+      "MOM11M": 0.5168,
+      "PASSOWN": 1.2428,
+      "QUALITY_VALUE": 1.5227,
+      "SIZE": 0.8296
+    },
+    "AIG": {
+      "MOM11M": 1.4174,
+      "PASSOWN": 0.5848,
+      "QUALITY_VALUE": 0.377,
+      "SIZE": -0.0
+    },
+    "TCEHY": {
+      "MOM11M": 0.3637,
+      "PASSOWN": -1.8427,
+      "QUALITY_VALUE": 1.7289,
+      "SIZE": 1.5719
+    },
+    "THC": {
+      "MOM11M": 0.4029,
+      "PASSOWN": 0.0425,
+      "QUALITY_VALUE": 1.696,
+      "SIZE": -0.0
+    },
+    "MCO": {
+      "MOM11M": 1.2713,
+      "PASSOWN": 0.5344,
+      "QUALITY_VALUE": 0.6505,
+      "SIZE": -0.0
+    },
+    "INTU": {
+      "MOM11M": 0.6374,
+      "PASSOWN": 1.0761,
+      "QUALITY_VALUE": 1.5035,
+      "SIZE": -0.0
+    },
+    "SO": {
+      "MOM11M": 1.8409,
+      "PASSOWN": 1.6856,
+      "QUALITY_VALUE": 0.0002,
+      "SIZE": -0.0
+    },
+    "SHW": {
+      "MOM11M": 1.0729,
+      "PASSOWN": 2.1618,
+      "QUALITY_VALUE": 0.9802,
+      "SIZE": -0.0
+    },
+    "CRM": {
+      "MOM11M": 0.8095,
+      "PASSOWN": 1.8857,
+      "QUALITY_VALUE": 1.4064,
+      "SIZE": 0.9355
+    },
+    "ELV": {
+      "MOM11M": 0.8498,
+      "PASSOWN": 0.8554,
+      "QUALITY_VALUE": 1.3552,
+      "SIZE": -0.0
+    },
+    "RPRX": {
+      "MOM11M": 1.6413,
+      "PASSOWN": -0.813,
+      "QUALITY_VALUE": 0.3537,
+      "SIZE": -0.0
+    },
+    "V": {
+      "MOM11M": 1.3194,
+      "PASSOWN": 1.7984,
+      "QUALITY_VALUE": 0.7859,
+      "SIZE": 1.7097
+    },
+    "SCHW": {
+      "MOM11M": 1.1227,
+      "PASSOWN": 0.8341,
+      "QUALITY_VALUE": 1.0699,
+      "SIZE": 0.9097
+    },
+    "MA": {
+      "MOM11M": 1.2091,
+      "PASSOWN": 1.2929,
+      "QUALITY_VALUE": 0.9679,
+      "SIZE": 1.5098
+    },
+    "LHX": {
+      "MOM11M": 1.4488,
+      "PASSOWN": 0.6347,
+      "QUALITY_VALUE": 0.6774,
+      "SIZE": -0.0
+    },
+    "NEE": {
+      "MOM11M": 1.4108,
+      "PASSOWN": 1.928,
+      "QUALITY_VALUE": 0.7862,
+      "SIZE": 1.0085
+    },
+    "CPRT": {
+      "MOM11M": 1.0886,
+      "PASSOWN": 0.33,
+      "QUALITY_VALUE": 1.2066,
+      "SIZE": -0.0
+    },
+    "JBS": {
+      "MOM11M": 1.0001,
+      "PASSOWN": -1.7903,
+      "QUALITY_VALUE": 1.3638,
+      "SIZE": -0.0
+    },
+    "KO": {
+      "MOM11M": 1.7717,
+      "PASSOWN": 1.186,
+      "QUALITY_VALUE": 0.4166,
+      "SIZE": 1.3663
+    },
+    "CB": {
+      "MOM11M": 1.7879,
+      "PASSOWN": 0.7075,
+      "QUALITY_VALUE": 0.4196,
+      "SIZE": 0.7875
+    },
+    "KR": {
+      "MOM11M": 1.7166,
+      "PASSOWN": 0.9196,
+      "QUALITY_VALUE": 0.5125,
+      "SIZE": -0.0
+    },
+    "LIN": {
+      "MOM11M": 1.6056,
+      "PASSOWN": 1.3322,
+      "QUALITY_VALUE": 0.6712,
+      "SIZE": 1.1442
+    },
+    "DUK": {
+      "MOM11M": 1.8715,
+      "PASSOWN": 1.6825,
+      "QUALITY_VALUE": 0.35,
+      "SIZE": -0.0
+    },
+    "OPCH": {
+      "MOM11M": 0.9935,
+      "PASSOWN": -0.1822,
+      "QUALITY_VALUE": 1.4842,
+      "SIZE": -1.2244
+    },
+    "NFLX": {
+      "MOM11M": 1.3822,
+      "PASSOWN": 1.129,
+      "QUALITY_VALUE": 0.9941,
+      "SIZE": 1.402
+    },
+    "BSX": {
+      "MOM11M": 1.16,
+      "PASSOWN": 0.8642,
+      "QUALITY_VALUE": 1.2992,
+      "SIZE": -0.0
+    },
+    "AER": {
+      "MOM11M": 1.0311,
+      "PASSOWN": -0.6241,
+      "QUALITY_VALUE": 1.4685,
+      "SIZE": -0.0
+    },
+    "ADBE": {
+      "MOM11M": 0.7726,
+      "PASSOWN": 1.0711,
+      "QUALITY_VALUE": 1.8333,
+      "SIZE": -0.0
+    },
+    "AMT": {
+      "MOM11M": 1.4924,
+      "PASSOWN": 1.1732,
+      "QUALITY_VALUE": 0.9186,
+      "SIZE": -0.0
+    },
+    "BALL": {
+      "MOM11M": 1.2694,
+      "PASSOWN": 0.8896,
+      "QUALITY_VALUE": 1.235,
+      "SIZE": -0.0
+    },
+    "SPGI": {
+      "MOM11M": 1.4852,
+      "PASSOWN": 0.9867,
+      "QUALITY_VALUE": 0.9664,
+      "SIZE": 0.8098
+    },
+    "CART": {
+      "MOM11M": 1.1215,
+      "PASSOWN": -0.4161,
+      "QUALITY_VALUE": 1.4293,
+      "SIZE": -0.0
+    },
+    "CVX": {
+      "MOM11M": 1.6402,
+      "PASSOWN": 2.0741,
+      "QUALITY_VALUE": 0.7775,
+      "SIZE": 1.3992
+    },
+    "LNG": {
+      "MOM11M": 1.4858,
+      "PASSOWN": -0.6427,
+      "QUALITY_VALUE": 1.0129,
+      "SIZE": -0.0
+    },
+    "ROP": {
+      "MOM11M": 1.201,
+      "PASSOWN": 0.6001,
+      "QUALITY_VALUE": 1.4212,
+      "SIZE": -0.0
+    },
+    "QSR": {
+      "MOM11M": 1.6709,
+      "PASSOWN": -0.6715,
+      "QUALITY_VALUE": 0.8494,
+      "SIZE": -0.0
+    },
+    "NVR": {
+      "MOM11M": 1.1301,
+      "PASSOWN": 0.3997,
+      "QUALITY_VALUE": 1.6752,
+      "SIZE": -0.0
+    },
+    "KMI": {
+      "MOM11M": 1.6233,
+      "PASSOWN": 1.4662,
+      "QUALITY_VALUE": 1.0635,
+      "SIZE": -0.0
+    },
+    "CBOE": {
+      "MOM11M": 1.6524,
+      "PASSOWN": 0.6106,
+      "QUALITY_VALUE": 1.0356,
+      "SIZE": -0.0
+    },
+    "DVA": {
+      "MOM11M": 1.3923,
+      "PASSOWN": -0.5526,
+      "QUALITY_VALUE": 1.3697,
+      "SIZE": -0.0
+    },
+    "BRK-A": {
+      "MOM11M": 1.7091,
+      "PASSOWN": -1.4847,
+      "QUALITY_VALUE": 1.0053,
+      "SIZE": 1.9804
+    },
+    "NYT": {
+      "MOM11M": 1.6397,
+      "PASSOWN": -0.07,
+      "QUALITY_VALUE": 1.1022,
+      "SIZE": -0.0
+    },
+    "MCD": {
+      "MOM11M": 1.7538,
+      "PASSOWN": 1.7031,
+      "QUALITY_VALUE": 0.962,
+      "SIZE": 1.0631
+    },
+    "CNQ": {
+      "MOM11M": 1.2142,
+      "PASSOWN": -0.8033,
+      "QUALITY_VALUE": 1.6606,
+      "SIZE": -0.0
+    },
+    "ICE": {
+      "MOM11M": 1.7055,
+      "PASSOWN": 0.7583,
+      "QUALITY_VALUE": 1.0696,
+      "SIZE": -0.0
+    },
+    "VRSN": {
+      "MOM11M": 1.6205,
+      "PASSOWN": 0.311,
+      "QUALITY_VALUE": 1.1984,
+      "SIZE": -0.0
+    },
+    "HCA": {
+      "MOM11M": 1.398,
+      "PASSOWN": 0.2556,
+      "QUALITY_VALUE": 1.6636,
+      "SIZE": -0.0
+    },
+    "WTW": {
+      "MOM11M": 1.5354,
+      "PASSOWN": 0.4916,
+      "QUALITY_VALUE": 1.4906,
+      "SIZE": -0.0
+    },
+    "AON": {
+      "MOM11M": 1.7298,
+      "PASSOWN": 0.6809,
+      "QUALITY_VALUE": 1.328,
+      "SIZE": -0.0
+    },
+    "MCK": {
+      "MOM11M": 1.7242,
+      "PASSOWN": 0.8745,
+      "QUALITY_VALUE": 1.3442,
+      "SIZE": -0.0
+    },
+    "PGR": {
+      "MOM11M": 1.7064,
+      "PASSOWN": 0.9117,
+      "QUALITY_VALUE": 1.711,
+      "SIZE": -0.0
+    }
+  },
+  "passive_ownership_proxy": {
+    "SMR": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.51944,
+      "held_percent_insiders": 0.01967,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.2323
+    },
+    "HIVE": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.36619,
+      "held_percent_insiders": 0.00389,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.4735
+    },
+    "WVE": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.82299006,
+      "held_percent_insiders": 0.15882,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.0179
+    },
+    "BITF": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.40001,
+      "held_percent_insiders": 0.04605,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.4331
+    },
+    "HUT": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.80783,
+      "held_percent_insiders": 0.092860006,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.9156
+    },
+    "WULF": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.82453,
+      "held_percent_insiders": 0.22898,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.0522
+    },
+    "BTDR": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.56852,
+      "held_percent_insiders": 0.33789003,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.4314
+    },
+    "APLD": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.71857,
+      "held_percent_insiders": 0.11083,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.0464
+    },
+    "CRWV": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.57513,
+      "held_percent_insiders": 0.18738002,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.3017
+    },
+    "NBIS": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.63184,
+      "held_percent_insiders": 0.0374,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.0613
+    },
+    "BE": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.87845004,
+      "held_percent_insiders": 0.05834,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.7982
+    },
+    "IREN": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.48763,
+      "held_percent_insiders": 0.03516,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.2691
+    },
+    "RIOT": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.81197,
+      "held_percent_insiders": 0.07631,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.8977
+    },
+    "QS": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.41884,
+      "held_percent_insiders": 0.13527,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.4462
+    },
+    "CLSK": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.87945,
+      "held_percent_insiders": 0.03499,
+      "etf_issuer_ownership_pct": 0.9363,
+      "etf_issuer_weight_pct": 0.2814,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.5559
+    },
+    "SITM": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.88968,
+      "held_percent_insiders": 0.12609,
+      "etf_issuer_ownership_pct": 1.5923,
+      "etf_issuer_weight_pct": 3.9176,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.7042
+    },
+    "SAIL": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.01907,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.5624
+    },
+    "SNDK": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.80681,
+      "held_percent_insiders": 0.01125,
+      "etf_issuer_ownership_pct": 2.1428,
+      "etf_issuer_weight_pct": 2.989,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.9484
+    },
+    "FPS": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.48689997,
+      "held_percent_insiders": 0.0012899999,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.2545
+    },
+    "CORZ": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.03385,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6025
+    },
+    "GEMI": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.35575,
+      "held_percent_insiders": 0.06519,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.5277
+    },
+    "OKLO": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.54592997,
+      "held_percent_insiders": 0.16289,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.2849
+    },
+    "CRDO": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.76459,
+      "held_percent_insiders": 0.11137,
+      "etf_issuer_ownership_pct": 0.2324,
+      "etf_issuer_weight_pct": 3.0305,
+      "etf_issuer_fund_count": 1.0,
+      "proxy_exposure": -0.9333
+    },
+    "CLF": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.83876,
+      "held_percent_insiders": 0.0089300005,
+      "etf_issuer_ownership_pct": 1.2655,
+      "etf_issuer_weight_pct": 0.4501,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.1541
+    },
+    "KLAR": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.49098998,
+      "held_percent_insiders": 0.21833,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.4271
+    },
+    "BTGO": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.402,
+      "held_percent_insiders": 0.20673001,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.5451
+    },
+    "SHAZ": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.28067,
+      "held_percent_insiders": 0.31505,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.6937
+    },
+    "NTSK": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.63512003,
+      "held_percent_insiders": 0.04013,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.1066
+    },
+    "LITE": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00772,
+      "etf_issuer_ownership_pct": 1.9739,
+      "etf_issuer_weight_pct": 0.727,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.5432
+    },
+    "INTC": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.64005995,
+      "held_percent_insiders": 0.1472,
+      "etf_issuer_ownership_pct": 2.0285,
+      "etf_issuer_weight_pct": 16.849,
+      "etf_issuer_fund_count": 6.0,
+      "proxy_exposure": 1.4851
+    },
+    "EQPT": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.46343,
+      "held_percent_insiders": 0.37646,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.5785
+    },
+    "INBX": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.82998,
+      "held_percent_insiders": 0.23156999,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.0897
+    },
+    "SOFI": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.56633,
+      "held_percent_insiders": 0.014839999,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.1321
+    },
+    "TTMI": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.96024,
+      "held_percent_insiders": 0.01795,
+      "etf_issuer_ownership_pct": 1.2619,
+      "etf_issuer_weight_pct": 1.045,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.0444
+    },
+    "NUVB": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.64838,
+      "held_percent_insiders": 0.18586999,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.2404
+    },
+    "RBLX": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.82983,
+      "held_percent_insiders": 0.0548,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.858
+    },
+    "SATS": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.13733,
+      "etf_issuer_ownership_pct": 6.8165,
+      "etf_issuer_weight_pct": 4.7218,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 2.7105
+    },
+    "COHR": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.89325994,
+      "held_percent_insiders": 0.045289997,
+      "etf_issuer_ownership_pct": 2.0609,
+      "etf_issuer_weight_pct": 0.8096,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.5552
+    },
+    "LSCC": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.0070700003,
+      "etf_issuer_ownership_pct": 1.6644,
+      "etf_issuer_weight_pct": 3.5759,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.7931
+    },
+    "ACVA": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.95322996,
+      "held_percent_insiders": 0.04402,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.7169
+    },
+    "WRBY": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.057189997,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6698
+    },
+    "HPE": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.94102997,
+      "held_percent_insiders": 0.0038800002,
+      "etf_issuer_ownership_pct": 2.121,
+      "etf_issuer_weight_pct": 0.72,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.6053
+    },
+    "AFRM": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.86834,
+      "held_percent_insiders": 0.04335,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.7541
+    },
+    "COIN": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.68496,
+      "held_percent_insiders": 0.01334,
+      "etf_issuer_ownership_pct": 2.0226,
+      "etf_issuer_weight_pct": 0.8446,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.491
+    },
+    "AVAV": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.89299005,
+      "held_percent_insiders": 0.0076599997,
+      "etf_issuer_ownership_pct": 0.7969,
+      "etf_issuer_weight_pct": 0.3836,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.5559
+    },
+    "ARM": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.95357,
+      "held_percent_insiders": 0.00071999995,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.5793
+    },
+    "SEI": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.10273,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.7038
+    },
+    "SMTC": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00923,
+      "etf_issuer_ownership_pct": 1.547,
+      "etf_issuer_weight_pct": 3.4862,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.627
+    },
+    "RAL": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.0018799999,
+      "etf_issuer_ownership_pct": 0.9463,
+      "etf_issuer_weight_pct": 0.4195,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.4461
+    },
+    "U": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.81893,
+      "held_percent_insiders": 0.03412,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.8668
+    },
+    "SNOW": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.76043,
+      "held_percent_insiders": 0.028789999,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.8881
+    },
+    "AMD": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.72108,
+      "held_percent_insiders": 0.00412,
+      "etf_issuer_ownership_pct": 2.1787,
+      "etf_issuer_weight_pct": 19.0378,
+      "etf_issuer_fund_count": 6.0,
+      "proxy_exposure": 1.6376
+    },
+    "PI": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.02783,
+      "etf_issuer_ownership_pct": 2.4705,
+      "etf_issuer_weight_pct": 2.5101,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 1.0367
+    },
+    "CHYM": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.99988997,
+      "held_percent_insiders": 0.07151,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6429
+    },
+    "HOOD": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.73493,
+      "held_percent_insiders": 0.0070700003,
+      "etf_issuer_ownership_pct": 2.0432,
+      "etf_issuer_weight_pct": 1.4404,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.6452
+    },
+    "TSEM": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.69505996,
+      "held_percent_insiders": 0.0054400004,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.9584
+    },
+    "TWST": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.0129700005,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.5865
+    },
+    "W": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.040120002,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6084
+    },
+    "MU": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.81287,
+      "held_percent_insiders": 0.00265,
+      "etf_issuer_ownership_pct": 2.1736,
+      "etf_issuer_weight_pct": 25.1324,
+      "etf_issuer_fund_count": 6.0,
+      "proxy_exposure": 1.6643
+    },
+    "CIEN": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.97836,
+      "held_percent_insiders": 0.00661,
+      "etf_issuer_ownership_pct": 2.1392,
+      "etf_issuer_weight_pct": 0.9703,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.6797
+    },
+    "ENPH": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.0305,
+      "etf_issuer_ownership_pct": 0.9323,
+      "etf_issuer_weight_pct": 0.5377,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.4303
+    },
+    "MDB": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.93181,
+      "held_percent_insiders": 0.02725,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6492
+    },
+    "BLSH": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.24486999,
+      "held_percent_insiders": 0.86658996,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.8794
+    },
+    "AMKR": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.51117,
+      "held_percent_insiders": 0.49805,
+      "etf_issuer_ownership_pct": 0.5814,
+      "etf_issuer_weight_pct": 0.4599,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.9672
+    },
+    "SHOP": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.73827004,
+      "held_percent_insiders": 0.0021600001,
+      "etf_issuer_ownership_pct": 0.0238,
+      "etf_issuer_weight_pct": 1.5497,
+      "etf_issuer_fund_count": 1.0,
+      "proxy_exposure": -1.4389
+    },
+    "ENTG": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00448,
+      "etf_issuer_ownership_pct": 1.2655,
+      "etf_issuer_weight_pct": 1.2277,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.1015
+    },
+    "ADPT": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.96475,
+      "held_percent_insiders": 0.018380001,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6528
+    },
+    "NVAX": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.69563,
+      "held_percent_insiders": 0.05009,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.0547
+    },
+    "GLW": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.73800004,
+      "held_percent_insiders": 0.08197,
+      "etf_issuer_ownership_pct": 1.9416,
+      "etf_issuer_weight_pct": 1.7183,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.6901
+    },
+    "XNDU": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.30514,
+      "held_percent_insiders": 0.25017,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.632
+    },
+    "MCHP": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.99888,
+      "held_percent_insiders": 0.0208,
+      "etf_issuer_ownership_pct": 2.262,
+      "etf_issuer_weight_pct": 2.7872,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.1358
+    },
+    "STLA": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.50445,
+      "held_percent_insiders": 0.2367,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.3868
+    },
+    "FROG": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.92553,
+      "held_percent_insiders": 0.116289996,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.8365
+    },
+    "CVNA": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.02169,
+      "etf_issuer_ownership_pct": 1.8744,
+      "etf_issuer_weight_pct": 1.4705,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.6917
+    },
+    "PTON": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.88966006,
+      "held_percent_insiders": 0.01195,
+      "etf_issuer_ownership_pct": 0.9221,
+      "etf_issuer_weight_pct": 0.1576,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.6074
+    },
+    "VRT": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.85732,
+      "held_percent_insiders": 0.00234,
+      "etf_issuer_ownership_pct": 1.9279,
+      "etf_issuer_weight_pct": 2.9319,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.8473
+    },
+    "FN": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00242,
+      "etf_issuer_ownership_pct": 1.2672,
+      "etf_issuer_weight_pct": 1.3627,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.131
+    },
+    "AXON": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.88676,
+      "held_percent_insiders": 0.04301,
+      "etf_issuer_ownership_pct": 1.8822,
+      "etf_issuer_weight_pct": 0.8634,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.5408
+    },
+    "APP": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.75044,
+      "held_percent_insiders": 0.18385,
+      "etf_issuer_ownership_pct": 1.9306,
+      "etf_issuer_weight_pct": 3.9458,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.9308
+    },
+    "IOT": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.03898,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.5936
+    },
+    "DELL": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.82443,
+      "held_percent_insiders": 0.07671,
+      "etf_issuer_ownership_pct": 1.9374,
+      "etf_issuer_weight_pct": 1.5698,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.6319
+    },
+    "CLS": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.71901,
+      "held_percent_insiders": 0.0111,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.9701
+    },
+    "AEIS": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.01053,
+      "etf_issuer_ownership_pct": 1.196,
+      "etf_issuer_weight_pct": 0.6636,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.0878
+    },
+    "NCLH": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.985,
+      "held_percent_insiders": 0.00546,
+      "etf_issuer_ownership_pct": 1.8949,
+      "etf_issuer_weight_pct": 0.2374,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.4018
+    },
+    "WLK": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.35175,
+      "held_percent_insiders": 0.74313,
+      "etf_issuer_ownership_pct": 0.3305,
+      "etf_issuer_weight_pct": 0.1688,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -1.4279
+    },
+    "MRVL": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.85477996,
+      "held_percent_insiders": 0.0074400003,
+      "etf_issuer_ownership_pct": 0.1271,
+      "etf_issuer_weight_pct": 8.5782,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.5427
+    },
+    "CRWD": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.74851996,
+      "held_percent_insiders": 0.01545,
+      "etf_issuer_ownership_pct": 2.1684,
+      "etf_issuer_weight_pct": 5.3053,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.2431
+    },
+    "CAI": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.56641,
+      "held_percent_insiders": 0.48508,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.5619
+    },
+    "BBIO": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.039049998,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6015
+    },
+    "NET": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.89985,
+      "held_percent_insiders": 0.0068800002,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6437
+    },
+    "OSCR": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.67398,
+      "held_percent_insiders": 0.05393,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.0615
+    },
+    "COLD": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00071999995,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.5686
+    },
+    "VIAV": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.97224,
+      "held_percent_insiders": 0.011039999,
+      "etf_issuer_ownership_pct": 0.8811,
+      "etf_issuer_weight_pct": 0.6756,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.4387
+    },
+    "DDOG": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.92081,
+      "held_percent_insiders": 0.0072500003,
+      "etf_issuer_ownership_pct": 2.1367,
+      "etf_issuer_weight_pct": 0.9684,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.67
+    },
+    "STX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.88846,
+      "held_percent_insiders": 0.00252,
+      "etf_issuer_ownership_pct": 2.0797,
+      "etf_issuer_weight_pct": 2.3213,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.9467
+    },
+    "MKSI": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00503,
+      "etf_issuer_ownership_pct": 1.2577,
+      "etf_issuer_weight_pct": 1.2622,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.1025
+    },
+    "TLN": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.02003,
+      "etf_issuer_ownership_pct": 1.2762,
+      "etf_issuer_weight_pct": 1.0284,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.064
+    },
+    "SMCI": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.58481,
+      "held_percent_insiders": 0.13838,
+      "etf_issuer_ownership_pct": 1.7728,
+      "etf_issuer_weight_pct": 0.2903,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.1149
+    },
+    "RDDT": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.93468004,
+      "held_percent_insiders": 0.00715,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6134
+    },
+    "Q": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.76674,
+      "held_percent_insiders": 0.00071000005,
+      "etf_issuer_ownership_pct": 2.1193,
+      "etf_issuer_weight_pct": 0.4139,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.4444
+    },
+    "DMRA": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.91040003,
+      "held_percent_insiders": 0.076869994,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.8089
+    },
+    "RERE": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.42626,
+      "held_percent_insiders": 0.02657,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.4052
+    },
+    "PCOR": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.09328,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.687
+    },
+    "LRCX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.88125,
+      "held_percent_insiders": 0.0027599998,
+      "etf_issuer_ownership_pct": 2.1707,
+      "etf_issuer_weight_pct": 8.9954,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.4942
+    },
+    "ORIC": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.0585,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6803
+    },
+    "TTAN": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.12274,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.7454
+    },
+    "AVGO": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.80157995,
+      "held_percent_insiders": 0.01949,
+      "etf_issuer_ownership_pct": 1.7014,
+      "etf_issuer_weight_pct": 22.1633,
+      "etf_issuer_fund_count": 6.0,
+      "proxy_exposure": 1.3727
+    },
+    "ORCL": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.43930998,
+      "held_percent_insiders": 0.40545,
+      "etf_issuer_ownership_pct": 1.2687,
+      "etf_issuer_weight_pct": 7.2399,
+      "etf_issuer_fund_count": 6.0,
+      "proxy_exposure": 0.7075
+    },
+    "PUMP": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.95282,
+      "held_percent_insiders": 0.07012,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.7271
+    },
+    "PRM": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.84662,
+      "held_percent_insiders": 0.09073,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.8834
+    },
+    "SNPS": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.90878,
+      "held_percent_insiders": 0.029849999,
+      "etf_issuer_ownership_pct": 2.1199,
+      "etf_issuer_weight_pct": 1.143,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.6813
+    },
+    "GTLB": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.94863,
+      "held_percent_insiders": 0.036510002,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6845
+    },
+    "SION": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.06849,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6786
+    },
+    "PLTR": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.62343,
+      "held_percent_insiders": 0.03499,
+      "etf_issuer_ownership_pct": 2.1505,
+      "etf_issuer_weight_pct": 6.0998,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.2447
+    },
+    "CPNG": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.88317,
+      "held_percent_insiders": 0.00636,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6856
+    },
+    "XYZ": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.84438,
+      "held_percent_insiders": 0.01358,
+      "etf_issuer_ownership_pct": 2.0632,
+      "etf_issuer_weight_pct": 0.8311,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.5568
+    },
+    "DASH": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.97249,
+      "held_percent_insiders": 0.0064999997,
+      "etf_issuer_ownership_pct": 1.7383,
+      "etf_issuer_weight_pct": 1.6783,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.5941
+    },
+    "YPF": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.37452,
+      "held_percent_insiders": 0.00051,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.4026
+    },
+    "ORKA": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.87899,
+      "held_percent_insiders": 0.01288,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.7559
+    },
+    "ANET": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.72819,
+      "held_percent_insiders": 0.17271,
+      "etf_issuer_ownership_pct": 1.7931,
+      "etf_issuer_weight_pct": 4.706,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.9331
+    },
+    "OKTA": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.97942,
+      "held_percent_insiders": 0.00625,
+      "etf_issuer_ownership_pct": 1.281,
+      "etf_issuer_weight_pct": 1.2147,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.1106
+    },
+    "ROIV": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.7582,
+      "held_percent_insiders": 0.23391001,
+      "etf_issuer_ownership_pct": 0.7922,
+      "etf_issuer_weight_pct": 0.7828,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.5456
+    },
+    "MTZ": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.75835997,
+      "held_percent_insiders": 0.21521999,
+      "etf_issuer_ownership_pct": 0.9837,
+      "etf_issuer_weight_pct": 1.3494,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.2404
+    },
+    "GFS": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00027000002,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.5246
+    },
+    "Z": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.99083,
+      "held_percent_insiders": 0.05367,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6582
+    },
+    "CCJ": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.68065,
+      "held_percent_insiders": 0.00145,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.9499
+    },
+    "DNOW": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.01704,
+      "etf_issuer_ownership_pct": 0.9485,
+      "etf_issuer_weight_pct": 0.1415,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.555
+    },
+    "XENE": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00117,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.5664
+    },
+    "BABA": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.11354999,
+      "held_percent_insiders": 0.0183,
+      "etf_issuer_ownership_pct": 0.0127,
+      "etf_issuer_weight_pct": 1.7103,
+      "etf_issuer_fund_count": 1.0,
+      "proxy_exposure": -1.6387
+    },
+    "JEF": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.67445,
+      "held_percent_insiders": 0.25272,
+      "etf_issuer_ownership_pct": 1.026,
+      "etf_issuer_weight_pct": 0.5077,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.4408
+    },
+    "KLAC": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.93762,
+      "held_percent_insiders": 0.00097000005,
+      "etf_issuer_ownership_pct": 2.1572,
+      "etf_issuer_weight_pct": 3.0087,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.0221
+    },
+    "WDC": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.0054400004,
+      "etf_issuer_ownership_pct": 2.0855,
+      "etf_issuer_weight_pct": 2.2569,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.9012
+    },
+    "SOLS": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.85204005,
+      "held_percent_insiders": 0.00035999998,
+      "etf_issuer_ownership_pct": 1.2672,
+      "etf_issuer_weight_pct": 0.7778,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.053
+    },
+    "TRVI": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.98207,
+      "held_percent_insiders": 0.0063,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6167
+    },
+    "ASML": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.19551,
+      "held_percent_insiders": 0.00013,
+      "etf_issuer_ownership_pct": 0.0114,
+      "etf_issuer_weight_pct": 3.2011,
+      "etf_issuer_fund_count": 1.0,
+      "proxy_exposure": -1.437
+    },
+    "ARX": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.55834997,
+      "held_percent_insiders": 0.50982,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.5769
+    },
+    "GEV": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.79168,
+      "held_percent_insiders": 0.00106,
+      "etf_issuer_ownership_pct": 1.9411,
+      "etf_issuer_weight_pct": 6.3363,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.1201
+    },
+    "ROG": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.01272,
+      "etf_issuer_ownership_pct": 0.8805,
+      "etf_issuer_weight_pct": 0.1424,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.6143
+    },
+    "CSGP": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.01212,
+      "etf_issuer_ownership_pct": 2.2746,
+      "etf_issuer_weight_pct": 1.5288,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.8687
+    },
+    "AMZN": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.67983,
+      "held_percent_insiders": 0.08899,
+      "etf_issuer_ownership_pct": 1.514,
+      "etf_issuer_weight_pct": 49.406,
+      "etf_issuer_fund_count": 7.0,
+      "proxy_exposure": 1.2463
+    },
+    "ADI": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.93529,
+      "held_percent_insiders": 0.00244,
+      "etf_issuer_ownership_pct": 2.1604,
+      "etf_issuer_weight_pct": 4.4807,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.2347
+    },
+    "AMAT": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.85111,
+      "held_percent_insiders": 0.00306,
+      "etf_issuer_ownership_pct": 2.1726,
+      "etf_issuer_weight_pct": 7.9887,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.4507
+    },
+    "ZS": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.57851005,
+      "held_percent_insiders": 0.3497,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.3846
+    },
+    "TWLO": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.94794,
+      "held_percent_insiders": 0.00117,
+      "etf_issuer_ownership_pct": 1.2669,
+      "etf_issuer_weight_pct": 1.6826,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.1691
+    },
+    "XPO": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.01995,
+      "etf_issuer_ownership_pct": 1.2654,
+      "etf_issuer_weight_pct": 1.4612,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.1506
+    },
+    "GLBE": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.68178004,
+      "held_percent_insiders": 0.30879998,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.2812
+    },
+    "WLTH": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.66054,
+      "held_percent_insiders": 0.14309,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.2009
+    },
+    "NXPI": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00122,
+      "etf_issuer_ownership_pct": 2.2135,
+      "etf_issuer_weight_pct": 3.4041,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.185
+    },
+    "INSM": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00525,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.5438
+    },
+    "NOKBF": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.3937,
+      "held_percent_insiders": 0.06509,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.3861
+    },
+    "RRX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.0044,
+      "etf_issuer_ownership_pct": 1.2657,
+      "etf_issuer_weight_pct": 0.7806,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.0001
+    },
+    "WING": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00722,
+      "etf_issuer_ownership_pct": 1.2971,
+      "etf_issuer_weight_pct": 0.2548,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.1439
+    },
+    "PSIX": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.30607,
+      "held_percent_insiders": 0.63285,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.8251
+    },
+    "PANW": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.83595,
+      "held_percent_insiders": 0.0076599997,
+      "etf_issuer_ownership_pct": 2.1303,
+      "etf_issuer_weight_pct": 2.7813,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.0157
+    },
+    "OLMA": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.01796,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6196
+    },
+    "LLYVK": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.80478996,
+      "held_percent_insiders": 0.24269,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.0943
+    },
+    "LYB": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.78003997,
+      "held_percent_insiders": 0.20156999,
+      "etf_issuer_ownership_pct": 1.783,
+      "etf_issuer_weight_pct": 2.1913,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.5748
+    },
+    "KNX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.029260002,
+      "etf_issuer_ownership_pct": 1.2682,
+      "etf_issuer_weight_pct": 0.7158,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.0241
+    },
+    "JBL": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.97566,
+      "held_percent_insiders": 0.01238,
+      "etf_issuer_ownership_pct": 2.1367,
+      "etf_issuer_weight_pct": 0.4701,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.6217
+    },
+    "PWR": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.94948995,
+      "held_percent_insiders": 0.00643,
+      "etf_issuer_ownership_pct": 1.9215,
+      "etf_issuer_weight_pct": 2.5731,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.8331
+    },
+    "LBTYK": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.74854,
+      "held_percent_insiders": 0.14639,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.0692
+    },
+    "CDNS": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.91022,
+      "held_percent_insiders": 0.00312,
+      "etf_issuer_ownership_pct": 2.114,
+      "etf_issuer_weight_pct": 1.2474,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.7939
+    },
+    "CCL": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.73212,
+      "held_percent_insiders": 0.00264,
+      "etf_issuer_ownership_pct": 1.9766,
+      "etf_issuer_weight_pct": 1.0069,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.5171
+    },
+    "IBKR": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.89725995,
+      "held_percent_insiders": 0.027980002,
+      "etf_issuer_ownership_pct": 2.0492,
+      "etf_issuer_weight_pct": 0.7481,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.5505
+    },
+    "APG": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.83718,
+      "held_percent_insiders": 0.12198,
+      "etf_issuer_ownership_pct": 1.1223,
+      "etf_issuer_weight_pct": 0.9146,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.172
+    },
+    "PTGX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00714,
+      "etf_issuer_ownership_pct": 0.858,
+      "etf_issuer_weight_pct": 0.3517,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.5512
+    },
+    "NVDA": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.70778,
+      "held_percent_insiders": 0.039839998,
+      "etf_issuer_ownership_pct": 1.7232,
+      "etf_issuer_weight_pct": 49.3332,
+      "etf_issuer_fund_count": 7.0,
+      "proxy_exposure": 1.4195
+    },
+    "DAKT": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.76642,
+      "held_percent_insiders": 0.111190006,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.0377
+    },
+    "SE": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.70228,
+      "held_percent_insiders": 0.26048002,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.2302
+    },
+    "AGX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.0418,
+      "etf_issuer_ownership_pct": 0.9333,
+      "etf_issuer_weight_pct": 0.5563,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.4278
+    },
+    "APH": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.97922,
+      "held_percent_insiders": 0.00476,
+      "etf_issuer_ownership_pct": 2.1787,
+      "etf_issuer_weight_pct": 4.6506,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.2765
+    },
+    "MOH": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.014199999,
+      "etf_issuer_ownership_pct": 0.9317,
+      "etf_issuer_weight_pct": 0.5397,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.4246
+    },
+    "ATI": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.96683,
+      "held_percent_insiders": 0.01007,
+      "etf_issuer_ownership_pct": 1.262,
+      "etf_issuer_weight_pct": 1.3843,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.1213
+    },
+    "TFX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.0047,
+      "etf_issuer_ownership_pct": 0.9373,
+      "etf_issuer_weight_pct": 0.3417,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.482
+    },
+    "CRS": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.97683,
+      "held_percent_insiders": 0.02412,
+      "etf_issuer_ownership_pct": 1.2713,
+      "etf_issuer_weight_pct": 1.3598,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.1222
+    },
+    "SCCO": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.09922,
+      "held_percent_insiders": 0.89876,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.8548
+    },
+    "LYV": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.85837,
+      "held_percent_insiders": 0.32461,
+      "etf_issuer_ownership_pct": 3.9698,
+      "etf_issuer_weight_pct": 4.9278,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.9234
+    },
+    "ETN": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.88016,
+      "held_percent_insiders": 0.00054000004,
+      "etf_issuer_ownership_pct": 1.9063,
+      "etf_issuer_weight_pct": 3.8764,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.9434
+    },
+    "HUM": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00208,
+      "etf_issuer_ownership_pct": 2.0526,
+      "etf_issuer_weight_pct": 0.919,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.6323
+    },
+    "TEAM": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00956,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.5317
+    },
+    "FCX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.88333,
+      "held_percent_insiders": 0.0069199996,
+      "etf_issuer_ownership_pct": 1.7896,
+      "etf_issuer_weight_pct": 6.3625,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.063
+    },
+    "CEG": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.824,
+      "held_percent_insiders": 0.00327,
+      "etf_issuer_ownership_pct": 2.5814,
+      "etf_issuer_weight_pct": 7.052,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.5864
+    },
+    "VST": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.91069,
+      "held_percent_insiders": 0.00801,
+      "etf_issuer_ownership_pct": 2.8401,
+      "etf_issuer_weight_pct": 4.0031,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.4322
+    },
+    "ROOT": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.65499,
+      "held_percent_insiders": 0.058080003,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.1149
+    },
+    "ANDG": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.0011100001,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.5701
+    },
+    "TBBB": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.0,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.5845
+    },
+    "MELI": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.82978994,
+      "held_percent_insiders": 0.07256,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.876
+    },
+    "ISRG": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.89178,
+      "held_percent_insiders": 0.0055299997,
+      "etf_issuer_ownership_pct": 2.0764,
+      "etf_issuer_weight_pct": 3.6526,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.0185
+    },
+    "COF": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.8659,
+      "held_percent_insiders": 0.01883,
+      "etf_issuer_ownership_pct": 2.0277,
+      "etf_issuer_weight_pct": 2.3525,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.8335
+    },
+    "QCOM": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.84547997,
+      "held_percent_insiders": 0.0012800001,
+      "etf_issuer_ownership_pct": 2.2082,
+      "etf_issuer_weight_pct": 9.1758,
+      "etf_issuer_fund_count": 6.0,
+      "proxy_exposure": 1.5934
+    },
+    "ESAB": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.99776,
+      "held_percent_insiders": 0.06443,
+      "etf_issuer_ownership_pct": 1.1898,
+      "etf_issuer_weight_pct": 0.3074,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.2268
+    },
+    "FLS": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00605,
+      "etf_issuer_ownership_pct": 1.2617,
+      "etf_issuer_weight_pct": 0.5593,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.0701
+    },
+    "EMR": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.85067004,
+      "held_percent_insiders": 0.00227,
+      "etf_issuer_ownership_pct": 1.9152,
+      "etf_issuer_weight_pct": 2.0144,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.7169
+    },
+    "CIGI": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.86616,
+      "held_percent_insiders": 0.11031,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.8837
+    },
+    "GPC": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.93230003,
+      "held_percent_insiders": 0.00452,
+      "etf_issuer_ownership_pct": 1.8978,
+      "etf_issuer_weight_pct": 0.3967,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.3671
+    },
+    "NUE": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.79507005,
+      "held_percent_insiders": 0.02095,
+      "etf_issuer_ownership_pct": 2.1578,
+      "etf_issuer_weight_pct": 6.7192,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.2587
+    },
+    "TSM": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.15453,
+      "held_percent_insiders": 0.00044,
+      "etf_issuer_ownership_pct": 0.0031,
+      "etf_issuer_weight_pct": 3.0718,
+      "etf_issuer_fund_count": 1.0,
+      "proxy_exposure": -1.4854
+    },
+    "TECH": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.0030399999,
+      "etf_issuer_ownership_pct": 2.0412,
+      "etf_issuer_weight_pct": 0.2017,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.4025
+    },
+    "META": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.79306,
+      "held_percent_insiders": 0.00103,
+      "etf_issuer_ownership_pct": 1.6258,
+      "etf_issuer_weight_pct": 24.1035,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.24
+    },
+    "RBC": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.01686,
+      "etf_issuer_ownership_pct": 1.2663,
+      "etf_issuer_weight_pct": 1.0511,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.0629
+    },
+    "KHC": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.63553,
+      "held_percent_insiders": 0.27781,
+      "etf_issuer_ownership_pct": 1.6767,
+      "etf_issuer_weight_pct": 1.49,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.3378
+    },
+    "SGI": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.03358,
+      "etf_issuer_ownership_pct": 1.2636,
+      "etf_issuer_weight_pct": 0.8631,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.0098
+    },
+    "MPT": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.59497,
+      "held_percent_insiders": 0.17552,
+      "etf_issuer_ownership_pct": 0.7733,
+      "etf_issuer_weight_pct": 0.1514,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.8829
+    },
+    "HUBS": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.98946,
+      "held_percent_insiders": 0.03609,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6145
+    },
+    "NOW": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.88453,
+      "held_percent_insiders": 0.0016699999,
+      "etf_issuer_ownership_pct": 2.1969,
+      "etf_issuer_weight_pct": 3.1295,
+      "etf_issuer_fund_count": 6.0,
+      "proxy_exposure": 1.1892
+    },
+    "NU": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.8849,
+      "held_percent_insiders": 0.05626,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.7297
+    },
+    "AERO": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.70282,
+      "held_percent_insiders": 0.0,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.9899
+    },
+    "FERG": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.98692,
+      "held_percent_insiders": 0.01799,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6131
+    },
+    "ULS": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.01352,
+      "etf_issuer_ownership_pct": 1.2583,
+      "etf_issuer_weight_pct": 0.447,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.1024
+    },
+    "BLD": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00528,
+      "etf_issuer_ownership_pct": 1.2609,
+      "etf_issuer_weight_pct": 0.6809,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.031
+    },
+    "HLT": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.98585,
+      "held_percent_insiders": 0.02167,
+      "etf_issuer_ownership_pct": 1.9208,
+      "etf_issuer_weight_pct": 2.1168,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.7715
+    },
+    "AA": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.84297997,
+      "held_percent_insiders": 0.00545,
+      "etf_issuer_ownership_pct": 1.2388,
+      "etf_issuer_weight_pct": 1.1618,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.0165
+    },
+    "DLR": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00013,
+      "etf_issuer_ownership_pct": 1.783,
+      "etf_issuer_weight_pct": 4.9459,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.0012
+    },
+    "EQIX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00269,
+      "etf_issuer_ownership_pct": 1.8862,
+      "etf_issuer_weight_pct": 7.8925,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.2471
+    },
+    "JCI": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.9381,
+      "held_percent_insiders": 0.00176,
+      "etf_issuer_ownership_pct": 1.9339,
+      "etf_issuer_weight_pct": 2.0083,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.8266
+    },
+    "SUNB": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.80101997,
+      "held_percent_insiders": 0.0029699998,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.8084
+    },
+    "CSCO": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.82808995,
+      "held_percent_insiders": 0.00054000004,
+      "etf_issuer_ownership_pct": 2.294,
+      "etf_issuer_weight_pct": 10.5973,
+      "etf_issuer_fund_count": 7.0,
+      "proxy_exposure": 1.7808
+    },
+    "PRVA": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.97373,
+      "held_percent_insiders": 0.063039996,
+      "etf_issuer_ownership_pct": 0.8623,
+      "etf_issuer_weight_pct": 0.1495,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.6538
+    },
+    "DAL": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.83769995,
+      "held_percent_insiders": 0.0653,
+      "etf_issuer_ownership_pct": 1.8874,
+      "etf_issuer_weight_pct": 1.3357,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.5544
+    },
+    "WAT": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.99754995,
+      "held_percent_insiders": 0.00103,
+      "etf_issuer_ownership_pct": 2.0371,
+      "etf_issuer_weight_pct": 0.9375,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.6275
+    },
+    "ETOR": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.53465,
+      "held_percent_insiders": 0.0908,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.2846
+    },
+    "UNH": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.85815,
+      "held_percent_insiders": 0.00241,
+      "etf_issuer_ownership_pct": 2.6314,
+      "etf_issuer_weight_pct": 13.1582,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.842
+    },
+    "RL": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.039470002,
+      "etf_issuer_ownership_pct": 1.9623,
+      "etf_issuer_weight_pct": 0.3981,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.419
+    },
+    "AKAM": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.02113,
+      "etf_issuer_ownership_pct": 2.0969,
+      "etf_issuer_weight_pct": 0.2731,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.459
+    },
+    "FTNT": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.72472,
+      "held_percent_insiders": 0.17387,
+      "etf_issuer_ownership_pct": 1.8503,
+      "etf_issuer_weight_pct": 1.0674,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.4956
+    },
+    "APD": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.92980003,
+      "held_percent_insiders": 0.0188,
+      "etf_issuer_ownership_pct": 1.8601,
+      "etf_issuer_weight_pct": 4.7801,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.0009
+    },
+    "WDAY": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.021429999,
+      "etf_issuer_ownership_pct": 2.2577,
+      "etf_issuer_weight_pct": 0.3838,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.6679
+    },
+    "PAYP": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.041539997,
+      "held_percent_insiders": 0.0,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.8725
+    },
+    "PYPL": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.80025,
+      "held_percent_insiders": 0.00682,
+      "etf_issuer_ownership_pct": 2.1053,
+      "etf_issuer_weight_pct": 0.8271,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.5733
+    },
+    "YOU": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.97021,
+      "held_percent_insiders": 0.07091,
+      "etf_issuer_ownership_pct": 0.8211,
+      "etf_issuer_weight_pct": 0.2929,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.6372
+    },
+    "PFGC": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.042129997,
+      "etf_issuer_ownership_pct": 1.268,
+      "etf_issuer_weight_pct": 0.8977,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.0188
+    },
+    "CLBT": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.51784,
+      "held_percent_insiders": 0.43293998,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.5494
+    },
+    "KRC": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00922,
+      "etf_issuer_ownership_pct": 1.1888,
+      "etf_issuer_weight_pct": 0.2174,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.2423
+    },
+    "GOOGL": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.81104,
+      "held_percent_insiders": 0.01181,
+      "etf_issuer_ownership_pct": 1.4883,
+      "etf_issuer_weight_pct": 25.186,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.1899
+    },
+    "GOOG": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.61412,
+      "held_percent_insiders": 0.06678,
+      "etf_issuer_ownership_pct": 1.2738,
+      "etf_issuer_weight_pct": 17.9317,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.8284
+    },
+    "HLF": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.050640002,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6623
+    },
+    "AAPL": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.65803003,
+      "held_percent_insiders": 0.01633,
+      "etf_issuer_ownership_pct": 1.7163,
+      "etf_issuer_weight_pct": 45.6467,
+      "etf_issuer_fund_count": 7.0,
+      "proxy_exposure": 1.4302
+    },
+    "AYI": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.99424005,
+      "held_percent_insiders": 0.00423,
+      "etf_issuer_ownership_pct": 1.2746,
+      "etf_issuer_weight_pct": 0.5412,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.0633
+    },
+    "EW": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.94123,
+      "held_percent_insiders": 0.00184,
+      "etf_issuer_ownership_pct": 2.0754,
+      "etf_issuer_weight_pct": 1.2321,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.773
+    },
+    "SPOT": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.67533994,
+      "held_percent_insiders": 0.22985001,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.2171
+    },
+    "HON": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.81718004,
+      "held_percent_insiders": 0.00052,
+      "etf_issuer_ownership_pct": 2.7614,
+      "etf_issuer_weight_pct": 6.63,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.6543
+    },
+    "TMO": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.94147,
+      "held_percent_insiders": 0.00155,
+      "etf_issuer_ownership_pct": 2.0649,
+      "etf_issuer_weight_pct": 4.6064,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.1173
+    },
+    "LEN-B": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.23663001,
+      "held_percent_insiders": 0.71282995,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.8264
+    },
+    "PDD": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.31725,
+      "held_percent_insiders": 0.0066000004,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.4517
+    },
+    "TDG": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.98200995,
+      "held_percent_insiders": 0.00403,
+      "etf_issuer_ownership_pct": 1.954,
+      "etf_issuer_weight_pct": 1.7259,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.7337
+    },
+    "MLM": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.0080699995,
+      "etf_issuer_ownership_pct": 2.2347,
+      "etf_issuer_weight_pct": 4.4707,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.2131
+    },
+    "FTV": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00399,
+      "etf_issuer_ownership_pct": 1.9566,
+      "etf_issuer_weight_pct": 0.4591,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.4468
+    },
+    "HHH": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00978,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.5847
+    },
+    "CP": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.74653,
+      "held_percent_insiders": 0.00044,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.8636
+    },
+    "FICO": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.95519996,
+      "held_percent_insiders": 0.02785,
+      "etf_issuer_ownership_pct": 2.1897,
+      "etf_issuer_weight_pct": 0.3667,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.5998
+    },
+    "CLH": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.96968,
+      "held_percent_insiders": 0.04973,
+      "etf_issuer_ownership_pct": 1.2049,
+      "etf_issuer_weight_pct": 0.8212,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.0693
+    },
+    "GSHD": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.03776,
+      "etf_issuer_ownership_pct": 0.9869,
+      "etf_issuer_weight_pct": 0.0514,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.5733
+    },
+    "GTM": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.12687999,
+      "etf_issuer_ownership_pct": 0.8561,
+      "etf_issuer_weight_pct": 0.0538,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.718
+    },
+    "DHR": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.84616,
+      "held_percent_insiders": 0.10739,
+      "etf_issuer_ownership_pct": 1.8165,
+      "etf_issuer_weight_pct": 2.8596,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.7336
+    },
+    "MSFT": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.75746,
+      "held_percent_insiders": 0.0008,
+      "etf_issuer_ownership_pct": 1.7665,
+      "etf_issuer_weight_pct": 35.1449,
+      "etf_issuer_fund_count": 6.0,
+      "proxy_exposure": 1.4022
+    },
+    "ADMA": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.93805003,
+      "held_percent_insiders": 0.01867,
+      "etf_issuer_ownership_pct": 0.9595,
+      "etf_issuer_weight_pct": 0.1135,
+      "etf_issuer_fund_count": 2.0,
+      "proxy_exposure": -0.5794
+    },
+    "WST": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00643,
+      "etf_issuer_ownership_pct": 2.0857,
+      "etf_issuer_weight_pct": 0.5801,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.5576
+    },
+    "BMRN": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00298,
+      "etf_issuer_ownership_pct": 1.2603,
+      "etf_issuer_weight_pct": 0.6406,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.0423
+    },
+    "RTX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.81569,
+      "held_percent_insiders": 0.00084,
+      "etf_issuer_ownership_pct": 1.9288,
+      "etf_issuer_weight_pct": 5.8512,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.0932
+    },
+    "AXP": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.65307,
+      "held_percent_insiders": 0.22332,
+      "etf_issuer_ownership_pct": 2.3899,
+      "etf_issuer_weight_pct": 7.1268,
+      "etf_issuer_fund_count": 6.0,
+      "proxy_exposure": 1.4713
+    },
+    "MDLN": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00185,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.5638
+    },
+    "LULU": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.80935997,
+      "held_percent_insiders": 0.04622,
+      "etf_issuer_ownership_pct": 1.8546,
+      "etf_issuer_weight_pct": 0.4063,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.291
+    },
+    "WMB": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.89116997,
+      "held_percent_insiders": 0.00448,
+      "etf_issuer_ownership_pct": 3.2558,
+      "etf_issuer_weight_pct": 4.9006,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.6942
+    },
+    "CSX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.82007,
+      "held_percent_insiders": 0.00233,
+      "etf_issuer_ownership_pct": 1.912,
+      "etf_issuer_weight_pct": 2.1021,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.714
+    },
+    "FDX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.81027,
+      "held_percent_insiders": 0.074499995,
+      "etf_issuer_ownership_pct": 1.7277,
+      "etf_issuer_weight_pct": 2.2188,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.5952
+    },
+    "UBER": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.85993,
+      "held_percent_insiders": 0.00447,
+      "etf_issuer_ownership_pct": 1.9834,
+      "etf_issuer_weight_pct": 5.2876,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.1588
+    },
+    "BKNG": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.97221,
+      "held_percent_insiders": 0.0017499999,
+      "etf_issuer_ownership_pct": 2.0155,
+      "etf_issuer_weight_pct": 5.4959,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.2428
+    },
+    "AIG": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.97428,
+      "held_percent_insiders": 0.00592,
+      "etf_issuer_ownership_pct": 2.04,
+      "etf_issuer_weight_pct": 0.7956,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.5848
+    },
+    "TCEHY": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.0018000001,
+      "held_percent_insiders": 0.0,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.8427
+    },
+    "THC": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.98627,
+      "held_percent_insiders": 0.0110599995,
+      "etf_issuer_ownership_pct": 1.2921,
+      "etf_issuer_weight_pct": 0.8949,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": 0.0425
+    },
+    "MCO": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.81128997,
+      "held_percent_insiders": 0.14248,
+      "etf_issuer_ownership_pct": 1.7833,
+      "etf_issuer_weight_pct": 1.3693,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.5344
+    },
+    "INTU": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.92200994,
+      "held_percent_insiders": 0.02352,
+      "etf_issuer_ownership_pct": 2.2003,
+      "etf_issuer_weight_pct": 2.1889,
+      "etf_issuer_fund_count": 6.0,
+      "proxy_exposure": 1.0761
+    },
+    "SO": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.72581,
+      "held_percent_insiders": 0.00098,
+      "etf_issuer_ownership_pct": 2.9045,
+      "etf_issuer_weight_pct": 8.0185,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.6856
+    },
+    "SHW": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.82927,
+      "held_percent_insiders": 0.062800005,
+      "etf_issuer_ownership_pct": 3.8547,
+      "etf_issuer_weight_pct": 8.3771,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 2.1618
+    },
+    "CRM": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.94218004,
+      "held_percent_insiders": 0.029849999,
+      "etf_issuer_ownership_pct": 3.1083,
+      "etf_issuer_weight_pct": 6.123,
+      "etf_issuer_fund_count": 6.0,
+      "proxy_exposure": 1.8857
+    },
+    "ELV": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.93389,
+      "held_percent_insiders": 0.00193,
+      "etf_issuer_ownership_pct": 2.0741,
+      "etf_issuer_weight_pct": 2.1588,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.8554
+    },
+    "RPRX": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.85717005,
+      "held_percent_insiders": 0.07163,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.813
+    },
+    "V": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.91712,
+      "held_percent_insiders": 0.00084,
+      "etf_issuer_ownership_pct": 2.3855,
+      "etf_issuer_weight_pct": 14.7146,
+      "etf_issuer_fund_count": 6.0,
+      "proxy_exposure": 1.7984
+    },
+    "SCHW": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.84215,
+      "held_percent_insiders": 0.061680004,
+      "etf_issuer_ownership_pct": 1.9381,
+      "etf_issuer_weight_pct": 2.9183,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.8341
+    },
+    "MA": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.91463,
+      "held_percent_insiders": 0.00114,
+      "etf_issuer_ownership_pct": 1.8921,
+      "etf_issuer_weight_pct": 7.8752,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.2929
+    },
+    "LHX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.89361,
+      "held_percent_insiders": 0.00424,
+      "etf_issuer_ownership_pct": 1.9163,
+      "etf_issuer_weight_pct": 1.4705,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.6347
+    },
+    "NEE": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.86910003,
+      "held_percent_insiders": 0.00117,
+      "etf_issuer_ownership_pct": 2.9698,
+      "etf_issuer_weight_pct": 14.3338,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.928
+    },
+    "CPRT": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.83718,
+      "held_percent_insiders": 0.08659001,
+      "etf_issuer_ownership_pct": 1.7626,
+      "etf_issuer_weight_pct": 0.7274,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.33
+    },
+    "JBS": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.22444001,
+      "held_percent_insiders": 0.55067,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.7903
+    },
+    "KO": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.68081003,
+      "held_percent_insiders": 0.09897,
+      "etf_issuer_ownership_pct": 1.6332,
+      "etf_issuer_weight_pct": 9.3704,
+      "etf_issuer_fund_count": 6.0,
+      "proxy_exposure": 1.186
+    },
+    "CB": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.84867996,
+      "held_percent_insiders": 0.09427,
+      "etf_issuer_ownership_pct": 1.8928,
+      "etf_issuer_weight_pct": 2.2682,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.7075
+    },
+    "KR": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.80883,
+      "held_percent_insiders": 0.0844,
+      "etf_issuer_ownership_pct": 2.1996,
+      "etf_issuer_weight_pct": 2.6378,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.9196
+    },
+    "LIN": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.89352,
+      "held_percent_insiders": 0.0025099998,
+      "etf_issuer_ownership_pct": 1.8038,
+      "etf_issuer_weight_pct": 15.6439,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.3322
+    },
+    "DUK": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.70817,
+      "held_percent_insiders": 0.00122,
+      "etf_issuer_ownership_pct": 2.9684,
+      "etf_issuer_weight_pct": 7.5508,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.6825
+    },
+    "OPCH": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.01203,
+      "etf_issuer_ownership_pct": 1.2856,
+      "etf_issuer_weight_pct": 0.1937,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.1822
+    },
+    "NFLX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.84995,
+      "held_percent_insiders": 0.00567,
+      "etf_issuer_ownership_pct": 1.659,
+      "etf_issuer_weight_pct": 7.915,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.129
+    },
+    "BSX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.94894,
+      "held_percent_insiders": 0.0023100001,
+      "etf_issuer_ownership_pct": 2.0582,
+      "etf_issuer_weight_pct": 1.7529,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.8642
+    },
+    "AER": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.97918,
+      "held_percent_insiders": 0.042719997,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6241
+    },
+    "ADBE": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.86087996,
+      "held_percent_insiders": 0.00223,
+      "etf_issuer_ownership_pct": 2.1871,
+      "etf_issuer_weight_pct": 2.8982,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 1.0711
+    },
+    "AMT": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.96683997,
+      "held_percent_insiders": 0.00084,
+      "etf_issuer_ownership_pct": 1.9045,
+      "etf_issuer_weight_pct": 6.5883,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.1732
+    },
+    "BALL": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.90334,
+      "held_percent_insiders": 0.00265,
+      "etf_issuer_ownership_pct": 2.2489,
+      "etf_issuer_weight_pct": 1.8822,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.8896
+    },
+    "SPGI": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.90967005,
+      "held_percent_insiders": 0.00275,
+      "etf_issuer_ownership_pct": 2.0993,
+      "etf_issuer_weight_pct": 2.5565,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.9867
+    },
+    "CART": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.83703005,
+      "held_percent_insiders": 0.11175,
+      "etf_issuer_ownership_pct": 0.9897,
+      "etf_issuer_weight_pct": 0.4245,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.4161
+    },
+    "CVX": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.70599,
+      "held_percent_insiders": 0.047280002,
+      "etf_issuer_ownership_pct": 3.2982,
+      "etf_issuer_weight_pct": 21.0246,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 2.0741
+    },
+    "LNG": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.90776,
+      "held_percent_insiders": 0.0062300004,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6427
+    },
+    "ROP": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 1.0,
+      "held_percent_insiders": 0.00387,
+      "etf_issuer_ownership_pct": 2.2383,
+      "etf_issuer_weight_pct": 0.4375,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.6001
+    },
+    "QSR": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.93127,
+      "held_percent_insiders": 0.013049999,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.6715
+    },
+    "NVR": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.89836997,
+      "held_percent_insiders": 0.054629996,
+      "etf_issuer_ownership_pct": 1.9472,
+      "etf_issuer_weight_pct": 0.4899,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.3997
+    },
+    "KMI": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.70914,
+      "held_percent_insiders": 0.12767,
+      "etf_issuer_ownership_pct": 3.1386,
+      "etf_issuer_weight_pct": 3.8991,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 1.4662
+    },
+    "CBOE": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.9175,
+      "held_percent_insiders": 0.0025600002,
+      "etf_issuer_ownership_pct": 2.0331,
+      "etf_issuer_weight_pct": 0.6895,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.6106
+    },
+    "DVA": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.52050996,
+      "held_percent_insiders": 0.50555,
+      "etf_issuer_ownership_pct": 1.0463,
+      "etf_issuer_weight_pct": 0.1589,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": -0.5526
+    },
+    "BRK-A": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.43071997,
+      "held_percent_insiders": 0.39237,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -1.4847
+    },
+    "NYT": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.94351995,
+      "held_percent_insiders": 0.10908,
+      "etf_issuer_ownership_pct": 1.2705,
+      "etf_issuer_weight_pct": 0.706,
+      "etf_issuer_fund_count": 3.0,
+      "proxy_exposure": -0.07
+    },
+    "MCD": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.77145,
+      "held_percent_insiders": 0.00259,
+      "etf_issuer_ownership_pct": 2.5576,
+      "etf_issuer_weight_pct": 8.2181,
+      "etf_issuer_fund_count": 6.0,
+      "proxy_exposure": 1.7031
+    },
+    "CNQ": {
+      "source": "THELMA institutional/free-float/size proxy",
+      "held_percent_institutions": 0.80505997,
+      "held_percent_insiders": 0.02178,
+      "etf_issuer_ownership_pct": null,
+      "etf_issuer_weight_pct": null,
+      "etf_issuer_fund_count": 0.0,
+      "proxy_exposure": -0.8033
+    },
+    "ICE": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.95773005,
+      "held_percent_insiders": 0.0081400005,
+      "etf_issuer_ownership_pct": 2.0261,
+      "etf_issuer_weight_pct": 1.678,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.7583
+    },
+    "VRSN": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.89002,
+      "held_percent_insiders": 0.10564999,
+      "etf_issuer_ownership_pct": 1.9435,
+      "etf_issuer_weight_pct": 0.2792,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.311
+    },
+    "HCA": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.78271,
+      "held_percent_insiders": 0.16284001,
+      "etf_issuer_ownership_pct": 1.4607,
+      "etf_issuer_weight_pct": 1.4378,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.2556
+    },
+    "WTW": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.99108005,
+      "held_percent_insiders": 0.00263,
+      "etf_issuer_ownership_pct": 2.028,
+      "etf_issuer_weight_pct": 0.4746,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.4916
+    },
+    "AON": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.9178,
+      "held_percent_insiders": 0.01165,
+      "etf_issuer_ownership_pct": 2.0272,
+      "etf_issuer_weight_pct": 1.3598,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.6809
+    },
+    "MCK": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.93514,
+      "held_percent_insiders": 0.00064000004,
+      "etf_issuer_ownership_pct": 2.0802,
+      "etf_issuer_weight_pct": 2.2594,
+      "etf_issuer_fund_count": 4.0,
+      "proxy_exposure": 0.8745
+    },
+    "PGR": {
+      "source": "ETF issuer holdings + institutional fallback",
+      "held_percent_institutions": 0.90314,
+      "held_percent_insiders": 0.0024899999,
+      "etf_issuer_ownership_pct": 2.0461,
+      "etf_issuer_weight_pct": 2.1912,
+      "etf_issuer_fund_count": 5.0,
+      "proxy_exposure": 0.9117
+    }
+  },
+  "notes": [
+    "Toraniko estimated market, sector, style factor returns from THELMA's current cross-section.",
+    "PASSOWN uses public ETF issuer holdings when available, with institutional/free-float/size as fallback coverage."
+  ]
+}

@@ -1,0 +1,43 @@
+positions:
+- symbol: GOOG
+  weight_pct: 19.2998
+- symbol: MU
+  weight_pct: 11.4614
+- symbol: NVDA
+  weight_pct: 7.9041
+- symbol: AMZN
+  weight_pct: 7.7834
+- symbol: CRWD
+  weight_pct: 6.0753
+- symbol: ANET
+  weight_pct: 5.6418
+- symbol: TSM
+  weight_pct: 5.3607
+- symbol: SHOP
+  weight_pct: 5.2398
+- symbol: VRT
+  weight_pct: 4.1646
+- symbol: ASML
+  weight_pct: 4.1534
+- symbol: META
+  weight_pct: 4.0359
+- symbol: CORZ
+  weight_pct: 3.8551
+- symbol: AAPL
+  weight_pct: 3.142
+- symbol: MRVL
+  weight_pct: 2.9963
+- symbol: AVGO
+  weight_pct: 1.8961
+- symbol: CRWV
+  weight_pct: 1.8783
+- symbol: HOOD
+  weight_pct: 1.6858
+- symbol: MSFT
+  weight_pct: 1.3841
+- symbol: ETN
+  weight_pct: 1.2941
+- symbol: CEG
+  weight_pct: 0.748
+synced_from: data/latest.json
+synced_at: '2026-05-26T03:23:32+00:00'

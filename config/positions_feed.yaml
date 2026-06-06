@@ -1,0 +1,24 @@
+# Portfolio position feed — used before gw_portfolio.yaml fallback.
+#
+# source options:
+#   gw_yaml     — config/gw_portfolio.yaml (default fallback)
+#   json_file   — local JSON snapshot (see json_file.path)
+#   http        — GET JSON from URL (set url or THELMA_POSITIONS_URL env)
+#
+# Expected JSON shape (any of):
+#   {"positions": [{"symbol": "NVDA", "weight_pct": 7.9}, ...]}
+#   {"positions": [{"symbol": "NVDA", "weight": 0.079}, ...]}
+#   {"weights": {"NVDA": 0.079, "GOOG": 0.193}}
+
+source: gw_yaml
+
+json_file:
+  path: data/positions/live.json
+
+http:
+  url: ""
+  timeout_seconds: 30
+  # Optional bearer token: export THELMA_POSITIONS_TOKEN=...
+  token_env: THELMA_POSITIONS_TOKEN
+
+normalize_weights: true

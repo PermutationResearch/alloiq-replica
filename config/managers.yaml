@@ -1,0 +1,311 @@
+managers:
+- key: situational-awareness
+  name: Situational Awareness LP / Leopold Aschenbrenner
+  cik: '2045724'
+  tier: tier_1
+  group: Tier 1 Watch
+- key: altimeter
+  name: Altimeter Capital Management, LP
+  cik: '1541617'
+  tier: tier_1
+  group: Tier 1 Watch
+- key: dragoneer
+  name: Dragoneer Investment Group, LLC
+  cik: '1602189'
+  tier: tier_1
+  group: Tier 1 Watch
+- key: d1-capital
+  name: D1 Capital Partners L.P.
+  cik: '1747057'
+  tier: tier_1
+  group: Tier 1 Watch
+- key: duquesne
+  name: Duquesne Family Office / Stanley Druckenmiller
+  cik: '1536411'
+  tier: tier_2
+  group: Manager Context Bench
+- key: pershing-square
+  name: Pershing Square / Bill Ackman
+  cik: '1336528'
+  tier: tier_2
+  group: Manager Context Bench
+- key: tci
+  name: TCI / Chris Hohn
+  cik: '1647251'
+  tier: tier_2
+  group: Manager Context Bench
+- key: durable
+  name: Durable Capital / Henry Ellenbogen
+  cik: '1798849'
+  tier: tier_2
+  group: Manager Context Bench
+- key: atreides
+  name: Atreides / Gavin Baker
+  cik: '1777813'
+  tier: tier_2
+  group: Manager Context Bench
+- key: berkshire
+  name: Berkshire Hathaway / Buffett, Combs, Weschler
+  cik: '1067983'
+  tier: tier_2
+  group: Manager Context Bench
+- key: appaloosa
+  name: Appaloosa / David Tepper
+  cik: '1656456'
+  tier: tier_2
+  group: Manager Context Bench
+- key: baupost
+  name: Baupost / Seth Klarman
+  cik: '1061768'
+  tier: tier_2
+  group: Manager Context Bench
+- key: light-street
+  name: Light Street / Glen Kacher
+  cik: '1569049'
+  tier: tier_2
+  group: Manager Context Bench
+- key: valley-forge
+  name: Valley Forge / Dev Kantesaria
+  cik: '1697868'
+  tier: tier_2
+  group: Manager Context Bench
+- key: dorsey
+  name: Dorsey Asset Management / Pat Dorsey
+  cik: '1671657'
+  tier: tier_2
+  group: Manager Context Bench
+- key: akre
+  name: Akre Capital / Chuck Akre
+  cik: '1112520'
+  tier: tier_2
+  group: Manager Context Bench
+- key: coatue
+  name: Coatue Management LLC
+  cik: '1135730'
+  tier: tier_2
+  group: Manager Context Bench
+- key: greenoaks
+  name: Greenoaks Capital Partners LLC
+  cik: '1840735'
+  tier: tier_2
+  group: Manager Context Bench
+- key: tiger-global
+  name: Tiger Global Management LLC
+  cik: '1167483'
+  tier: tier_2
+  group: Manager Context Bench
+- key: whale-rock
+  name: Whale Rock Capital Management LLC
+  cik: '1387322'
+  tier: tier_2
+  group: Manager Context Bench
+- key: viking-global
+  name: Viking Global Investors LP
+  cik: '1103804'
+  tier: tier_2
+  group: Manager Context Bench
+- key: lone-pine
+  name: Lone Pine Capital LLC
+  cik: '1061165'
+  tier: tier_2
+  group: Manager Context Bench
+- key: eam-global
+  name: EAM Global Investors LLC
+  cik: '1741619'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: eam-investors
+  name: EAM Investors, LLC
+  cik: '1510989'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: ghost-tree
+  name: Ghost Tree Capital, LLC
+  cik: '1595851'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: lisanti
+  name: Lisanti Capital Growth, LLC
+  cik: '1424467'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: perceptive
+  name: Perceptive Advisors LLC
+  cik: '1224962'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: acuta
+  name: Acuta Capital Partners, LLC
+  cik: '1582844'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: mpm-bioimpact
+  name: MPM BioImpact LLC / BioImpact Capital LLC
+  cik: '1687078'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: divisadero-street
+  name: Divisadero Street Capital Management, LP
+  cik: '1901865'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: hood-river
+  name: Hood River Capital Management LLC
+  cik: '1578177'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: corsair
+  name: Corsair Capital Management, L.P.
+  cik: '1276470'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: atika
+  name: Atika Capital Management LLC
+  cik: '1599731'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: voss
+  name: Voss Capital, LLC
+  cik: '1730145'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: dorsey-wright
+  name: Dorsey Wright & Associates
+  cik: '1376772'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: paradigm
+  name: Paradigm Capital Management Inc/NY
+  cik: '1037792'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: quantedge
+  name: Quantedge Capital Pte Ltd
+  cik: '1561418'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: cormorant
+  name: Cormorant Asset Management, LP
+  cik: '1583977'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: steamboat
+  name: Steamboat Capital Partners, LLC
+  cik: '1635663'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: steinberg
+  name: Steinberg Asset Management LLC
+  cik: '1169883'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: pinnbrook
+  name: Pinnbrook Capital Management LP
+  cik: '1856103'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: orchard
+  name: Orchard Capital Management, LLC
+  cik: '1858319'
+  tier: tier_2
+  group: Smart Money Skill Bench
+- key: encompass
+  name: Encompass Capital Advisors LLC
+  cik: '1541901'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: first-light
+  name: First Light Asset Management, LLC
+  cik: '1600004'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: wasatch
+  name: Wasatch Advisors LP
+  cik: '0814133'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: channing
+  name: Channing Capital Management, LLC
+  cik: '1302404'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: sagefield
+  name: Sagefield Capital LP
+  cik: '1771179'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: samlyn
+  name: Samlyn Capital, LLC
+  cik: '1421097'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: six-eight-three
+  name: 683 Capital Management, LLC
+  cik: '1404574'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: blackstone
+  name: Blackstone Inc.
+  cik: '1393818'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: scopus
+  name: Scopus Asset Management, L.P.
+  cik: '1317583'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: next-century
+  name: Next Century Growth Investors LLC
+  cik: '1134007'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: farallon
+  name: Farallon Capital Management LLC
+  cik: '0909661'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: penn-capital
+  name: Penn Capital Management Company, LLC
+  cik: '1158202'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: slate-path
+  name: Slate Path Capital LP
+  cik: '1559706'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: ra-capital
+  name: RA Capital Management, L.P.
+  cik: '1346824'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: boxer
+  name: Boxer Capital Management, LLC
+  cik: '2018299'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: rbf-capital
+  name: RBF Capital, LLC
+  cik: '1134621'
+  tier: tier_2
+  group: Generalist Fair Bench
+- key: third-point
+  name: Third Point LLC
+  cik: '1040273'
+  tier: tier_2
+  group: Multi-Strategy 13F-Partial Bench
+- key: elliott
+  name: Elliott Investment Management L.P.
+  cik: '1791786'
+  tier: tier_2
+  group: Multi-Strategy 13F-Partial Bench
+- key: taconic
+  name: Taconic Capital Advisors LP
+  cik: '1390113'
+  tier: tier_2
+  group: Multi-Strategy 13F-Partial Bench
+- key: davidson-kempner
+  name: Davidson Kempner Capital Management LP
+  cik: '1595082'
+  tier: tier_2
+  group: Multi-Strategy 13F-Partial Bench

@@ -1,0 +1,60 @@
+# Thelma Finance
+
+Local portfolio intelligence stack — Geoffrey Woo's AI-max portfolio tracker, Trade OS dashboard, and AI Thesis Core 13F manager radar.
+
+## Quick start
+
+```bash
+cd alloiq-replica   # repo folder name; product branding is Thelma Finance
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+./scripts/run-pipeline.sh postmarket all
+python3 serve.py
+# opens http://127.0.0.1:8080/portfolio
+```
+
+Use the localhost URL from `python3 serve.py`, not `file:///.../public/dashboard.html`.
+Pages fetch **`/data/latest.json`** and render client-side, so opening the raw HTML file skips the server behavior.
+
+## Pipeline
+
+| Command | What it does |
+|---------|----------------|
+| `python3 -m invest pipeline --mode live` | Full rebuild from SEC + prices + engine |
+| `python3 -m invest pipeline --mode seed` | Static seed snapshot only |
+
+```bash
+./scripts/run-pipeline.sh premarket all
+./scripts/run-pipeline.sh postmarket all
+./scripts/run-pipeline.sh weekly all
+```
+
+## Optional position feed
+
+```bash
+export THELMA_POSITIONS_FILE=/path/to/positions.json
+export THELMA_POSITIONS_URL=https://your-broker-api/positions
+export THELMA_POSITIONS_TOKEN=your-token
+```
+
+## GW weights sync
+
+```bash
+python3 -m invest sync-gw
+python3 -m invest sync-gw --from-file data/latest.json
+python3 -m invest sync-gw --url https://example.com/data/latest.json
+```
+
+Edit `config/gw_portfolio.yaml` for manual weights.
+
+## Layout
+
+```
+alloiq-replica/
+├── public/     # Static site
+├── invest/     # Pipeline + quant
+├── config/     # Weights, risk, feeds
+└── data/       # latest.json, caches
+```
+
+For personal research — not investment advice.

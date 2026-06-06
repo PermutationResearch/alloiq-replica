@@ -1,0 +1,31 @@
+# Market Overview / portfolio model settings
+available_cash: 25000.0
+reward_to_risk_ratio: 1.5
+varadi_lookback_months: 36
+backtest_months: 6
+highlighted_strategy: "Set 4 (Mixed Assets)"
+
+factor_etf:
+  name: "Factor ETF Portfolio"
+  tickers: [QQQ, IWM, DIA, EEM, EFA, IVE, IVW, MDY, MTUM, RSP]
+  weight_each: 0.10
+
+varadi_sets:
+  "Set 1 (XLF, XLI, XLB)":
+    tickers: [XLF, XLI, XLB]
+  "Set 2 (High Risk)":
+    tickers: [URA, GLD, SLV, XLB, XLI, XLF, XLY, XLP, XLE, XLV, XLU, XLK, XLRE]
+  "Set 3 (Low Risk)":
+    tickers: [BIL, TFLO, SGOV, LDRC, MINT, TLT, IEF, AGG, BND, SHY]
+  "Set 4 (Mixed Assets)":
+    tickers: [URA, XME, GDX, SLV, PPLT, XOP, PLTM, XLRE, SMH, XBI, GLD, KBE]
+  "Set 5 (Fixed Income)":
+    tickers: [SHY, TFLO, SGOV, BIL, LDRC, MINT, VCSH, BND, AGG, IEF]
+
+set6_fixed:
+  name: "Set 6 (Platinum Focus)"
+  tickers: [URA, PPLT, PLTM]
+  weights:
+    URA: 0.165
+    PPLT: 0.466
+    PLTM: 0.350

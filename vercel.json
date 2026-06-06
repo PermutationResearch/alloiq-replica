@@ -1,0 +1,44 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/(.*).html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/data/(.*).json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/portfolio",
+      "destination": "/dashboard"
+    },
+    {
+      "source": "/model-targets",
+      "destination": "/dashboard"
+    },
+    {
+      "source": "/risk-model",
+      "destination": "/dashboard"
+    },
+    {
+      "source": "/symbol/:ticker",
+      "destination": "/symbol"
+    }
+  ]
+}

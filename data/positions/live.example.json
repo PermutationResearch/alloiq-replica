@@ -1,0 +1,8 @@
+{
+  "as_of": "2026-05-24",
+  "positions": [
+    {"symbol": "GOOG", "weight_pct": 19.3},
+    {"symbol": "MU", "weight_pct": 11.46},
+    {"symbol": "NVDA", "weight_pct": 7.9}
+  ]
+}

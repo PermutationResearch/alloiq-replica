@@ -1,0 +1,13 @@
+.env
+.venv/
+.venv-risk/
+.cache/
+.pytest_cache/
+__pycache__/
+*.pyc
+logs/
+stock_analysis.log
+*.bak-*
+data/cache/
+data/fundamentals/
+.DS_Store

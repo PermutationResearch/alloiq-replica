@@ -1,0 +1,111 @@
+# Supplemental symbols for quant runs — names not always in manager 13F or GW book.
+# Merged with config/buckets.yaml AI-thesis mappings and all manager holdings.
+
+ai_thesis_buckets:
+  - ai_platforms
+  - semis_ai_hardware
+  - ai_software
+  - ai_power_infrastructure
+  - ai_utilities_generation
+  - ai_energy_services
+  - ai_datacenter_compute
+  - ai_financials
+
+# Datacenter build-out: grid, cooling, REITs, copper/power equipment
+datacenter_supply_chain:
+  - EQIX
+  - DLR
+  - AMZN
+  - FCX
+  - SCCO
+  - GEV
+  - EMR
+  - HON
+  - APH
+  - GLW
+  - SMCI
+  - DELL
+  - HPE
+
+supplemental_by_bucket:
+  ai_platforms:
+    - GOOGL
+    - ORCL
+    - CRM
+    - NOW
+    - PLTR
+    - BABA
+    - TCEHY
+  semis_ai_hardware:
+    - KLAC
+    - AMAT
+    - LRCX
+    - SNPS
+    - CDNS
+    - QCOM
+    - ON
+    - MCHP
+    - SMCI
+    - DELL
+    - CSCO
+    - HPE
+    - MU
+    - WDC
+    - STX
+    - NBIS
+    - COHR
+    - LITE
+    - CIEN
+    - ANET
+  ai_software:
+    - PANW
+    - ZS
+    - MDB
+    - TEAM
+    - HUBS
+    - INTU
+    - ADBE
+    - NET
+    - OKTA
+    - FTNT
+    - WDAY
+  ai_power_infrastructure:
+    - GEV
+    - PWR
+    - EMR
+    - APH
+    - VRT
+    - ETN
+  ai_utilities_generation:
+    - NEE
+    - SO
+    - DUK
+    - CCJ
+    - URA
+    - NEP
+    - OKLO
+    - SMR
+    - CEG
+  ai_energy_services:
+    - LNG
+    - WMB
+    - KMI
+    - SCCO
+    - FCX
+  ai_datacenter_compute:
+    - NBIS
+    - EQIX
+    - DLR
+    - SMCI
+    - ORCL
+    - DELL
+    - HPE
+  ai_financials:
+    - COIN
+    - SOFI
+    - PYPL
+    - V
+    - MA
+    - SCHW
+    - IBKR
+    - SQ

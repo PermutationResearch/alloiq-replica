@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0e151b">
+    <meta
+      name="description"
+      content="THELMA's AI-markets portfolio dashboard, shown as public percentage weights with daily trade signals."
+    >
+    <title>THELMA | AI Markets Portfolio</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600;700&family=Newsreader:opsz,wght@6..72,400..650&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="stylesheet" href="/styles.css?v=thelma-20260605-market-chart-fit">
+    <script src="/branding.js?v=thelma-20260529"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="THELMA home">
+          <img class="brand-logo" src="/assets/thelma-logo-current.png?v=2359bd79-trim" alt="Thelma">
+          <span>
+            <small class="brand-system">Finance · AI markets intelligence</small>
+          </span>
+        </a>
+        <div class="topbar-meta">
+          <span id="homeDate">Loading</span>
+          <a class="topbar-link" href="/dashboard">Trade OS</a>
+        </div>
+      </header>
+
+      <main class="home-page">
+        <section class="home-hero">
+          <p class="eyebrow">THELMA / portfolio intelligence</p>
+          <h1>AI markets portfolio intelligence</h1>
+          <p>
+            THELMA tracks a public-equity allocation through an AI markets lens:
+            accelerated AI infrastructure, frontier platforms, semis, energy constraints,
+            and second-order winners. The portfolio is published as percentage weights so the
+            book can be understood without exposing private account values.
+          </p>
+          <div class="home-actions">
+            <a class="primary-button" href="/portfolio">Open Model Portfolio</a>
+            <a class="secondary-button" href="/dashboard">Open Trade OS</a>
+          </div>
+        </section>
+
+        <section class="home-decision-band" aria-label="Live THELMA snapshot">
+          <article>
+            <span>Portfolio</span>
+            <strong id="homeSnapshot">Loading</strong>
+            <small>Model weights</small>
+          </article>
+          <article>
+            <span>Performance</span>
+            <strong id="homePerformance">Loading</strong>
+            <small id="homePerformanceDetail">Model-book return attribution</small>
+          </article>
+          <article>
+            <span>Latest trade</span>
+            <strong id="homeTopTrade">Loading</strong>
+            <small id="homeTopTradeDetail">Waiting for trade feed</small>
+          </article>
+          <article>
+            <span>Freshness</span>
+            <strong id="homeFreshness">Loading</strong>
+            <small id="homeFreshnessDetail">Checking build status</small>
+          </article>
+        </section>
+
+        <section class="home-section home-thesis-section">
+          <div>
+            <p class="eyebrow">AI-maxxi bias</p>
+            <h2>The book is built around one core assumption: AI acceleration matters more than consensus expects.</h2>
+          </div>
+          <div class="home-thesis-grid">
+            <article>
+              <strong>Compute stack</strong>
+              <p>Own the bottlenecks: accelerators, HBM, networking, foundry capacity, data-center scale, and power.</p>
+            </article>
+            <article>
+              <strong>Platform capture</strong>
+              <p>Track where AI usage converts into revenue, retention, pricing power, and operating leverage.</p>
+            </article>
+            <article>
+              <strong>Elite signal overlay</strong>
+              <p>Benchmark current weights against Situational Awareness / Leopold, Altimeter, Dragoneer, D1, and the broader manager bench.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="home-live-grid" aria-label="Live portfolio visualizations">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Model weights</h3>
+              <a class="panel-link" href="/portfolio">Open</a>
+            </div>
+            <div id="homeTopWeights" class="bar-list"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Model mix</h3>
+              <span>Allocation by thesis bucket</span>
+            </div>
+            <div id="homeBucketMix" class="bar-list"></div>
+          </section>
+        </section>
+
+        <section class="home-section">
+          <div>
+            <p class="eyebrow">how THELMA thinks</p>
+            <h2>Daily trades come from comparing the current portfolio against managers, catalysts, macro, price action, and current concentration.</h2>
+          </div>
+          <div class="home-flow">
+            <a href="/portfolio">Current weights</a>
+            <a href="/ai-thesis-core">Tier 1 managers</a>
+            <a href="/dashboard#news">News + catalysts</a>
+            <a href="/dashboard#macro">Macro regime</a>
+            <a href="/dashboard#model-targets">Trade targets</a>
+          </div>
+        </section>
+
+        <section class="home-link-grid" aria-label="THELMA sections">
+          <a href="/portfolio">
+            <strong>Model Portfolio</strong>
+            <span>Inspect target weights, constraints, factor budget, and optimizer sizing.</span>
+          </a>
+          <a href="/dashboard">
+            <strong>Trade OS</strong>
+            <span>Read today's add, trim, hold, target, and study queue.</span>
+          </a>
+          <a href="/ai-thesis-core">
+            <strong>AI Thesis Core</strong>
+            <span>Study full public 13F positions for Leopold, Altimeter, and Dragoneer.</span>
+          </a>
+          <a href="/dashboard">
+            <strong>Manager + Macro Signals</strong>
+            <span>Track peer gaps, AI momentum, catalysts, and regime shifts.</span>
+          </a>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>Public weights, public filings, daily AI markets signals. Approval-only; no live order execution.</span>
+      </footer>
+    </div>
+
+    <script src="/home.js?v=thelma-20260604-minimal-weights" type="module"></script>
+  </body>
+</html>

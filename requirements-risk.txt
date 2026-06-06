@@ -1,0 +1,7 @@
+# Optional open risk-model provider environment.
+# Use with Python 3.10+ / 3.12, not the main Python 3.9 app runtime.
+toraniko>=1.1.1
+polars>=1.0
+pandas>=2.0
+requests>=2.32
+openpyxl>=3.1

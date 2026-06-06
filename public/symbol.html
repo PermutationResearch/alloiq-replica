@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0e151b">
+    <meta name="description" content="Ticker-level Thelma research, target, risk, provenance, and floor/ceiling structure.">
+    <title>Symbol | THELMA</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="/styles.css?v=thelma-20260605-market-chart-fit">
+    <script src="/branding.js?v=thelma-20260529"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="THELMA home">
+          <img class="brand-logo" src="/assets/thelma-logo-current.png?v=2359bd79-trim" alt="Thelma">
+          <span>
+            <small class="brand-system">Finance · AI markets intelligence</small>
+          </span>
+        </a>
+        <div class="topbar-meta">
+          <a class="topbar-link" href="/portfolio">Portfolio</a>
+          <a class="topbar-link" href="/dashboard">Trade OS</a>
+          <span id="symbolDate">Loading</span>
+        </div>
+      </header>
+
+      <main class="symbol-page">
+        <section class="symbol-hero">
+          <div>
+            <p class="eyebrow">Ticker Research</p>
+            <h1 id="symbolTitle">Loading</h1>
+            <p id="symbolSubtitle">Target, constraints, floor/ceiling regime, provenance, and thesis in one place.</p>
+          </div>
+          <div id="symbolPrimaryAction" class="symbol-primary-action"></div>
+        </section>
+
+        <section id="symbolKpis" class="kpi-grid"></section>
+
+        <section class="symbol-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Target & Risk</h3>
+              <span>Investor language</span>
+            </div>
+            <div id="symbolTargetRisk"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Floor / Ceiling</h3>
+              <span>Price structure</span>
+            </div>
+            <div id="symbolStructure"></div>
+          </section>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>Factor Risk</h3>
+            <span>Exposure, residual, and execution realism</span>
+          </div>
+          <div id="symbolFactorRisk"></div>
+        </section>
+
+        <section class="symbol-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Constraints</h3>
+              <span>Severity sorted</span>
+            </div>
+            <div id="symbolConstraints"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Thesis & Provenance</h3>
+              <span>Why to trust or question it</span>
+            </div>
+            <div id="symbolThesis"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="/symbol.js?v=thelma-20260530-factor-risk" type="module"></script>
+  </body>
+</html>

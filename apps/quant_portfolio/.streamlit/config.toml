@@ -1,0 +1,8 @@
+[server]
+headless = true
+enableCORS = true
+enableXsrfProtection = false
+baseUrlPath = "quant"
+
+[browser]
+gatherUsageStats = false

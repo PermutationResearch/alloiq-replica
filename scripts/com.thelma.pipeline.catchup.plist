@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.thelma.pipeline.catchup</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/cno/alloiq-replica/scripts/refresh-if-stale.sh</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/cno/alloiq-replica</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/Users/cno/alloiq-replica/logs/launchd-catchup.out</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/cno/alloiq-replica/logs/launchd-catchup.err</string>
+</dict>
+</plist>

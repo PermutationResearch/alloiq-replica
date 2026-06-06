@@ -1,0 +1,232 @@
+# Canonical thesis bucket ids live in thesis_buckets below.
+# symbol_buckets values must use those ids (not legacy names).
+
+thesis_buckets:
+  ai_platforms:
+    label: "AI Platforms & Hyperscalers"
+    short_label: "AI Platforms"
+    market_sector: "Communication Services / Technology"
+    color: "#2558d5"
+    ai_thesis: true
+    legacy_ids: [frontier_ai_platforms]
+  semis_ai_hardware:
+    label: "Semis & AI Hardware"
+    short_label: "Semis / HW"
+    market_sector: "Technology"
+    color: "#08745f"
+    ai_thesis: true
+    legacy_ids: [semis_networking_hbm]
+  ai_software:
+    label: "AI Software & Security"
+    short_label: "AI Software"
+    market_sector: "Technology"
+    color: "#6b4c9a"
+    ai_thesis: true
+    legacy_ids: [ai_software_winners]
+  ai_power_infrastructure:
+    label: "AI Power & Grid Infrastructure"
+    short_label: "Power / Infra"
+    market_sector: "Industrials"
+    color: "#0f7580"
+    ai_thesis: true
+    legacy_ids: [power_grid_gas_nuclear]
+  ai_utilities_generation:
+    label: "AI Utilities & Power Generation"
+    short_label: "Utilities / Gen"
+    market_sector: "Utilities"
+    color: "#148f6a"
+    ai_thesis: true
+    legacy_ids: []
+  ai_energy_services:
+    label: "Energy Services & Commodities"
+    short_label: "Energy Services"
+    market_sector: "Energy / Materials"
+    color: "#a67c00"
+    ai_thesis: true
+    legacy_ids: []
+  ai_datacenter_compute:
+    label: "AI Datacenter & Neocloud"
+    short_label: "Datacenter"
+    market_sector: "Technology / Industrials"
+    color: "#b5681e"
+    ai_thesis: true
+    legacy_ids: [neocloud_datacenters]
+  ai_financials:
+    label: "AI-Enabled Financials"
+    short_label: "Financials"
+    market_sector: "Financials"
+    color: "#245c7a"
+    ai_thesis: true
+    legacy_ids: [ai_enabled_financials]
+  disrupted_incumbents:
+    label: "Disrupted Incumbents"
+    short_label: "Disrupted"
+    market_sector: "Mixed"
+    color: "#7a4d4d"
+    ai_thesis: true
+    legacy_ids: []
+  unmapped:
+    label: "Unmapped"
+    short_label: "Unmapped"
+    market_sector: "Unknown"
+    color: "#6b7280"
+    ai_thesis: false
+    legacy_ids: []
+
+bucket_legacy_aliases:
+  frontier_ai_platforms: ai_platforms
+  semis_networking_hbm: semis_ai_hardware
+  ai_software_winners: ai_software
+  power_grid_gas_nuclear: ai_power_infrastructure
+  neocloud_datacenters: ai_datacenter_compute
+  ai_enabled_financials: ai_financials
+
+symbol_buckets:
+  GOOG: ai_platforms
+  MU: semis_ai_hardware
+  NVDA: semis_ai_hardware
+  AMZN: ai_platforms
+  CRWD: ai_software
+  ANET: semis_ai_hardware
+  TSM: semis_ai_hardware
+  SHOP: ai_software
+  VRT: ai_power_infrastructure
+  ASML: semis_ai_hardware
+  META: ai_platforms
+  CORZ: ai_datacenter_compute
+  AAPL: ai_platforms
+  MRVL: semis_ai_hardware
+  AVGO: semis_ai_hardware
+  CRWV: ai_datacenter_compute
+  HOOD: ai_financials
+  MSFT: ai_platforms
+  ETN: ai_power_infrastructure
+  CEG: ai_utilities_generation
+  BE: ai_power_infrastructure
+  SNDK: semis_ai_hardware
+  IREN: ai_datacenter_compute
+  APLD: ai_datacenter_compute
+  RIOT: ai_datacenter_compute
+  CLSK: ai_datacenter_compute
+  BITF: ai_datacenter_compute
+  BTDR: ai_datacenter_compute
+  AMD: semis_ai_hardware
+  INTC: semis_ai_hardware
+  UBER: ai_financials
+  GRABW: ai_financials
+  SNOW: ai_software
+  ARM: semis_ai_hardware
+  AXON: ai_software
+  CPNG: ai_software
+  GLBE: ai_software
+  XYZ: ai_financials
+  SAIL: ai_software
+  CHYM: ai_financials
+  NU: ai_financials
+  TTAN: ai_software
+  DDOG: ai_software
+  MELI: ai_software
+  DHR: ai_power_infrastructure
+  CLH: ai_energy_services
+  SE: ai_software
+  RDDT: ai_software
+  APP: ai_software
+  XPO: ai_power_infrastructure
+  DASH: ai_software
+  COF: ai_financials
+  SPOT: ai_software
+  CLS: semis_ai_hardware
+  GOOGL: ai_platforms
+  LYV: ai_software
+  ADI: semis_ai_hardware
+  AFRM: ai_financials
+  FERG: ai_power_infrastructure
+  U: ai_software
+  CVNA: ai_software
+  GLW: semis_ai_hardware
+  LRCX: semis_ai_hardware
+  COHR: semis_ai_hardware
+  CIEN: semis_ai_hardware
+  GEV: ai_power_infrastructure
+  NBIS: ai_datacenter_compute
+  STX: semis_ai_hardware
+  PANW: ai_software
+  QCOM: semis_ai_hardware
+  WDC: semis_ai_hardware
+  SNPS: semis_ai_hardware
+  IBKR: ai_financials
+  MA: ai_financials
+  V: ai_financials
+  EQIX: ai_datacenter_compute
+  APH: ai_power_infrastructure
+  HUBS: ai_software
+  SCCO: ai_energy_services
+  HIVE: ai_datacenter_compute
+  PSIX: ai_energy_services
+  SEI: ai_energy_services
+  PUMP: ai_energy_services
+  SHAZ: ai_software
+  TE-WT: ai_energy_services
+  SHAZW: ai_software
+  BW-PA: ai_energy_services
+  KLAR: ai_financials
+  ROOT: ai_financials
+  WLTH: ai_financials
+  OSCR: ai_financials
+  GTM: ai_software
+issuer_buckets:
+  BITFARMS LTD: ai_datacenter_compute
+  WHITEFIBER INC: ai_datacenter_compute
+  PROPETRO HLDG CORP: ai_energy_services
+  SHARONAI HOLDINGS INC: ai_software
+  VANECK ETF TRUST: semis_ai_hardware
+  COUPANG INC: ai_software
+  GLOBAL E ONLINE LTD: ai_software
+  SAILPOINT INC: ai_software
+  CHIME FINL INC: ai_financials
+  NU HLDGS LTD: ai_financials
+  DATADOG INC: ai_software
+model_etf_buckets:
+  XME: precious_metals
+  XLRE: real_estate
+  PPLT: precious_metals
+  PLTM: precious_metals
+  GLD: precious_metals
+  SLV: precious_metals
+  KBE: sector_financials
+  GDX: precious_metals
+  SMH: semis_ai_hardware
+  XBI: sector_healthcare
+  URA: uranium_energy
+  XOP: sector_energy
+  XLF: sector_financials
+  XLI: sector_industrials
+  XLB: sector_materials
+  XLY: sector_consumer_discretionary
+  XLP: sector_consumer_staples
+  XLE: sector_energy
+  XLV: sector_healthcare
+  XLU: sector_utilities
+  XLK: sector_technology
+  BIL: fixed_income
+  TFLO: fixed_income
+  SGOV: fixed_income
+  LDRC: fixed_income
+  MINT: fixed_income
+  TLT: fixed_income
+  IEF: fixed_income
+  AGG: fixed_income
+  BND: fixed_income
+  SHY: fixed_income
+  VCSH: fixed_income
+  QQQ: broad_equity
+  IWM: broad_equity
+  DIA: broad_equity
+  EEM: broad_equity
+  EFA: broad_equity
+  IVE: factor_equity
+  IVW: factor_equity
+  MDY: broad_equity
+  MTUM: factor_equity
+  RSP: factor_equity
+  SPY: broad_equity
