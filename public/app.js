@@ -8,9 +8,14 @@ import {
 const state = {
   payload: null,
   brief: null,
+  manifest: null,
   flowPayload: null,
   flowLoadPromise: null,
   latestLoadPromise: null,
+  manifestLoadPromise: null,
+  viewLoadPromises: {},
+  loadedViewPayloads: new Set(),
+  fullPayloadLoaded: false,
   latestLoadTimer: 0,
   query: "",
   signalPoints: [],
@@ -34,6 +39,22 @@ const FLOW_HIDE_PENNY_KEY = "thelma.flow.hidePenny";
 const FLOW_SIGNAL_MODE_KEY = "thelma.flow.signalMode";
 const FLOW_DECISION_SORT_KEY = "thelma.flow.decisionSort";
 const SIDEBAR_COLLAPSED_KEY = "thelma.sidebar.collapsed";
+const VIEW_DATA_PATHS = {
+  "model-targets": "/data/model-targets.json",
+  "research-alpha": "/data/research-alpha.json",
+  market: "/data/market.json",
+  macro: "/data/macro.json",
+  quant: "/data/quant.json",
+  engine: "/data/engine.json",
+  audit: "/data/audit.json",
+  method: "/data/method.json",
+  managers: "/data/managers.json",
+  moves: "/data/moves.json",
+  calendar: "/data/calendar.json",
+  earnings: "/data/earnings.json",
+  research: "/data/research.json",
+  news: "/data/news.json",
+};
 
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -125,8 +146,11 @@ async function init() {
   wireFlowPennyFilter();
   wireFlowSignalModeToggle();
   wireFlowDecisionSort();
-  await loadBriefData({ silent: true });
-  scheduleDeferredLatestLoad(isFlowView(activeViewId()) ? 6500 : 1800);
+  await Promise.all([
+    loadManifestData({ silent: true }),
+    loadBriefData({ silent: true }),
+  ]);
+  scheduleDeferredLatestLoad(isFlowView(activeViewId()) ? 12000 : 9000);
   document.documentElement.dataset.flowSignalMode = state.flowSignalMode;
   syncFlowPennyButton();
   syncFlowSignalModeButton();
@@ -224,7 +248,7 @@ function scheduleDeferredLatestLoad(delay = 1800) {
 }
 
 function ensureLatestData({ silent = false } = {}) {
-  if (state.payload) return Promise.resolve(state.payload);
+  if (state.fullPayloadLoaded && state.payload) return Promise.resolve(state.payload);
   if (state.latestLoadPromise) return state.latestLoadPromise;
   state.latestLoadPromise = loadLatestData({ silent })
     .then(() => state.payload)
@@ -274,12 +298,13 @@ async function loadFlowData({ silent = false } = {}) {
 }
 
 async function loadLatestData({ silent = false, force = false } = {}) {
-  if (!force && state.payload) return state.payload;
+  if (!force && state.fullPayloadLoaded && state.payload) return state.payload;
   if (!force && state.latestLoadPromise) return state.latestLoadPromise;
   try {
     const response = await fetch(`/data/latest.json?ts=${Date.now()}`, { cache: "no-store" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     state.payload = await response.json();
+    state.fullPayloadLoaded = true;
     state.loadedAt = new Date();
     state.refreshError = "";
     render();
@@ -291,6 +316,28 @@ async function loadLatestData({ silent = false, force = false } = {}) {
   return state.payload;
 }
 
+async function loadManifestData({ silent = false } = {}) {
+  if (state.manifest) return state.manifest;
+  if (state.manifestLoadPromise) return state.manifestLoadPromise;
+  state.manifestLoadPromise = fetch(`/data/manifest.json?ts=${Date.now()}`, { cache: "no-store" })
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then((manifest) => {
+      state.manifest = manifest;
+      return manifest;
+    })
+    .catch((error) => {
+      if (!silent) throw error;
+      return null;
+    })
+    .finally(() => {
+      state.manifestLoadPromise = null;
+    });
+  return state.manifestLoadPromise;
+}
+
 async function loadBriefData({ silent = false } = {}) {
   try {
     const response = await fetch(`/data/brief.json?ts=${Date.now()}`, { cache: "no-store" });
@@ -300,6 +347,77 @@ async function loadBriefData({ silent = false } = {}) {
   } catch (error) {
     if (!silent) throw error;
   }
+}
+
+function payloadShellFromBrief() {
+  const brief = state.brief || {};
+  const stack = brief.decision_stack || {};
+  return {
+    status: brief.status || "partial",
+    as_of: brief.as_of,
+    session: brief.session,
+    site: brief.site || {},
+    macro: brief.macro || {},
+    product: { name: "THELMA" },
+    portfolio_benchmark: {
+      action_queue: stack.lead_trade ? [stack.lead_trade] : [],
+      horizon_returns: stack.horizon_returns || [],
+      benchmarks: stack.benchmarks || [],
+    },
+  };
+}
+
+function mergePayloadChunk(chunk) {
+  state.payload = deepMerge(state.payload || payloadShellFromBrief(), chunk || {});
+  state.loadedAt = new Date();
+  state.refreshError = "";
+  render();
+  return state.payload;
+}
+
+function deepMerge(base, patch) {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch)) return patch;
+  const out = { ...(base && typeof base === "object" && !Array.isArray(base) ? base : {}) };
+  Object.entries(patch).forEach(([key, value]) => {
+    if (value && typeof value === "object" && !Array.isArray(value) && out[key] && typeof out[key] === "object" && !Array.isArray(out[key])) {
+      out[key] = deepMerge(out[key], value);
+    } else {
+      out[key] = value;
+    }
+  });
+  return out;
+}
+
+function viewDataPath(viewId) {
+  return state.manifest?.views?.[viewId]?.href || VIEW_DATA_PATHS[viewId] || "";
+}
+
+async function ensureViewData(viewId, { silent = false } = {}) {
+  if (state.fullPayloadLoaded) return state.payload;
+  if (isFlowView(viewId)) return ensureFlowData({ silent });
+  const path = viewDataPath(viewId);
+  if (!path) return ensureLatestData({ silent });
+  if (state.loadedViewPayloads.has(viewId) && state.payload) return state.payload;
+  if (state.viewLoadPromises[viewId]) return state.viewLoadPromises[viewId];
+  state.viewLoadPromises[viewId] = fetch(`${path}?ts=${Date.now()}`, { cache: "no-store" })
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then((chunk) => {
+      state.loadedViewPayloads.add(viewId);
+      return mergePayloadChunk(chunk);
+    })
+    .catch((error) => {
+      if (silent) return null;
+      return ensureLatestData({ silent: false }).catch(() => {
+        throw error;
+      });
+    })
+    .finally(() => {
+      delete state.viewLoadPromises[viewId];
+    });
+  return state.viewLoadPromises[viewId];
 }
 
 function wireNavigation() {
@@ -366,15 +484,19 @@ function activateView(viewId, { updateHash = false } = {}) {
           });
         });
     } else if (viewId !== "dashboard") {
-      ensureLatestData({ silent: false }).catch((error) => {
-        console.error("Full payload load failed", error);
+      ensureViewData(viewId, { silent: false }).then(() => {
+        scheduleActiveViewRender(viewId);
+      }).catch((error) => {
+        console.error("View payload load failed", error);
       });
     } else {
       scheduleDeferredLatestLoad();
     }
     return;
   }
-  scheduleActiveViewRender(viewId);
+  ensureViewData(viewId, { silent: true }).finally(() => {
+    scheduleActiveViewRender(viewId);
+  });
 }
 
 function scheduleActiveViewRender(viewId = activeViewId()) {
@@ -459,7 +581,9 @@ function render() {
 
 function renderContent() {
   if (!state.payload) return;
-  renderKpis();
+  if (state.payload.portfolio_benchmark) {
+    renderKpis();
+  }
   scheduleActiveViewRender(activeViewId());
 }
 

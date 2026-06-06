@@ -3,17 +3,75 @@ import { bucketDisplayColor, bucketDisplayLabel } from "./thesis-buckets.js";
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
 let payload = null;
+let brief = null;
 
 init().catch((error) => {
   document.body.insertAdjacentHTML("afterbegin", `<p class="stale-banner">Homepage failed to load: ${escapeHtml(error.message)}</p>`);
 });
 
 async function init() {
+  const response = await fetch(`/data/brief.json?ts=${Date.now()}`, { cache: "no-store" });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  brief = await response.json();
+  payload = payloadShellFromBrief(brief);
+  renderBriefHome();
+  wireHomeFlowNavigation();
+  scheduleHomeDataLoad();
+}
+
+function scheduleHomeDataLoad() {
+  const run = () => loadModelTargetsData().catch((error) => {
+    console.error("Homepage model-target payload failed", error);
+    loadLatestData().catch((latestError) => console.error("Homepage full payload failed", latestError));
+  });
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(run, { timeout: 1800 });
+  } else {
+    window.setTimeout(run, 900);
+  }
+}
+
+async function loadModelTargetsData() {
+  const response = await fetch(`/data/model-targets.json?ts=${Date.now()}`, { cache: "no-store" });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  payload = deepMerge(payload || {}, await response.json());
+  render();
+}
+
+async function loadLatestData() {
   const response = await fetch(`/data/latest.json?ts=${Date.now()}`, { cache: "no-store" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   payload = await response.json();
   render();
-  wireHomeFlowNavigation();
+}
+
+function payloadShellFromBrief(data = {}) {
+  const stack = data.decision_stack || {};
+  return {
+    as_of: data.as_of,
+    session: data.session,
+    site: data.site || {},
+    macro: data.macro || {},
+    product: { name: "THELMA" },
+    portfolio_benchmark: {
+      action_queue: stack.lead_trade ? [stack.lead_trade] : [],
+      horizon_returns: stack.horizon_returns || [],
+      benchmarks: stack.benchmarks || [],
+    },
+  };
+}
+
+function deepMerge(base, patch) {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch)) return patch;
+  const out = { ...(base && typeof base === "object" && !Array.isArray(base) ? base : {}) };
+  Object.entries(patch).forEach(([key, value]) => {
+    if (value && typeof value === "object" && !Array.isArray(value) && out[key] && typeof out[key] === "object" && !Array.isArray(out[key])) {
+      out[key] = deepMerge(out[key], value);
+    } else {
+      out[key] = value;
+    }
+  });
+  return out;
 }
 
 function wireHomeFlowNavigation() {
@@ -41,6 +99,31 @@ function render() {
   renderFreshness();
   renderTopWeights();
   renderBucketMix();
+}
+
+function renderBriefHome() {
+  const asOf = brief?.as_of || "";
+  document.title = asOf ? `THELMA - AI Markets Portfolio ${asOf}` : "THELMA - AI Markets Portfolio";
+  document.getElementById("homeDate").textContent = asOf ? `Snapshot ${asOf}` : "Public snapshot";
+  const stack = brief?.decision_stack || {};
+  const lead = stack.lead_trade || {};
+  document.getElementById("homeSnapshot").textContent = stack.action_count == null ? "Brief" : `${stack.action_count} actions`;
+  const snapshot = document.querySelector("#homeSnapshot + small");
+  if (snapshot) {
+    snapshot.textContent = lead.symbol ? `Lead trade: ${lead.symbol} ${tradeLabel(lead)}` : "Current operating brief";
+  }
+  const performance = document.getElementById("homePerformance");
+  const performanceDetail = document.getElementById("homePerformanceDetail");
+  const threeMonth = horizonFor("3M") || (stack.horizon_returns || [])[0];
+  if (performance) performance.textContent = threeMonth ? formatPct(threeMonth.portfolio_return) : "Brief";
+  if (performanceDetail) performanceDetail.textContent = threeMonth ? `${threeMonth.label || "3M"} current-weight proxy` : "Model data loading";
+  const topTrade = document.getElementById("homeTopTrade");
+  const topTradeDetail = document.getElementById("homeTopTradeDetail");
+  if (topTrade) topTrade.textContent = lead.symbol ? lead.symbol : "Loading";
+  if (topTradeDetail) topTradeDetail.textContent = lead.symbol ? tradeLabel(lead) : "Model targets loading";
+  renderFreshness();
+  document.getElementById("homeTopWeights").innerHTML = empty("Model weights loading.");
+  document.getElementById("homeBucketMix").innerHTML = empty("Thesis mix loading.");
 }
 
 function renderSnapshot() {

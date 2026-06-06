@@ -1,4 +1,4 @@
-import { access, readdir } from "node:fs/promises";
+import { access, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 
 const required = [
   "public/index.html",
@@ -13,9 +13,74 @@ for (const file of required) {
   await access(file);
 }
 
+const latest = JSON.parse(await readFile("public/data/latest.json", "utf8"));
+const dataDir = "public/data";
+
+function pick(keys) {
+  const out = {
+    status: "ok",
+    as_of: latest.as_of,
+    session: latest.session,
+    site: latest.site || {},
+    product: latest.product || {},
+    thesis_buckets: latest.thesis_buckets || {},
+  };
+  for (const key of keys) {
+    if (latest[key] !== undefined) out[key] = latest[key];
+  }
+  return out;
+}
+
+const chunks = {
+  "model-targets": pick(["model_targets", "research_alpha", "risk_model"]),
+  "research-alpha": pick(["research_alpha", "model_targets", "quant"]),
+  market: pick(["market_overview", "portfolio", "portfolio_benchmark", "risk_model", "macro", "carver"]),
+  macro: pick(["macro", "carver", "market_overview"]),
+  quant: pick(["quant", "risk_model", "research_alpha"]),
+  engine: pick(["engine", "data_health", "audit", "methodology"]),
+  audit: pick(["audit", "data_health", "engine"]),
+  method: pick(["methodology", "engine", "data_health"]),
+  managers: pick(["manager_radar", "portfolio_benchmark", "research_alpha"]),
+  moves: pick(["portfolio_benchmark", "portfolio", "model_targets", "risk_model", "carver", "macro"]),
+  calendar: pick(["calendars", "earnings_events", "weekly_research"]),
+  earnings: pick(["earnings_events", "calendars", "news"]),
+  research: pick(["weekly_research", "ideas", "news"]),
+  news: pick(["news", "earnings_events"]),
+};
+
+await mkdir(dataDir, { recursive: true });
+const manifest = {
+  status: "ok",
+  as_of: latest.as_of,
+  built_at: latest.site?.built_at || null,
+  files: {
+    brief: "/data/brief.json",
+    latest: "/data/latest.json",
+    flow: "/data/flow.json",
+  },
+  views: {},
+};
+
+for (const [name, payload] of Object.entries(chunks)) {
+  const file = `${dataDir}/${name}.json`;
+  await writeFile(file, JSON.stringify(payload));
+  const info = await stat(file);
+  manifest.views[name] = {
+    href: `/data/${name}.json`,
+    bytes: info.size,
+  };
+}
+
+for (const [key, href] of Object.entries(manifest.files)) {
+  const info = await stat(`public${href}`);
+  manifest.files[key] = { href, bytes: info.size };
+}
+
+await writeFile(`${dataDir}/manifest.json`, JSON.stringify(manifest));
+
 const publicFiles = await readdir("public");
 if (!publicFiles.length) {
   throw new Error("public/ is empty");
 }
 
-console.log("Static Vercel build ready: public/");
+console.log(`Static Vercel build ready: public/ (${Object.keys(chunks).length} view chunks)`);
