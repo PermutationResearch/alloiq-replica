@@ -5,11 +5,6 @@
   "outputDirectory": "public",
   "cleanUrls": true,
   "trailingSlash": false,
-  "functions": {
-    "app.py": {
-      "includeFiles": "public/**"
-    }
-  },
   "headers": [
     {
       "source": "/(.*).html",
