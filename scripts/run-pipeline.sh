@@ -31,7 +31,7 @@ LOG_FILE="$LOG_DIR/pipeline-${KIND}-${STAMP}.log"
     # shellcheck disable=SC1091
     source "$ROOT/.venv/bin/activate"
   fi
-  "$PYTHON" -m invest pipeline --mode live --scope "$SCOPE" --kind "$KIND" --privacy public
+  PYTHONUNBUFFERED=1 "$PYTHON" -m invest pipeline --mode live --scope "$SCOPE" --kind "$KIND" --privacy public
   echo "=== Thelma Finance pipeline done at $(date -u -Iseconds) ==="
 } >>"$LOG_FILE" 2>&1
 

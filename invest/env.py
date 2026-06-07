@@ -23,6 +23,16 @@ def silence_urllib3_libressl_warning() -> None:
     warnings.filterwarnings("ignore", category=NotOpenSSLWarning)
 
 
+def silence_shutdown_resource_tracker_warning() -> None:
+    """Hide noisy semaphore cleanup warnings emitted by interrupted dependencies."""
+    warnings.filterwarnings(
+        "ignore",
+        category=UserWarning,
+        message=r"resource_tracker: There appear to be \d+ leaked semaphore objects to clean up at shutdown",
+        module=r"multiprocessing\.resource_tracker",
+    )
+
+
 def configure_runtime_environment() -> None:
     """Use repo-local writable caches before heavy plotting/network imports."""
     cache_root = ROOT / ".cache"
@@ -35,6 +45,7 @@ def configure_runtime_environment() -> None:
         os.environ.setdefault(key, str(path))
         Path(os.environ[key]).mkdir(parents=True, exist_ok=True)
     silence_urllib3_libressl_warning()
+    silence_shutdown_resource_tracker_warning()
 
 
 def load_env() -> None:

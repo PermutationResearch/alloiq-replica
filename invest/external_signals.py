@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import socket
 import time
 from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+from urllib.error import URLError
 
 from invest.config import DATA_DIR
 from invest.engine.flow_portfolio import flow_universe_symbols, watchlist_flow_symbols
@@ -16,6 +19,13 @@ ALPHA_VANTAGE_BASE = "https://www.alphavantage.co/query"
 DEFAULT_MAX_SYMBOLS = 12
 REQUEST_GAP_SECONDS = 15.0
 RATE_LIMIT_BACKOFF_SECONDS = 65
+
+
+def _sanitize_provider_message(message: Any) -> str:
+    text = str(message)
+    text = re.sub(r"(API key as )([A-Za-z0-9_-]+)", r"\1[redacted]", text)
+    text = re.sub(r"(apikey=)[^&\s]+", r"\1[redacted]", text, flags=re.IGNORECASE)
+    return text
 
 
 def flow_portfolio_symbols_from_prior(prior: dict[str, Any] | None) -> list[str]:
@@ -126,6 +136,17 @@ def _fetch_news_sentiment(symbol: str, api_key: str) -> dict[str, Any]:
         return json.loads(resp.read().decode("utf-8"))
 
 
+def _is_provider_unreachable(exc: Exception) -> bool:
+    if isinstance(exc, (TimeoutError, socket.timeout, socket.gaierror)):
+        return True
+    if isinstance(exc, URLError):
+        reason = getattr(exc, "reason", None)
+        if isinstance(reason, (TimeoutError, socket.timeout, socket.gaierror)):
+            return True
+        return "nodename nor servname provided" in str(reason).lower()
+    return "nodename nor servname provided" in str(exc).lower()
+
+
 def _score_from_payload(payload: dict[str, Any], symbol: str) -> float | None:
     feed = payload.get("feed")
     if not isinstance(feed, list) or not feed:
@@ -207,11 +228,7 @@ def build_external_signals_block(
         for sym, row in (merge_prior or {}).items()
         if isinstance(row, dict) and row.get("alpha_news_sentiment") is not None
     }
-    target_set = {str(s).upper() for s in targets}
-    # Keep cached sentiment only for symbols we are not refreshing this run.
-    by_symbol: dict[str, dict[str, Any]] = {
-        sym: row for sym, row in prior_by.items() if sym not in target_set
-    }
+    by_symbol: dict[str, dict[str, Any]] = dict(prior_by)
     errors: list[str] = []
     for idx, symbol in enumerate(targets):
         if idx > 0:
@@ -219,13 +236,13 @@ def build_external_signals_block(
         try:
             payload = _fetch_news_sentiment(symbol, api_key)
             if payload.get("Note") or payload.get("Information"):
-                msg = str(payload.get("Note") or payload.get("Information"))
+                msg = _sanitize_provider_message(payload.get("Note") or payload.get("Information"))
                 if "rate limit" in msg.lower() or "spreading out" in msg.lower():
                     print(f"  Alpha Vantage [{symbol}] rate limited — waiting {RATE_LIMIT_BACKOFF_SECONDS}s...")
                     time.sleep(RATE_LIMIT_BACKOFF_SECONDS)
                     payload = _fetch_news_sentiment(symbol, api_key)
                 if payload.get("Note") or payload.get("Information"):
-                    msg = str(payload.get("Note") or payload.get("Information"))
+                    msg = _sanitize_provider_message(payload.get("Note") or payload.get("Information"))
                     errors.append(f"{symbol}: {msg[:120]}")
                     print(f"  Alpha Vantage [{symbol}] limited: {msg[:80]}")
                     continue
@@ -240,27 +257,42 @@ def build_external_signals_block(
             }
             print(f"  Alpha Vantage [{symbol}] sentiment {score}")
         except Exception as exc:
-            errors.append(f"{symbol}: {exc}")
-            print(f"  Alpha Vantage [{symbol}] failed: {exc}")
+            msg = _sanitize_provider_message(exc)
+            errors.append(f"{symbol}: {msg}")
+            print(f"  Alpha Vantage [{symbol}] failed: {msg}")
+            if _is_provider_unreachable(exc):
+                remaining = max(0, len(targets) - idx - 1)
+                if remaining:
+                    errors.append(f"skipped {remaining} remaining symbols: provider unreachable")
+                    print(
+                        f"  Alpha Vantage provider unreachable; keeping cached sentiment "
+                        f"and skipping {remaining} remaining symbols"
+                    )
+                break
 
-    ok = len(by_symbol) > 0
-    detail = (
-        f"{len(by_symbol)} symbols with news sentiment from Alpha Vantage."
-        if ok
-        else (
+    has_signals = len(by_symbol) > 0
+    provider_ok = has_signals and not errors
+    if has_signals and errors:
+        detail = (
+            f"{len(by_symbol)} cached/live symbols with news sentiment; "
+            f"live Alpha Vantage refresh limited ({'; '.join(errors[:3])})."
+        )
+    elif has_signals:
+        detail = f"{len(by_symbol)} symbols with news sentiment from Alpha Vantage."
+    else:
+        detail = (
             "Alpha Vantage returned no usable sentiment rows. "
             + ("; ".join(errors[:3]) if errors else "Check API key and rate limits.")
         )
-    )
     return {
         "as_of": as_of,
         "version": "2026-05-external-signals-v1",
-        "status": "ok" if ok else "limited",
+        "status": "ok" if provider_ok else "limited",
         "signal_count": len(by_symbol),
         "provider_count": 1,
-        "provider_ok_count": 1 if ok else 0,
-        "provider_ok_ratio": 1.0 if ok else 0.0,
-        "provider_status_counts": {"ok": 1} if ok else {"limited": 1},
+        "provider_ok_count": 1 if provider_ok else 0,
+        "provider_ok_ratio": 1.0 if provider_ok else 0.0,
+        "provider_status_counts": {"ok": 1} if provider_ok else {"limited": 1},
         "by_symbol": by_symbol,
         "global": [],
         "top_signals": [
@@ -272,7 +304,7 @@ def build_external_signals_block(
             {
                 "label": "Alpha Vantage news sentiment",
                 "source": "alpha_vantage_news",
-                "status": "ok" if ok else "limited",
+                "status": "ok" if provider_ok else "limited",
                 "detail": detail,
                 "signal_count": len(by_symbol),
                 "item_count": len(by_symbol),

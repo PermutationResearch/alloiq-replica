@@ -459,9 +459,139 @@
       "delta_weight": 0.04,
       "predicted_return_pct": 12.88,
       "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-06:ETN",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-06",
+      "symbol": "ETN",
+      "entry_price": 395.94000244140625,
+      "entry_price_observed_on": "2026-06-06",
+      "current_weight": 0.089981,
+      "target_weight": 0.059981,
+      "delta_weight": -0.03,
+      "predicted_return_pct": 1.7182,
+      "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-06:META",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-06",
+      "symbol": "META",
+      "entry_price": 593.0,
+      "entry_price_observed_on": "2026-06-06",
+      "current_weight": 0.083448,
+      "target_weight": 0.069996,
+      "delta_weight": -0.013452,
+      "predicted_return_pct": 1.2979,
+      "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-06:CRWV",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-06",
+      "symbol": "CRWV",
+      "entry_price": 100.38999938964844,
+      "entry_price_observed_on": "2026-06-06",
+      "current_weight": 0.043139,
+      "target_weight": 0.033351,
+      "delta_weight": -0.009788,
+      "predicted_return_pct": -0.6515,
+      "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-06:ASML",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-06",
+      "symbol": "ASML",
+      "entry_price": 1641.739990234375,
+      "entry_price_observed_on": "2026-06-06",
+      "current_weight": 0.070064,
+      "target_weight": 0.063719,
+      "delta_weight": -0.006345,
+      "predicted_return_pct": 0.1889,
+      "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-06:VRT",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-06",
+      "symbol": "VRT",
+      "entry_price": 300.510009765625,
+      "entry_price_observed_on": "2026-06-06",
+      "current_weight": 0.048588,
+      "target_weight": 0.042843,
+      "delta_weight": -0.005745,
+      "predicted_return_pct": -0.1513,
+      "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-06:NVDA",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-06",
+      "symbol": "NVDA",
+      "entry_price": 205.10000610351562,
+      "entry_price_observed_on": "2026-06-06",
+      "current_weight": 0.061931,
+      "target_weight": 0.056216,
+      "delta_weight": -0.005715,
+      "predicted_return_pct": 0.0644,
+      "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-06:MSFT",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-06",
+      "symbol": "MSFT",
+      "entry_price": 416.6700134277344,
+      "entry_price_observed_on": "2026-06-06",
+      "current_weight": 0.077668,
+      "target_weight": 0.072293,
+      "delta_weight": -0.005375,
+      "predicted_return_pct": 2.9218,
+      "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-06:BE",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-06",
+      "symbol": "BE",
+      "entry_price": 263.6099853515625,
+      "entry_price_observed_on": "2026-06-06",
+      "current_weight": 0.079358,
+      "target_weight": 0.07633,
+      "delta_weight": -0.003028,
+      "predicted_return_pct": 0.3356,
+      "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-06:AVGO",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-06",
+      "symbol": "AVGO",
+      "entry_price": 385.7300109863281,
+      "entry_price_observed_on": "2026-06-06",
+      "current_weight": 0.054814,
+      "target_weight": 0.054263,
+      "delta_weight": -0.000551,
+      "predicted_return_pct": -0.2221,
+      "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-06:ANET",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-06",
+      "symbol": "ANET",
+      "entry_price": 154.27000427246094,
+      "entry_price_observed_on": "2026-06-06",
+      "current_weight": 0.116457,
+      "target_weight": 0.115688,
+      "delta_weight": -0.000769,
+      "predicted_return_pct": 5.0899,
+      "outcomes": {}
     }
   ],
-  "updated_at": "2026-06-06T00:26:03+00:00",
+  "updated_at": "2026-06-07T03:00:38+00:00",
   "backlog_history": [
     {
       "as_of": "2026-06-04",
@@ -485,6 +615,14 @@
       "total_absolute_gap_weight": 0,
       "adds": 0,
       "trims": 0
+    },
+    {
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-06",
+      "active_trade_count": 9,
+      "total_absolute_gap_weight": 0.079997,
+      "adds": 0,
+      "trims": 9
     }
   ]
 }

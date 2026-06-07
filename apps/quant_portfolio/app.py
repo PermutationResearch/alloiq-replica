@@ -9,11 +9,20 @@ from tqdm import tqdm
 import time
 import threading
 import logging
+import warnings
 from scipy.stats import linregress, chi2, norm
 from scipy import stats
 from scipy.linalg import solve_toeplitz
 import cvxpy as cp
 from arch import arch_model
+from arch.utility.exceptions import ConvergenceWarning
+warnings.filterwarnings("ignore", category=ConvergenceWarning)
+warnings.filterwarnings(
+    "ignore",
+    message="invalid value encountered in divide",
+    category=RuntimeWarning,
+    module=r"numpy\.lib\._function_base_impl",
+)
 from sklearn.covariance import LedoitWolf
 from functools import lru_cache
 from sklearn.decomposition import PCA
@@ -37,6 +46,27 @@ from plotly.subplots import make_subplots
 from scipy.stats import linregress
 import numpy as np
 import pandas as pd
+
+def _safe_beta_slope(y_values, x_values):
+    y_arr = np.asarray(y_values, dtype=float)
+    x_arr = np.asarray(x_values, dtype=float)
+    mask = np.isfinite(y_arr) & np.isfinite(x_arr)
+    y_arr = y_arr[mask]
+    x_arr = x_arr[mask]
+    if y_arr.size < 2 or x_arr.size < 2:
+        return 0.0
+    y_std = float(np.std(y_arr, ddof=1))
+    x_std = float(np.std(x_arr, ddof=1))
+    if y_std <= 1e-8 or x_std <= 1e-8:
+        return 0.0
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        corr = np.corrcoef(y_arr, x_arr)[0, 1]
+    if not np.isfinite(corr):
+        return 0.0
+    return float(corr * (y_std / x_std))
+
+
 # --- Basic Configuration ---
 logging.basicConfig(filename='stock_analysis.log', level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 st.set_page_config(page_title="Thelma Finance | Quant Portfolio Analysis", layout="wide")
@@ -597,7 +627,11 @@ def fit_garch_model(returns_series):
         if len(scaled) < 30 or scaled.std() < 1e-8:
             return None, "Insufficient return data for GARCH."
         model = arch_model(scaled, vol='Garch', p=1, q=1)
-        res = model.fit(disp='off')
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", ConvergenceWarning)
+            res = model.fit(disp='off', show_warning=False)
+        if getattr(res, "convergence_flag", 0) not in (0, None):
+            return None, "GARCH optimizer did not converge."
         return res, "OK"
     except Exception as e:
         return None, str(e)
@@ -1316,7 +1350,7 @@ def calculate_portfolio_factor_betas(portfolio_ts, factor_returns_df):
         if 'SPY' in factor_returns_df.columns:
             spy_ret = factor_returns_df['SPY'].loc[common_idx]
             if spy_ret.std() > 1e-8:
-                slope = np.corrcoef(y, spy_ret)[0,1] * (y.std() / spy_ret.std()) if spy_ret.std() > 0 else 0.0
+                slope = _safe_beta_slope(y, spy_ret)
                 betas = pd.Series(0.0, index=factor_returns_df.columns)
                 betas['SPY'] = slope
                 return betas
@@ -1331,7 +1365,7 @@ def calculate_portfolio_factor_betas(portfolio_ts, factor_returns_df):
         if 'SPY' in factor_returns_df.columns:
             spy_ret = factor_returns_df['SPY'].loc[common_final]
             if spy_ret.std() > 1e-8:
-                slope = np.corrcoef(y_final, spy_ret)[0,1] * (y_final.std() / spy_ret.std()) if spy_ret.std() > 0 else 0.0
+                slope = _safe_beta_slope(y_final, spy_ret)
                 betas = pd.Series(0.0, index=factor_returns_df.columns)
                 betas['SPY'] = slope
                 return betas
@@ -1350,7 +1384,7 @@ def calculate_portfolio_factor_betas(portfolio_ts, factor_returns_df):
         if 'SPY' in factor_returns_df.columns:
             spy_ret = factor_returns_df['SPY'].loc[common_final]
             if spy_ret.std() > 1e-8:
-                slope = np.corrcoef(y_final, spy_ret)[0,1] * (y_final.std() / spy_ret.std()) if spy_ret.std() > 0 else 0.0
+                slope = _safe_beta_slope(y_final, spy_ret)
                 betas = pd.Series(0.0, index=factor_returns_df.columns)
                 betas['SPY'] = slope
                 return betas
@@ -1894,7 +1928,11 @@ def calculate_garch_volatility(returns, window=252, dist='t'):
         if len(scaled_returns) < 5 or scaled_returns.std() < 1e-6: return np.nan
         
         model = arch_model(scaled_returns, vol='Garch', p=1, q=1, dist=dist)
-        res = model.fit(disp='off', last_obs=None, options={'maxiter': 500})
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", ConvergenceWarning)
+            res = model.fit(disp='off', last_obs=None, options={'maxiter': 500}, show_warning=False)
+        if getattr(res, "convergence_flag", 0) not in (0, None):
+            return returns[-window:].std() * np.sqrt(252)
         cond_vol = res.conditional_volatility.iloc[-1] / 100 # Unscale volatility
         return cond_vol * np.sqrt(252)
     except Exception as e: # Explicitly capture exception
@@ -3298,7 +3336,9 @@ def analyze_factor_correlations(df, returns_dict):
             # Changed the index to reflect the single remaining column
             return df, pd.DataFrame(), pd.DataFrame(index=[valid_data.columns[0]], columns=['Avg_Rank']).fillna(1.0) 
 
-        corr_matrix = np.corrcoef(valid_data.T, rowvar=True)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            corr_matrix = np.corrcoef(valid_data.T, rowvar=True)
         corr_matrix = np.where(np.isfinite(corr_matrix), corr_matrix, 0.0)
         
         valid_metrics = valid_data.columns.tolist()
@@ -3381,6 +3421,24 @@ def calculate_correlation_matrix(tickers, returns_dict, window=90):
 
     return corr_final, cov_final
 
+def _normalize_long_only_weights(values, tickers):
+    weights = np.asarray(values, dtype=float)
+    weights = np.where(np.isfinite(weights), weights, 0.0)
+    weights = np.clip(weights, 0.0, None)
+    total = weights.sum()
+    if total <= 1e-6:
+        return None
+    return pd.Series(weights / total, index=tickers)
+
+
+def _long_only_zero_exposure_feasible(beta_matrix, tol=1e-8):
+    if beta_matrix.size == 0:
+        return False
+    mins = beta_matrix.min(axis=0)
+    maxs = beta_matrix.max(axis=0)
+    return bool(np.all((mins <= tol) & (maxs >= -tol)))
+
+
 def calculate_weights(returns_df, method="equal", cov_matrix=None, factor_returns=None, betas=None):
     """
     Calculate portfolio weights with various methods.
@@ -3417,7 +3475,7 @@ def calculate_weights(returns_df, method="equal", cov_matrix=None, factor_return
             w = cp.Variable(n_assets)
             
             gamma = cp.Parameter(nonneg=True, value=0.5) # Risk aversion parameter
-            max_weight = 0.15 # Max individual stock weight
+            max_weight = max(0.15, (1.0 / n_assets) + 1e-6) # Max individual stock weight
             
             # Objective: Maximize expected return minus risk penalty
             objective = cp.Maximize(mu.values @ w - gamma * cp.quad_form(w, cov_matrix))
@@ -3427,13 +3485,12 @@ def calculate_weights(returns_df, method="equal", cov_matrix=None, factor_return
             problem.solve(solver=cp.SCS)
             
             # Check for successful solution
-            if w.value is not None and w.value.sum() > 1e-6:
-                 final_weights = pd.Series(w.value, index=tickers)
-                 # Re-normalize just in case numerical issues led to sum slightly off 1
-                 return final_weights / final_weights.sum()
-            else:
-                 logging.warning("Log Log Sharpe optimization failed or returned zero weights. Falling back to equal weights.")
-                 return pd.Series(np.ones(n_assets) / n_assets, index=tickers)
+            final_weights = _normalize_long_only_weights(w.value, tickers) if w.value is not None else None
+            if problem.status in (cp.OPTIMAL, cp.OPTIMAL_INACCURATE) and final_weights is not None:
+                 return final_weights
+
+            logging.warning("Log Log Sharpe optimization failed or returned zero weights. Falling back to equal weights.")
+            return pd.Series(np.ones(n_assets) / n_assets, index=tickers)
 
         elif method == "fmp":
             if factor_returns is None or cov_matrix is None:
@@ -3457,19 +3514,24 @@ def calculate_weights(returns_df, method="equal", cov_matrix=None, factor_return
                 logging.warning("Alpha Orthogonal: All betas are zero or constant. Cannot enforce orthogonality. Falling back to equal weights.")
                 return pd.Series(np.ones(n_assets) / n_assets, index=tickers)
 
+            beta_matrix = aligned_betas[valid_beta_cols].values
+            if not _long_only_zero_exposure_feasible(beta_matrix):
+                logging.warning("Alpha Orthogonal: long-only exact factor neutrality is infeasible for available betas. Falling back to equal weights.")
+                return pd.Series(np.ones(n_assets) / n_assets, index=tickers)
+
             objective = cp.Maximize(alpha.values @ w)
             # Ensure the constraint uses only valid beta columns
-            constraints = [cp.sum(w) == 1, w >= 0, aligned_betas[valid_beta_cols].values.T @ w == 0] # Used valid_beta_cols
+            constraints = [cp.sum(w) == 1, w >= 0, beta_matrix.T @ w == 0] # Used valid_beta_cols
             
             problem = cp.Problem(objective, constraints)
             problem.solve(solver=cp.SCS)
             
-            if w.value is not None and w.value.sum() > 1e-6:
-                final_weights = pd.Series(w.value, index=tickers)
-                return final_weights / final_weights.sum()
-            else:
-                logging.warning("Alpha Orthogonal optimization failed or returned zero weights. Falling back to equal weights.")
-                return pd.Series(np.ones(n_assets) / n_assets, index=tickers)
+            final_weights = _normalize_long_only_weights(w.value, tickers) if w.value is not None else None
+            if problem.status in (cp.OPTIMAL, cp.OPTIMAL_INACCURATE) and final_weights is not None:
+                return final_weights
+
+            logging.warning("Alpha Orthogonal optimization failed or returned zero weights. Falling back to equal weights.")
+            return pd.Series(np.ones(n_assets) / n_assets, index=tickers)
 
         else:
             raise ValueError(f"Unknown weighting method: {method}")
