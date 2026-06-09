@@ -651,7 +651,9 @@ function renderStaleBanner() {
   const flowVol = Number(flow.market_summary?.total_volume || 0);
   const loadIssues = [];
   (freshness.missingInputs || []).slice(0, 3).forEach((row) => {
-    loadIssues.push(`${labelize(row.source || "source")} ${labelize(row.status || "partial")}: ${row.detail || "degraded"}`);
+    const detail = String(row.detail || "degraded");
+    const clipped = detail.length > 180 ? `${detail.slice(0, 177)}...` : detail;
+    loadIssues.push(`${labelize(row.source || "source")} ${labelize(row.status || "partial")}: ${clipped}`);
   });
   if (priceCov <= 0) {
     loadIssues.push("market prices did not load (return proxies show n/a)");

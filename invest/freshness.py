@@ -34,7 +34,7 @@ def build_freshness_contract(
     """Return the normalized live/stale/partial envelope used by every screen."""
     site = payload.get("site") if isinstance(payload.get("site"), dict) else {}
     built_at = str(site.get("built_at") or "")
-    max_age_hours = int(site.get("stale_status", {}).get("max_age_hours") or 192)
+    max_age_hours = float(site.get("stale_status", {}).get("max_age_hours") or 192)
     source_rows = source_rows or _source_rows(payload)
     source_report = str(site.get("source_report") or "unknown")
     missing_inputs = _missing_inputs(source_rows)
@@ -126,6 +126,8 @@ def _overall_status(
 ) -> str:
     if not built_at:
         return "failed"
+    if source_counts["total"] == 0:
+        return "partial"
     if (payload.get("site") or {}).get("stale_status", {}).get("is_stale_at_build"):
         return "stale"
     try:
@@ -153,6 +155,8 @@ def _actionability(status: str) -> str:
 def _freshness_summary(status: str, counts: dict[str, int], missing: list[dict[str, str]]) -> str:
     if status == "ok":
         return f"{counts['ok']}/{counts['total'] or counts['ok']} sources are live/ok."
+    if counts["total"] == 0:
+        return "No source-health rows were published; verify source coverage before acting."
     if status == "stale":
         return "Snapshot is stale; refresh before using it for today's decisions."
     if status == "failed":

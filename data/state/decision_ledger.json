@@ -771,9 +771,87 @@
       "delta_weight": -0.003717,
       "predicted_return_pct": 1.459,
       "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-09:HOOD",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-09",
+      "symbol": "HOOD",
+      "entry_price": 85.04000091552734,
+      "entry_price_observed_on": "2026-06-09",
+      "current_weight": 0.067839,
+      "target_weight": 0.037839,
+      "delta_weight": -0.03,
+      "predicted_return_pct": 0.5812,
+      "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-09:VRT",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-09",
+      "symbol": "VRT",
+      "entry_price": 300.57000732421875,
+      "entry_price_observed_on": "2026-06-09",
+      "current_weight": 0.113586,
+      "target_weight": 0.096319,
+      "delta_weight": -0.017267,
+      "predicted_return_pct": 1.2678,
+      "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-09:ASML",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-09",
+      "symbol": "ASML",
+      "entry_price": 1749.0400390625,
+      "entry_price_observed_on": "2026-06-09",
+      "current_weight": 0.080407,
+      "target_weight": 0.065189,
+      "delta_weight": -0.015218,
+      "predicted_return_pct": 0.6434,
+      "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-09:ANET",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-09",
+      "symbol": "ANET",
+      "entry_price": 156.39999389648438,
+      "entry_price_observed_on": "2026-06-09",
+      "current_weight": 0.135304,
+      "target_weight": 0.126466,
+      "delta_weight": -0.008838,
+      "predicted_return_pct": 2.8477,
+      "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-09:MSFT",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-09",
+      "symbol": "MSFT",
+      "entry_price": 411.739990234375,
+      "entry_price_observed_on": "2026-06-09",
+      "current_weight": 0.117971,
+      "target_weight": 0.109998,
+      "delta_weight": -0.007973,
+      "predicted_return_pct": 1.5469,
+      "outcomes": {}
+    },
+    {
+      "decision_id": "research_alpha_3_12m:2026-06-09:MU",
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-09",
+      "symbol": "MU",
+      "entry_price": 949.280029296875,
+      "entry_price_observed_on": "2026-06-09",
+      "current_weight": 0.057366,
+      "target_weight": 0.056662,
+      "delta_weight": -0.000704,
+      "predicted_return_pct": 0.2758,
+      "outcomes": {}
     }
   ],
-  "updated_at": "2026-06-09T00:36:10+00:00",
+  "updated_at": "2026-06-09T12:39:11+00:00",
   "backlog_history": [
     {
       "as_of": "2026-06-04",
@@ -821,6 +899,14 @@
       "total_absolute_gap_weight": 0.079999,
       "adds": 0,
       "trims": 8
+    },
+    {
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-06-09",
+      "active_trade_count": 6,
+      "total_absolute_gap_weight": 0.079999,
+      "adds": 0,
+      "trims": 6
     }
   ]
 }
