@@ -37,7 +37,7 @@ def build_freshness_contract(
     max_age_hours = float(site.get("stale_status", {}).get("max_age_hours") or 192)
     source_rows = source_rows or _source_rows(payload)
     source_report = str(site.get("source_report") or "unknown")
-    missing_inputs = _missing_inputs(source_rows)
+    missing_inputs = _missing_inputs(source_rows) + _missing_block_inputs(payload)
     source_counts = _source_counts(source_rows)
 
     status = _overall_status(payload, source_counts, built_at, max_age_hours)
@@ -118,6 +118,22 @@ def _missing_inputs(rows: list[dict[str, Any]]) -> list[dict[str, str]]:
     return missing
 
 
+def _missing_block_inputs(payload: dict[str, Any]) -> list[dict[str, str]]:
+    missing: list[dict[str, str]] = []
+    for screen, row in _screen_freshness(payload, "ok").items():
+        status = str(row.get("status") or "ok")
+        if status == "ok":
+            continue
+        missing.append(
+            {
+                "source": screen,
+                "status": status,
+                "detail": f"{screen} screen is {status}; verify this screen before acting.",
+            }
+        )
+    return missing
+
+
 def _overall_status(
     payload: dict[str, Any],
     source_counts: dict[str, int],
@@ -140,6 +156,9 @@ def _overall_status(
     if source_counts["failed"] and source_counts["ok"] == 0:
         return "failed"
     if source_counts["failed"] or source_counts["partial"] or source_counts["stale"]:
+        return "partial"
+    block_statuses = _block_statuses_for_overall(payload)
+    if "failed" in block_statuses or "partial" in block_statuses or "stale" in block_statuses:
         return "partial"
     return "ok"
 
@@ -169,8 +188,35 @@ def _block_status(block: Any) -> str:
     if block is None:
         return "failed"
     if isinstance(block, dict):
-        return _normalized_source_status(block.get("status") or "ok")
+        value = str(block.get("status") or "ok").strip().lower()
+        if value in {"failed", "failure", "error", "missing"}:
+            return "failed"
+        if value in {"stale", "cached", "cached_missing"}:
+            return "stale"
+        if value in {"partial", "limited", "skipped", "degraded"}:
+            return "partial"
+        return "ok"
     return "ok"
+
+
+def _block_statuses_for_overall(payload: dict[str, Any]) -> list[str]:
+    keys = (
+        "model_targets",
+        "institutional_flow",
+        "flow_signal_portfolio",
+        "research_alpha",
+        "commodity_cycle",
+        "quant",
+        "market_overview",
+        "macro",
+        "calendars",
+        "manager_radar",
+        "weekly_research",
+        "audit",
+        "methodology",
+        "engine",
+    )
+    return [_block_status(payload.get(key)) for key in keys if key in payload]
 
 
 def _screen_freshness(payload: dict[str, Any], overall_status: str) -> dict[str, dict[str, Any]]:

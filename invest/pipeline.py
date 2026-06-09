@@ -17,6 +17,7 @@ from invest.pipeline_artifacts import (
     load_artifact_manifest,
     write_lane_artifacts,
 )
+from invest.pipeline_lanes import run_flow_lane, run_prices_lane
 
 
 def run_pipeline(
@@ -62,8 +63,7 @@ def compose_latest_from_artifacts() -> dict[str, Any]:
     base_path = DATA_DIR / "latest.json"
     base = json.loads(base_path.read_text()) if base_path.exists() else {}
     payload = compose_payload_from_lane_artifacts(base_payload=base)
-    if not isinstance(payload.get("freshness"), dict):
-        payload["freshness"] = build_freshness_contract(payload)
+    payload["freshness"] = build_freshness_contract(payload)
     path = publish(payload)
     print(f"Composed and published {path}")
     return payload
@@ -98,6 +98,15 @@ def main() -> None:
     artifacts.add_argument("--kind", choices=["premarket", "postmarket", "weekly"], default=None)
     artifacts.add_argument("--list-lanes", action="store_true", help="Print configured lane names.")
 
+    lane = sub.add_parser("lane", help="Run one independent pipeline lane job")
+    lane.add_argument("lane", choices=["prices", "flow"])
+    lane.add_argument("--kind", choices=["premarket", "postmarket", "weekly"], default="premarket")
+    lane.add_argument(
+        "--compose",
+        action="store_true",
+        help="Compose and publish latest.json from latest healthy lane artifacts after the lane finishes.",
+    )
+
     args = parser.parse_args()
     if args.command in (None, "pipeline"):
         run_pipeline(
@@ -120,6 +129,15 @@ def main() -> None:
             compose_latest_from_artifacts()
             return
         print(json.dumps(load_artifact_manifest(), indent=2, allow_nan=False))
+        return
+
+    if args.command == "lane":
+        if args.lane == "prices":
+            run_prices_lane(kind=args.kind)
+        elif args.lane == "flow":
+            run_flow_lane(kind=args.kind)
+        if args.compose:
+            compose_latest_from_artifacts()
         return
 
     parser.error("unknown command")

@@ -66,6 +66,65 @@ def write_lane_artifacts(payload: dict[str, Any], *, run_kind: str | None = None
     return manifest
 
 
+def write_single_lane_artifact(
+    payload: dict[str, Any],
+    *,
+    lane: str,
+    run_kind: str | None = None,
+) -> dict[str, Any]:
+    """Write one lane artifact and update the shared artifact manifest."""
+    if lane not in LANE_BLOCKS:
+        raise ValueError(f"Unknown lane {lane!r}; expected one of {', '.join(lane_names())}")
+    built_at = _built_at(payload) or datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    stamp = _artifact_stamp(built_at)
+    ARTIFACT_ROOT.mkdir(parents=True, exist_ok=True)
+
+    artifact = build_lane_artifact(
+        payload,
+        lane=lane,
+        keys=LANE_BLOCKS[lane],
+        built_at=built_at,
+        run_kind=run_kind,
+    )
+    lane_dir = ARTIFACT_ROOT / lane
+    lane_dir.mkdir(parents=True, exist_ok=True)
+    version_path = lane_dir / f"{stamp}.json"
+    latest_path = lane_dir / "latest.json"
+    text = json.dumps(artifact, indent=2, allow_nan=False) + "\n"
+    version_path.write_text(text)
+    latest_path.write_text(text)
+
+    manifest = load_artifact_manifest()
+    if manifest.get("status") == "missing":
+        manifest = {
+            "schema_version": ARTIFACT_SCHEMA_VERSION,
+            "status": "ok",
+            "as_of": payload.get("as_of"),
+            "built_at": built_at,
+            "run_kind": run_kind or payload.get("session"),
+            "lanes": {},
+        }
+    manifest.setdefault("lanes", {})[lane] = {
+        "status": artifact["status"],
+        "as_of": artifact["as_of"],
+        "built_at": artifact["built_at"],
+        "href": str(latest_path.relative_to(DATA_DIR)),
+        "version": version_path.name,
+        "bytes": len(text.encode("utf-8")),
+        "blocks": list(artifact["payload"].keys()),
+        "missing_blocks": artifact["missing_blocks"],
+        "confidence": artifact["confidence"],
+    }
+    manifest["as_of"] = payload.get("as_of") or manifest.get("as_of")
+    manifest["built_at"] = built_at
+    manifest["run_kind"] = run_kind or payload.get("session") or manifest.get("run_kind")
+    manifest["status"] = _manifest_status(manifest)
+    report = build_artifact_run_report(manifest)
+    (ARTIFACT_ROOT / "manifest.json").write_text(json.dumps(manifest, indent=2, allow_nan=False) + "\n")
+    (ARTIFACT_ROOT / "run-report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    return artifact
+
+
 def build_lane_artifact(
     payload: dict[str, Any],
     *,
