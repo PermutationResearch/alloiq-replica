@@ -151,7 +151,7 @@ async function init() {
     loadManifestData({ silent: true }),
     loadBriefData({ silent: true }),
   ]);
-  scheduleDeferredLatestLoad(isFlowView(activeViewId()) ? 12000 : 9000);
+  scheduleDeferredLatestLoad(isFlowView(activeViewId()) ? 1800 : 900);
   document.documentElement.dataset.flowSignalMode = state.flowSignalMode;
   syncFlowPennyButton();
   syncFlowSignalModeButton();
@@ -476,7 +476,7 @@ function activateView(viewId, { updateHash = false } = {}) {
       ensureFlowData({ silent: false })
         .then(() => {
           scheduleActiveViewRender(viewId);
-          scheduleDeferredLatestLoad(6500);
+          scheduleDeferredLatestLoad(1500);
         })
         .catch((error) => {
           console.error("Flow payload load failed", error);

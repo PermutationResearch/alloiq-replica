@@ -31,14 +31,14 @@ def run_prices_lane(*, kind: str = "premarket") -> dict[str, Any]:
     tier1 = set(risk.get("tier1_keys", []))
     consensus = build_consensus(flat_holdings, tier1) if flat_holdings else {}
 
-    symbols = sorted(
+    priority_symbols = (
         set(gw)
-        | set(consensus)
-        | _symbols_from_prior(latest)
         | set(BENCHMARK_ETFS.values())
         | set(macro_symbols())
         | set(commodity_proxy_symbols())
+        | _symbols_from_prior(latest, max_symbols=240)
     )
+    symbols = sorted(priority_symbols)
     print(f"prices lane: fetching {len(symbols)} symbols")
     prices = fetch_prices(symbols)
     priced = sum(1 for sym in gw if prices.get(sym, {}).get("last_price") is not None)
@@ -60,14 +60,25 @@ def run_prices_lane(*, kind: str = "premarket") -> dict[str, Any]:
         market_overview = _partial_block(latest.get("market_overview"), reason=f"Market overview failed: {exc}")
 
     prior_benchmark = latest.get("portfolio_benchmark") if isinstance(latest.get("portfolio_benchmark"), dict) else {}
-    portfolio_benchmark = build_portfolio_benchmark(
-        gw,
-        prices,
-        manager_payloads,
-        tier1,
-        list(prior_benchmark.get("action_queue") or []),
-        list(prior_benchmark.get("exposure_gaps") or []),
-    )
+    if priced == 0 and prior_benchmark:
+        portfolio_benchmark = _partial_block(
+            prior_benchmark,
+            reason="Price lane returned 0 current portfolio prices; preserving latest healthy benchmark cache.",
+        )
+        market_overview = _partial_block(
+            latest.get("market_overview"),
+            reason="Price lane returned 0 current portfolio prices; preserving latest market overview cache.",
+        )
+        macro = _partial_block(latest.get("macro"), reason="Price lane returned 0 current portfolio prices.")
+    else:
+        portfolio_benchmark = build_portfolio_benchmark(
+            gw,
+            prices,
+            manager_payloads,
+            tier1,
+            list(prior_benchmark.get("action_queue") or []),
+            list(prior_benchmark.get("exposure_gaps") or []),
+        )
     payload = _lane_payload(
         latest,
         kind=kind,
@@ -81,7 +92,7 @@ def run_prices_lane(*, kind: str = "premarket") -> dict[str, Any]:
             _source_row(
                 "Market prices",
                 "prices",
-                "ok" if priced else "failed",
+                "ok" if priced else "partial" if prior_benchmark else "failed",
                 f"{priced}/{len(gw)} current portfolio symbols priced; {len(prices)} symbols requested.",
             )
         ],
@@ -220,14 +231,14 @@ def _cached_managers() -> tuple[list[dict[str, Any]], list[Any]]:
     return cached
 
 
-def _symbols_from_prior(latest: dict[str, Any]) -> set[str]:
+def _symbols_from_prior(latest: dict[str, Any], *, max_symbols: int = 240) -> set[str]:
     symbols: set[str] = set()
     for key in ("portfolio_benchmark", "model_targets", "research_alpha", "flow_signal_portfolio"):
         block = latest.get(key)
         if not isinstance(block, dict):
             continue
         _collect_symbols(block, symbols)
-    return symbols
+    return set(sorted(symbols)[:max_symbols])
 
 
 def _collect_symbols(value: Any, out: set[str]) -> None:
