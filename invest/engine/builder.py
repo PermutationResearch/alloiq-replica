@@ -77,6 +77,7 @@ from invest.engine.trading_engine import (
     build_paper_portfolio,
     count_priced_symbols,
 )
+from invest.insider_edgar import build_insider_transactions_block
 from invest.prices import fetch_prices, resolve_symbol
 from invest.sec_edgar import aggregate_holdings, latest_13f, option_exposure_by_cusip, parse_info_table
 
@@ -809,6 +810,26 @@ def build_live_payload(scope: str = "all", kind: str = "premarket") -> dict[str,
             )
 
     watchlist = watchlist_symbols(gw, scores)
+    insider_symbols = sorted(set(gw.keys()) | set(watchlist) | {s.symbol for s in scores[:40]})
+    try:
+        print(f"Fetching SEC Form 4 insider trades for {min(len(insider_symbols), 60)} symbols...")
+        insider_trading = build_insider_transactions_block(
+            insider_symbols,
+            prices=prices,
+            as_of=today,
+            lookback_days=120,
+            max_symbols=60,
+            filings_per_symbol=4,
+            max_transactions=80,
+        )
+    except Exception as exc:
+        print(f"SEC Form 4 insider fetch failed: {exc}")
+        insider_trading = dict(prior_payload.get("insider_trading") or {})
+        if insider_trading:
+            insider_trading["status"] = "partial"
+            insider_trading["reason"] = f"SEC Form 4 refresh failed, using latest cache: {exc}"
+        else:
+            insider_trading = {"status": "partial", "reason": str(exc), "transactions": [], "by_symbol": []}
     manager_payloads = [
         enrich_manager_payload(m, gw=gw, watchlist=watchlist, prices=prices) for m in manager_payloads
     ]
@@ -865,6 +886,22 @@ def build_live_payload(scope: str = "all", kind: str = "premarket") -> dict[str,
     data_health_sources = list(methodology["current_run"]["source_statuses"])
     if external_signals.get("source_statuses") or external_signals.get("status"):
         data_health_sources.append(external_signals_data_health_row(external_signals))
+    if isinstance(insider_trading, dict):
+        insider_status = str(insider_trading.get("status") or "partial")
+        data_health_sources.append(
+            {
+                "label": "SEC Form 4 insider trades",
+                "source": "sec_form4",
+                "status": insider_status,
+                "detail": insider_trading.get("summary")
+                or insider_trading.get("reason")
+                or (
+                    f"{insider_trading.get('checked_symbol_count', 0)}/"
+                    f"{insider_trading.get('requested_symbol_count', 0)} symbols checked; "
+                    f"{insider_trading.get('transaction_count', 0)} recent transactions."
+                ),
+            }
+        )
     audit = build_audit_block(engine, paper_portfolio, calendars, data_health_sources, decision_cards, today)
     if external_signals.get("status") == "limited":
         audit.setdefault("data_gaps", []).append(
@@ -1245,6 +1282,7 @@ def build_live_payload(scope: str = "all", kind: str = "premarket") -> dict[str,
         "portfolio_construction": portfolio_construction,
         "paper_portfolio": paper_portfolio,
         "institutional_flow": institutional_flow,
+        "insider_trading": insider_trading,
         "flow_signal_portfolio": flow_signal_portfolio,
         "portfolio_allocation": portfolio_allocation,
         "market_overview": market_overview,
@@ -1252,7 +1290,7 @@ def build_live_payload(scope: str = "all", kind: str = "premarket") -> dict[str,
         "commodity_cycle": commodity_cycle,
         "carver": carver_block,
         "product": {"name": "THELMA", "domain": "thelma.finance"},
-        "transactions": [],
+        "transactions": insider_trading.get("transactions", []) if isinstance(insider_trading, dict) else [],
         "positions": {},
     }
     payload["freshness"] = build_freshness_contract(payload, source_rows=data_health_sources)

@@ -133,7 +133,7 @@ PUBLIC_PRIVACY = {
         "market value",
         "estimated notional",
         "estimated share count",
-        "transactions",
+        "private brokerage transactions",
         "raw private payloads",
     ],
 }
@@ -261,6 +261,7 @@ def build_methodology_block(
             "data_mode": "live_public",
             "live_sources": [
                 "sec_edgar_13f",
+                "sec_edgar_form4",
                 "google_news_rss",
                 "yfinance_prices",
                 *(["positions_feed"] if portfolio_source and portfolio_source != "gw_portfolio_yaml" else []),

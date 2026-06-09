@@ -40,6 +40,10 @@
       "destination": "/dashboard.html"
     },
     {
+      "source": "/trade-os",
+      "destination": "/dashboard.html"
+    },
+    {
       "source": "/dashboard",
       "destination": "/dashboard.html"
     },

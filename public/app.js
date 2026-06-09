@@ -50,6 +50,7 @@ const VIEW_DATA_PATHS = {
   audit: "/data/audit.json",
   method: "/data/method.json",
   managers: "/data/managers.json",
+  insiders: "/data/insiders.json",
   moves: "/data/moves.json",
   calendar: "/data/calendar.json",
   earnings: "/data/earnings.json",
@@ -70,6 +71,13 @@ const number = new Intl.NumberFormat("en-US", {
 const compactNumber = new Intl.NumberFormat("en-US", {
   notation: "compact",
   maximumFractionDigits: 2,
+});
+
+const moneyCompact = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  notation: "compact",
+  maximumFractionDigits: 1,
 });
 
 const brandColors = {
@@ -600,6 +608,7 @@ function renderActiveView(viewId = activeViewId()) {
     research: renderResearch,
     earnings: renderEarnings,
     managers: renderManagers,
+    insiders: renderInsiders,
     macro: renderMacro,
     quant: renderQuant,
     "commodity-cycle": renderCommodityCycle,
@@ -886,7 +895,7 @@ function renderDashboardHero(actions, benchmark, macro) {
     : "No ranked trade crossed the sizing threshold in this snapshot.";
   const deck = primary.symbol
     ? `${primaryText} leads the book right now. Macro sits in ${macro.regime || "a mixed"} regime, while the current proxy tape is ${threeMonth ? formatPct(threeMonth.portfolio_return) : "n/a"} over ${threeMonth?.label || "the visible window"}.`
-    : `No add or trim clears the current thresholds. Macro sits in ${macro.regime || "a mixed"} regime, and the dashboard is serving a monitoring snapshot rather than a fresh sizing push.`;
+    : `No add or trim clears the current thresholds. Macro sits in ${macro.regime || "a mixed"} regime, and Trade OS is serving a monitoring snapshot rather than a fresh sizing push.`;
 
   if (heroDeck) heroDeck.textContent = deck;
   if (dashboardDeck) {
@@ -944,7 +953,7 @@ function renderBriefSnapshot(brief) {
   if (heroDeck) {
     heroDeck.textContent = primary.symbol
       ? `${primaryText} leads the book right now. Macro sits in ${macro.regime || "a mixed"} regime, while the current proxy tape is ${threeMonth ? formatPct(threeMonth.portfolio_return) : "n/a"} over ${threeMonth?.label || "the visible window"}.`
-      : `No add or trim clears the current thresholds. Macro sits in ${macro.regime || "a mixed"} regime, and the dashboard is serving a monitoring snapshot rather than a fresh sizing push.`;
+      : `No add or trim clears the current thresholds. Macro sits in ${macro.regime || "a mixed"} regime, and Trade OS is serving a monitoring snapshot rather than a fresh sizing push.`;
   }
   if (dashboardDeck) {
     dashboardDeck.textContent = primary.symbol
@@ -2198,6 +2207,124 @@ function renderManagers() {
   const managers = filterItems(radar.manager_status || []);
   document.getElementById("managerList").innerHTML =
     managers.length === 0 ? empty("No manager filing rows match this search.") : managers.map(managerTemplate).join("");
+}
+
+function renderInsiders() {
+  const block = state.payload.insider_trading || {};
+  const transactions = filterItems(block.transactions || []);
+  const symbols = filterItems(block.by_symbol || []);
+  const filings = filterItems(block.filings || []);
+  const summary = document.getElementById("insiderSummary");
+  if (summary) {
+    summary.textContent = block.summary || "Public SEC Form 4 transactions";
+  }
+  const kpis = [
+    {
+      label: "Symbols checked",
+      value: `${block.checked_symbol_count || 0}/${block.requested_symbol_count || 0}`,
+      detail: `${block.filing_count || 0} recent filings`,
+    },
+    {
+      label: "Transactions",
+      value: formatQuantNumber(block.transaction_count || 0, 0),
+      detail: `${block.open_market_transaction_count || 0} open-market`,
+    },
+    {
+      label: "Top buy value",
+      value: formatMoneyCompact(maxTransactionValue(block.top_buys || [])),
+      detail: firstSymbol(block.top_buys || []),
+    },
+    {
+      label: "Top sale value",
+      value: formatMoneyCompact(maxTransactionValue(block.top_sells || [])),
+      detail: firstSymbol(block.top_sells || []),
+    },
+  ];
+  const kpiNode = document.getElementById("insiderKpis");
+  if (kpiNode) kpiNode.innerHTML = kpis.map(kpiTemplate).join("");
+  document.getElementById("insiderTradeList").innerHTML =
+    transactions.length === 0
+      ? empty("No SEC Form 4 transactions match this search.")
+      : transactions.slice(0, 30).map(insiderTradeTemplate).join("");
+  document.getElementById("insiderSymbolList").innerHTML =
+    symbols.length === 0
+      ? empty("No insider symbol rollups match this search.")
+      : symbols.slice(0, 24).map(insiderSymbolTemplate).join("");
+  document.getElementById("insiderFilingList").innerHTML =
+    filings.length === 0
+      ? empty("No recent Form 4 filing rows match this search.")
+      : filings.slice(0, 30).map(insiderFilingTemplate).join("");
+}
+
+function maxTransactionValue(rows) {
+  return Math.max(0, ...rows.map((row) => Math.abs(Number(row.dollar_value || 0))));
+}
+
+function firstSymbol(rows) {
+  const row = rows.find((item) => item?.symbol);
+  return row ? `${row.symbol} · ${row.reporting_owner || "insider"}` : "No current row";
+}
+
+function formatMoneyCompact(value) {
+  const n = Number(value || 0);
+  if (!Number.isFinite(n) || n === 0) return "$0";
+  return moneyCompact.format(n);
+}
+
+function insiderTradeTemplate(row) {
+  const direction = row.direction === "buy" ? "buy" : row.direction === "sell" ? "sell" : "hold";
+  const owner = [row.reporting_owner, row.officer_title || (row.owner_roles || [])[0]].filter(Boolean).join(" · ");
+  const detail = [
+    row.transaction_label || row.transaction_code,
+    `${formatQuantNumber(row.shares, 0)} shares`,
+    row.price_per_share != null ? money.format(Number(row.price_per_share)) : "price n/a",
+    row.trade_vs_last_price_pct != null ? `${formatPp(row.trade_vs_last_price_pct / 100)} vs last` : null,
+  ].filter(Boolean).join(" · ");
+  return `
+    <article class="row searchable" data-search="${searchAttribute(row)}">
+      <div class="row-main">
+        <div>
+          <span class="decision-action ${direction}">${escapeHtml(row.transaction_code || direction)}</span>
+          <span class="symbol">${escapeHtml(row.symbol || "")}</span>
+        </div>
+        <div class="metric">${escapeHtml(formatMoneyCompact(row.dollar_value))}</div>
+      </div>
+      <p>${escapeHtml(owner || "Reporting owner unavailable")}</p>
+      <p>${escapeHtml(detail)} · ${escapeHtml(dateOnly(row.transaction_date))}</p>
+      ${row.filing_url ? `<a class="panel-link" href="${escapeHtml(row.filing_url)}" target="_blank" rel="noreferrer">SEC filing</a>` : ""}
+    </article>
+  `;
+}
+
+function insiderSymbolTemplate(row) {
+  const net = Number(row.net_buy_value || 0);
+  const direction = net >= 0 ? "buy" : "sell";
+  return `
+    <article class="row searchable" data-search="${searchAttribute(row)}">
+      <div class="row-main">
+        <div>
+          <span class="symbol">${escapeHtml(row.symbol || "")}</span>
+          <span class="tag ${direction === "buy" ? "positive" : "negative"}">${escapeHtml(direction === "buy" ? "net buy" : "net sale")}</span>
+        </div>
+        <div class="metric">${escapeHtml(formatMoneyCompact(Math.abs(net)))}</div>
+      </div>
+      <p>${escapeHtml(row.buy_count || 0)} buys · ${escapeHtml(row.sell_count || 0)} sales · latest ${escapeHtml(dateOnly(row.latest_transaction_date))}</p>
+      <p>Top insider: ${escapeHtml(row.top_owner || "n/a")}</p>
+    </article>
+  `;
+}
+
+function insiderFilingTemplate(row) {
+  return `
+    <article class="row searchable" data-search="${searchAttribute(row)}">
+      <div class="row-main">
+        <div class="symbol">${escapeHtml(row.symbol || "")}</div>
+        <div class="metric">${escapeHtml(row.form || "4")} · ${escapeHtml(row.filing_date || "")}</div>
+      </div>
+      <p>${escapeHtml(row.issuer_name || "Issuer")} · ${escapeHtml(row.transaction_count || 0)} parsed transactions · report ${escapeHtml(dateOnly(row.report_date))}</p>
+      ${row.url ? `<a class="panel-link" href="${escapeHtml(row.url)}" target="_blank" rel="noreferrer">SEC index</a>` : ""}
+    </article>
+  `;
 }
 
 function buildVisibleFocusGroups(radar) {

@@ -63,6 +63,7 @@
             <button class="rail-button" data-view="research-alpha" type="button">3-12m Alpha</button>
             <button class="rail-button" data-view="earnings" type="button">Catalysts</button>
             <button class="rail-button" data-view="managers" type="button">Managers</button>
+            <button class="rail-button" data-view="insiders" type="button">Insiders</button>
             <button class="rail-button" data-view="flow-portfolio" type="button">Flow Portfolio</button>
             <button class="rail-button" data-view="research" type="button">Study Queue</button>
             <button class="rail-button" data-view="news" type="button">News</button>
@@ -127,7 +128,7 @@
                       <span aria-hidden="true">i</span>
                       <span class="info-popover" role="tooltip">
                         <strong>Investor Brief</strong>
-                        <small>This is the plain-English priority strip for the current snapshot. It highlights the main trade, key constraints, portfolio risk, and data quality before you dive into the rest of the dashboard.</small>
+                        <small>This is the plain-English priority strip for the current snapshot. It highlights the main trade, key constraints, portfolio risk, and data quality before you dive into the rest of Trade OS.</small>
                       </span>
                     </button>
                   </h3>
@@ -310,6 +311,37 @@
                 <div id="managerList" class="list"></div>
               </section>
             </div>
+          </section>
+
+          <section class="view" id="insiders" aria-labelledby="insidersTitle">
+            <div class="section-head">
+              <h2 id="insidersTitle">Insider Form 4 Radar</h2>
+              <span id="insiderSummary">Loading public insider trades</span>
+            </div>
+            <div id="insiderKpis" class="kpi-grid"></div>
+            <div class="split">
+              <section class="panel">
+                <div class="panel-head">
+                  <h3>Most Important Trades</h3>
+                  <span>Open-market buys and sales ranked first</span>
+                </div>
+                <div id="insiderTradeList" class="list"></div>
+              </section>
+              <section class="panel">
+                <div class="panel-head">
+                  <h3>Symbol Netting</h3>
+                  <span>Recent buy value minus sale value</span>
+                </div>
+                <div id="insiderSymbolList" class="list"></div>
+              </section>
+            </div>
+            <section class="panel">
+              <div class="panel-head">
+                <h3>Recent Form 4 Filings</h3>
+                <span>Source rows from SEC EDGAR</span>
+              </div>
+              <div id="insiderFilingList" class="list"></div>
+            </section>
           </section>
 
           <section class="view" id="quant" aria-labelledby="quantTitle">

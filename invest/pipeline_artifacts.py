@@ -14,6 +14,7 @@ LANE_BLOCKS: dict[str, tuple[str, ...]] = {
     "prices": ("portfolio_benchmark", "market_overview", "macro"),
     "flow": ("institutional_flow", "flow_signal_portfolio"),
     "13f": ("manager_radar",),
+    "insiders": ("insider_trading", "transactions"),
     "quant": ("quant", "commodity_cycle"),
     "research_alpha": ("research_alpha", "model_targets", "risk_model", "portfolio_construction"),
     "publish": ("site", "freshness", "data_health", "audit", "methodology"),

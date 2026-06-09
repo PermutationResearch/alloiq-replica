@@ -32,6 +32,14 @@ function pick(keys) {
   return out;
 }
 
+async function existingChunk(name) {
+  try {
+    return JSON.parse(await readFile(`${dataDir}/${name}.json`, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
 const chunks = {
   "model-targets": pick(["model_targets", "research_alpha", "risk_model"]),
   "research-alpha": pick(["research_alpha", "model_targets", "quant"]),
@@ -43,6 +51,10 @@ const chunks = {
   audit: pick(["audit", "data_health", "engine"]),
   method: pick(["methodology", "engine", "data_health"]),
   managers: pick(["manager_radar", "portfolio_benchmark", "research_alpha"]),
+  insiders:
+    latest.insider_trading !== undefined
+      ? pick(["insider_trading", "transactions"])
+      : (await existingChunk("insiders")) || pick(["insider_trading", "transactions"]),
   moves: pick(["portfolio_benchmark", "portfolio", "model_targets", "risk_model", "carver", "macro"]),
   calendar: pick(["calendars", "earnings_events", "weekly_research"]),
   earnings: pick(["earnings_events", "calendars", "news"]),

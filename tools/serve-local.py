@@ -16,6 +16,7 @@ ROUTES = {
     "/": "index.html",
     "/portfolio": "dashboard.html",
     "/ai-thesis-core": "ai-thesis-core.html",
+    "/trade-os": "dashboard.html",
     "/dashboard": "dashboard.html",
     "/model-targets": "dashboard.html",
     "/risk-model": "dashboard.html",
@@ -67,7 +68,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument(
         "--view",
-        choices=("portfolio", "dashboard", "home", "ai-core"),
+        choices=("portfolio", "trade-os", "dashboard", "home", "ai-core"),
         default="portfolio",
         help="Initial page to open when the server starts.",
     )
@@ -81,7 +82,8 @@ def main() -> None:
         base = f"http://127.0.0.1:{args.port}"
         initial_path = {
             "portfolio": "/portfolio",
-            "dashboard": "/dashboard",
+            "trade-os": "/trade-os",
+            "dashboard": "/trade-os",
             "home": "/",
             "ai-core": "/ai-thesis-core",
         }[args.view]
@@ -90,11 +92,12 @@ def main() -> None:
         print(f"  Home:       {base}/")
         print(f"  Portfolio:  {base}/portfolio")
         print(f"  AI Core:    {base}/ai-thesis-core")
-        print(f"  Dashboard:  {base}/dashboard")
+        print(f"  Trade OS:   {base}/trade-os")
         print(f"  Targets:    {base}/model-targets")
         print(f"  Risk Model: {base}/risk-model")
         print(f"  Symbol:     {base}/symbol/AMZN")
-        print(f"  Trade Feed: {base}/dashboard#moves")
+        print(f"  Trade Feed: {base}/trade-os#moves")
+        print(f"  Insiders:   {base}/trade-os#insiders")
         print(f"Opening: {initial_url}")
         print("Use the localhost URL above, not file:///.../public/dashboard.html")
         if not args.no_open:
