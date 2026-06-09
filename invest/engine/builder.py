@@ -24,6 +24,7 @@ from invest.external_signals import (
 )
 from invest.engine.flow_portfolio import build_flow_signal_portfolio, flow_universe_symbols
 from invest.finra_flow import build_institutional_flow_block
+from invest.freshness import build_freshness_contract
 from invest.portfolio_allocation import (
     append_flow_sleeve_backtest,
     build_market_overview_block,
@@ -1145,7 +1146,7 @@ def build_live_payload(scope: str = "all", kind: str = "premarket") -> dict[str,
         f"{research_alpha['summary'].get('top_risk_adjusted_return_pct')}%"
     )
 
-    return {
+    payload = {
         "as_of": today,
         "session": kind,
         "disclaimer": "Public weights, public filings, daily AI markets signals. Approval-only; no live order execution.",
@@ -1254,12 +1255,16 @@ def build_live_payload(scope: str = "all", kind: str = "premarket") -> dict[str,
         "transactions": [],
         "positions": {},
     }
+    payload["freshness"] = build_freshness_contract(payload, source_rows=data_health_sources)
+    return payload
 
 
 def publish(payload: dict[str, Any]) -> Path:
     PUBLIC_DATA.mkdir(parents=True, exist_ok=True)
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     payload = _json_safe(payload)
+    if not isinstance(payload.get("freshness"), dict):
+        payload["freshness"] = build_freshness_contract(payload)
     for path in (PUBLIC_DATA / "latest.json", DATA_DIR / "latest.json"):
         with open(path, "w") as f:
             json.dump(payload, f, indent=2, allow_nan=False)

@@ -1,4 +1,4 @@
-"""Stamp build freshness metadata on published payloads."""
+"""Stamp and normalize build freshness metadata on published payloads."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -22,4 +22,190 @@ def stamp_payload_freshness(
         max_age_hours = 192 if kind == "weekly" else 20
     site["stale_status"] = {"is_stale_at_build": False, "max_age_hours": max_age_hours}
     payload["session"] = kind
+    payload["freshness"] = build_freshness_contract(payload)
     return payload
+
+
+def build_freshness_contract(
+    payload: dict[str, Any],
+    *,
+    source_rows: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Return the normalized live/stale/partial envelope used by every screen."""
+    site = payload.get("site") if isinstance(payload.get("site"), dict) else {}
+    built_at = str(site.get("built_at") or "")
+    max_age_hours = int(site.get("stale_status", {}).get("max_age_hours") or 192)
+    source_rows = source_rows or _source_rows(payload)
+    source_report = str(site.get("source_report") or "unknown")
+    missing_inputs = _missing_inputs(source_rows)
+    source_counts = _source_counts(source_rows)
+
+    status = _overall_status(payload, source_counts, built_at, max_age_hours)
+    confidence = {
+        "ok": "high",
+        "partial": "medium",
+        "stale": "medium",
+        "failed": "low",
+    }.get(status, "low")
+
+    return {
+        "status": status,
+        "as_of": payload.get("as_of"),
+        "built_at": built_at or None,
+        "source_health": {
+            **source_counts,
+            "sources": source_rows,
+        },
+        "missing_inputs": missing_inputs,
+        "confidence": confidence,
+        "actionability": _actionability(status),
+        "summary": _freshness_summary(status, source_counts, missing_inputs),
+        "run_report": {
+            "session": payload.get("session") or site.get("report_session"),
+            "source_report": source_report,
+            "data_mode": site.get("data_mode") or site.get("workflow"),
+            "portfolio_rows": (site.get("portfolio_feed") or {}).get("row_count"),
+            "quant_symbols_processed": (payload.get("quant") or {}).get("processed_count"),
+            "weak_source_count": source_counts["partial"] + source_counts["stale"] + source_counts["failed"],
+            "stale_blocks": [name for name, row in _screen_freshness(payload, status).items() if row["status"] == "stale"],
+        },
+        "screens": _screen_freshness(payload, status),
+    }
+
+
+def _source_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    data_health = payload.get("data_health") if isinstance(payload.get("data_health"), dict) else {}
+    rows = data_health.get("sources") if isinstance(data_health.get("sources"), list) else None
+    if rows:
+        return [dict(row) for row in rows if isinstance(row, dict)]
+    methodology = payload.get("methodology") if isinstance(payload.get("methodology"), dict) else {}
+    current = methodology.get("current_run") if isinstance(methodology.get("current_run"), dict) else {}
+    rows = current.get("source_statuses") if isinstance(current.get("source_statuses"), list) else []
+    return [dict(row) for row in rows if isinstance(row, dict)]
+
+
+def _normalized_source_status(status: Any) -> str:
+    value = str(status or "unknown").strip().lower()
+    if value in {"ok", "live", "current", "available"}:
+        return "ok"
+    if value in {"stale", "cached", "cache", "cached_missing"}:
+        return "stale"
+    if value in {"failed", "failure", "error", "missing"}:
+        return "failed"
+    return "partial"
+
+
+def _source_counts(rows: list[dict[str, Any]]) -> dict[str, int]:
+    counts = {"ok": 0, "partial": 0, "stale": 0, "failed": 0, "total": len(rows)}
+    for row in rows:
+        counts[_normalized_source_status(row.get("status"))] += 1
+    return counts
+
+
+def _missing_inputs(rows: list[dict[str, Any]]) -> list[dict[str, str]]:
+    missing = []
+    for row in rows:
+        status = _normalized_source_status(row.get("status"))
+        if status == "ok":
+            continue
+        missing.append(
+            {
+                "source": str(row.get("source") or row.get("label") or "unknown"),
+                "status": status,
+                "detail": str(row.get("detail") or "Source did not report a clean ok state."),
+            }
+        )
+    return missing
+
+
+def _overall_status(
+    payload: dict[str, Any],
+    source_counts: dict[str, int],
+    built_at: str,
+    max_age_hours: int,
+) -> str:
+    if not built_at:
+        return "failed"
+    if (payload.get("site") or {}).get("stale_status", {}).get("is_stale_at_build"):
+        return "stale"
+    try:
+        built = datetime.fromisoformat(built_at.replace("Z", "+00:00"))
+        age_hours = (datetime.now(timezone.utc) - built).total_seconds() / 3600
+        if age_hours > max_age_hours:
+            return "stale"
+    except Exception:
+        return "failed"
+    if source_counts["failed"] and source_counts["ok"] == 0:
+        return "failed"
+    if source_counts["failed"] or source_counts["partial"] or source_counts["stale"]:
+        return "partial"
+    return "ok"
+
+
+def _actionability(status: str) -> str:
+    if status == "ok":
+        return "actionable"
+    if status in {"partial", "stale"}:
+        return "verify_before_action"
+    return "do_not_act"
+
+
+def _freshness_summary(status: str, counts: dict[str, int], missing: list[dict[str, str]]) -> str:
+    if status == "ok":
+        return f"{counts['ok']}/{counts['total'] or counts['ok']} sources are live/ok."
+    if status == "stale":
+        return "Snapshot is stale; refresh before using it for today's decisions."
+    if status == "failed":
+        return "Snapshot failed freshness checks; do not act on this build."
+    first = missing[0]["source"] if missing else "one source"
+    return f"Partial snapshot: {first} is degraded; verify before acting."
+
+
+def _block_status(block: Any) -> str:
+    if block is None:
+        return "failed"
+    if isinstance(block, dict):
+        return _normalized_source_status(block.get("status") or "ok")
+    return "ok"
+
+
+def _screen_freshness(payload: dict[str, Any], overall_status: str) -> dict[str, dict[str, Any]]:
+    screen_blocks = {
+        "dashboard": None,
+        "moves": "model_targets",
+        "model-targets": "model_targets",
+        "flow": "institutional_flow",
+        "flow-portfolio": "flow_signal_portfolio",
+        "research-alpha": "research_alpha",
+        "commodity-cycle": "commodity_cycle",
+        "quant": "quant",
+        "market": "market_overview",
+        "macro": "macro",
+        "calendar": "calendars",
+        "earnings": "earnings_events",
+        "managers": "manager_radar",
+        "research": "weekly_research",
+        "news": "news",
+        "audit": "audit",
+        "method": "methodology",
+        "engine": "engine",
+    }
+    out: dict[str, dict[str, Any]] = {}
+    for screen, key in screen_blocks.items():
+        block = payload if key is None else payload.get(key)
+        status = overall_status if key is None else _block_status(block)
+        if overall_status in {"stale", "failed"}:
+            status = overall_status
+        out[screen] = {
+            "status": status,
+            "as_of": _block_as_of(block) or payload.get("as_of"),
+            "built_at": (payload.get("site") or {}).get("built_at"),
+            "confidence": {"ok": "high", "partial": "medium", "stale": "medium", "failed": "low"}.get(status, "low"),
+        }
+    return out
+
+
+def _block_as_of(block: Any) -> Any:
+    if isinstance(block, dict):
+        return block.get("as_of") or block.get("built_on") or block.get("latest_as_of")
+    return None

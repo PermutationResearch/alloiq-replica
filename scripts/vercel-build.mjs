@@ -22,6 +22,7 @@ function pick(keys) {
     as_of: latest.as_of,
     session: latest.session,
     site: latest.site || {},
+    freshness: latest.freshness || null,
     product: latest.product || {},
     thesis_buckets: latest.thesis_buckets || {},
   };
@@ -54,6 +55,7 @@ const manifest = {
   status: "ok",
   as_of: latest.as_of,
   built_at: latest.site?.built_at || null,
+  freshness: latest.freshness || null,
   files: {
     brief: "/data/brief.json",
     latest: "/data/latest.json",
@@ -69,6 +71,8 @@ for (const [name, payload] of Object.entries(chunks)) {
   manifest.views[name] = {
     href: `/data/${name}.json`,
     bytes: info.size,
+    freshness: latest.freshness?.screens?.[name] || latest.freshness || null,
+    warning: info.size > 750_000 ? "large_view_payload" : null,
   };
 }
 

@@ -632,9 +632,13 @@ function updateRefreshStatus() {
     return;
   }
   element.classList.remove("refresh-error");
-  const builtAt = state.payload?.site?.built_at;
+  const freshness = payloadFreshness(state.payload);
+  const builtAt = freshness.builtAt || state.payload?.site?.built_at;
   const loaded = state.loadedAt ? timeOnly(state.loadedAt) : "loading";
-  element.textContent = builtAt ? `Built ${dateTimeShort(builtAt)} | loaded ${loaded}` : `Loaded ${loaded}`;
+  const status = freshness.status ? `${labelize(freshness.status)} · ${labelize(freshness.confidence || "unknown")} confidence` : "";
+  element.textContent = builtAt
+    ? `${status ? `${status} | ` : ""}Built ${dateTimeShort(builtAt)} | loaded ${loaded}`
+    : `Loaded ${loaded}`;
 }
 
 function renderStaleBanner() {
@@ -646,13 +650,16 @@ function renderStaleBanner() {
   const flow = state.payload?.institutional_flow || {};
   const flowVol = Number(flow.market_summary?.total_volume || 0);
   const loadIssues = [];
+  (freshness.missingInputs || []).slice(0, 3).forEach((row) => {
+    loadIssues.push(`${labelize(row.source || "source")} ${labelize(row.status || "partial")}: ${row.detail || "degraded"}`);
+  });
   if (priceCov <= 0) {
     loadIssues.push("market prices did not load (return proxies show n/a)");
   }
   if (flow.status === "error" || (flow.status === "ok" && flowVol <= 0)) {
     loadIssues.push("FINRA flow did not load for this snapshot");
   }
-  if (!freshness.isStale && !loadIssues.length) {
+  if (!freshness.isStale && freshness.status === "ok" && !loadIssues.length) {
     banner.hidden = true;
     banner.textContent = "";
     return;
@@ -661,6 +668,8 @@ function renderStaleBanner() {
   const parts = [];
   if (freshness.isStale) {
     parts.push(`Data may be stale: ${freshness.reason}.`);
+  } else if (freshness.status && freshness.status !== "ok") {
+    parts.push(`Data state is ${labelize(freshness.status)}: ${freshness.reason}.`);
   }
   if (loadIssues.length) {
     parts.push(`Load issue: ${loadIssues.join("; ")}.`);
@@ -670,17 +679,30 @@ function renderStaleBanner() {
 }
 
 function payloadFreshness(payload) {
+  const contract = payload?.freshness;
+  if (contract && typeof contract === "object") {
+    const status = String(contract.status || "failed").toLowerCase();
+    return {
+      status,
+      confidence: contract.confidence || "low",
+      isStale: status === "stale" || status === "failed",
+      reason: contract.summary || status,
+      builtAt: contract.built_at,
+      missingInputs: Array.isArray(contract.missing_inputs) ? contract.missing_inputs : [],
+      actionability: contract.actionability || "verify_before_action",
+    };
+  }
   const site = payload?.site || {};
   const status = site.stale_status || {};
   const maxAgeHours = Number(status.max_age_hours || (site.last_run_kind === "weekly" ? 192 : 20));
   const builtAt = Date.parse(site.built_at || "");
-  if (!builtAt) return { isStale: true, reason: "missing build timestamp" };
+  if (!builtAt) return { status: "failed", confidence: "low", isStale: true, reason: "missing build timestamp" };
   const ageHours = (Date.now() - builtAt) / 36e5;
-  if (status.is_stale_at_build) return { isStale: true, reason: "build marked stale" };
+  if (status.is_stale_at_build) return { status: "stale", confidence: "medium", isStale: true, reason: "build marked stale", builtAt: site.built_at };
   if (ageHours > maxAgeHours) {
-    return { isStale: true, reason: `last build is ${number.format(ageHours)} hours old` };
+    return { status: "stale", confidence: "medium", isStale: true, reason: `last build is ${number.format(ageHours)} hours old`, builtAt: site.built_at };
   }
-  return { isStale: false, reason: "fresh" };
+  return { status: "ok", confidence: "high", isStale: false, reason: "fresh", builtAt: site.built_at };
 }
 
 function displayStrategyName(name) {
@@ -2046,12 +2068,36 @@ function moveTemplate(move) {
 
 function renderDataHealth() {
   const health = state.payload.data_health || {};
+  const freshness = state.payload.freshness || {};
   const container = document.getElementById("dataHealthList");
   if (!container) return;
   const sources = filterItems(health.sources || []);
-  container.innerHTML = sources.length === 0
+  const summary = freshness.status
+    ? [freshnessSummaryTemplate(freshness)]
+    : [];
+  container.innerHTML = sources.length === 0 && !summary.length
     ? empty("No source-health summary in this snapshot.")
-    : sources.map(dataHealthTemplate).join("");
+    : [...summary, ...sources.map(dataHealthTemplate)].join("");
+}
+
+function freshnessSummaryTemplate(freshness) {
+  const status = freshness.status || "unknown";
+  const statusClass = status === "ok" ? "positive" : status === "failed" || status === "stale" ? "negative" : "";
+  const sourceHealth = freshness.source_health || {};
+  return `
+    <article class="row searchable" data-search="${searchAttribute(freshness)}">
+      <div class="row-main">
+        <div class="symbol">Freshness Contract</div>
+        <div class="metric ${statusClass}">${escapeHtml(labelize(status))} · ${escapeHtml(labelize(freshness.confidence || "unknown"))}</div>
+      </div>
+      <p>${escapeHtml(freshness.summary || "No freshness summary.")}</p>
+      <div class="tags">
+        <span class="tag">Actionability ${escapeHtml(labelize(freshness.actionability || "verify_before_action"))}</span>
+        <span class="tag">Sources ${escapeHtml(`${sourceHealth.ok || 0}/${sourceHealth.total || 0} ok`)}</span>
+        ${freshness.built_at ? `<span class="tag">Built ${escapeHtml(dateTimeShort(freshness.built_at))}</span>` : ""}
+      </div>
+    </article>
+  `;
 }
 
 function dataHealthTemplate(source) {
