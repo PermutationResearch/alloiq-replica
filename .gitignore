@@ -9,5 +9,6 @@ logs/
 stock_analysis.log
 *.bak-*
 data/cache/
+data/artifacts/
 data/fundamentals/
 .DS_Store

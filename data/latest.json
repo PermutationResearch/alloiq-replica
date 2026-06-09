@@ -446448,5 +446448,103 @@
         "confidence": "high"
       }
     }
+  },
+  "artifact_manifest": {
+    "schema_version": "2026-06-lane-artifacts-v1",
+    "status": "ok",
+    "as_of": "2026-06-09",
+    "built_at": "2026-06-09T12:20:05+00:00",
+    "run_kind": "premarket",
+    "lanes": {
+      "prices": {
+        "status": "ok",
+        "as_of": "2026-06-09",
+        "built_at": "2026-06-09T12:20:05+00:00",
+        "href": "artifacts/prices/latest.json",
+        "version": "20260609T122005Z.json",
+        "bytes": 221905,
+        "blocks": [
+          "portfolio_benchmark",
+          "market_overview",
+          "macro"
+        ],
+        "missing_blocks": [],
+        "confidence": "high"
+      },
+      "flow": {
+        "status": "ok",
+        "as_of": "2026-06-09",
+        "built_at": "2026-06-09T12:20:05+00:00",
+        "href": "artifacts/flow/latest.json",
+        "version": "20260609T122005Z.json",
+        "bytes": 4753322,
+        "blocks": [
+          "institutional_flow",
+          "flow_signal_portfolio"
+        ],
+        "missing_blocks": [],
+        "confidence": "high"
+      },
+      "13f": {
+        "status": "ok",
+        "as_of": "2026-06-09",
+        "built_at": "2026-06-09T12:20:05+00:00",
+        "href": "artifacts/13f/latest.json",
+        "version": "20260609T122005Z.json",
+        "bytes": 9413805,
+        "blocks": [
+          "manager_radar"
+        ],
+        "missing_blocks": [],
+        "confidence": "high"
+      },
+      "quant": {
+        "status": "ok",
+        "as_of": "2026-06-09",
+        "built_at": "2026-06-09T12:20:05+00:00",
+        "href": "artifacts/quant/latest.json",
+        "version": "20260609T122005Z.json",
+        "bytes": 313573,
+        "blocks": [
+          "quant",
+          "commodity_cycle"
+        ],
+        "missing_blocks": [],
+        "confidence": "high"
+      },
+      "research_alpha": {
+        "status": "ok",
+        "as_of": "2026-06-09",
+        "built_at": "2026-06-09T12:20:05+00:00",
+        "href": "artifacts/research_alpha/latest.json",
+        "version": "20260609T122005Z.json",
+        "bytes": 3384104,
+        "blocks": [
+          "research_alpha",
+          "model_targets",
+          "risk_model",
+          "portfolio_construction"
+        ],
+        "missing_blocks": [],
+        "confidence": "high"
+      },
+      "publish": {
+        "status": "ok",
+        "as_of": "2026-06-09",
+        "built_at": "2026-06-09T12:20:05+00:00",
+        "href": "artifacts/publish/latest.json",
+        "version": "20260609T122005Z.json",
+        "bytes": 20144,
+        "blocks": [
+          "site",
+          "freshness",
+          "data_health",
+          "audit",
+          "methodology"
+        ],
+        "missing_blocks": [],
+        "confidence": "high"
+      }
+    }
   }
 }
