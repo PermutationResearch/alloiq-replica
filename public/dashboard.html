@@ -72,6 +72,7 @@
             <button class="rail-button" data-view="market" type="button">Market</button>
             <button class="rail-button" data-view="macro" type="button">Macro</button>
             <button class="rail-button" data-view="quant" type="button">Quant Analysis</button>
+            <button class="rail-button" data-view="commodity-cycle" type="button">Commodity Cycle</button>
             <button class="rail-button" data-view="calendar" type="button">Calendar</button>
           </div>
           <div class="rail-group">
@@ -386,6 +387,31 @@
               </div>
               <div id="quantWeightsTable"></div>
             </section>
+          </section>
+
+          <section class="view" id="commodity-cycle" aria-labelledby="commodityCycleTitle">
+            <div class="section-head">
+              <h2 id="commodityCycleTitle">Commodity Earnings Cycle</h2>
+              <span>Screen for temporary over-earning and under-earning in commodity-exposed companies</span>
+            </div>
+            <p id="commodityCycleStatus" class="notice"></p>
+            <div id="commodityCycleKpis" class="kpi-grid"></div>
+            <div class="split-grid">
+              <section class="panel">
+                <div class="panel-head">
+                  <h3>Over-Earning Watch</h3>
+                  <span>Peak-cycle profit risk</span>
+                </div>
+                <div id="commodityOverList" class="idea-grid"></div>
+              </section>
+              <section class="panel">
+                <div class="panel-head">
+                  <h3>Under-Earning Watch</h3>
+                  <span>Trough-cycle recovery candidates</span>
+                </div>
+                <div id="commodityUnderList" class="idea-grid"></div>
+              </section>
+            </div>
           </section>
 
           <section class="view" id="macro" aria-labelledby="macroTitle">

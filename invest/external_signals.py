@@ -196,38 +196,48 @@ def build_external_signals_block(
         seen.add(s)
         ordered.append(s)
 
-    if not api_key:
-        return {
-            "as_of": as_of,
-            "version": "2026-05-external-signals-v1",
-            "status": "limited",
-            "signal_count": 0,
-            "provider_count": 1,
-            "provider_ok_count": 0,
-            "provider_ok_ratio": 0.0,
-            "provider_status_counts": {"limited": 1},
-            "by_symbol": {},
-            "global": [],
-            "top_signals": [],
-            "summary": "External signal feeds not fully configured.",
-            "source_statuses": [
-                {
-                    "label": "Alpha Vantage news sentiment",
-                    "source": "alpha_vantage_news",
-                    "status": "limited",
-                    "detail": "Optional API key env ALPHA_VANTAGE_API_KEY is not set.",
-                    "signal_count": 0,
-                    "item_count": 0,
-                }
-            ],
-        }
-
     targets = ordered[:max_symbols]
     prior_by = {
         str(sym).upper(): dict(row)
         for sym, row in (merge_prior or {}).items()
         if isinstance(row, dict) and row.get("alpha_news_sentiment") is not None
     }
+
+    if not api_key:
+        detail = (
+            f"{len(prior_by)} cached symbols with news sentiment; "
+            "optional API key env ALPHA_VANTAGE_API_KEY is not set."
+            if prior_by
+            else "External signal feeds not fully configured."
+        )
+        return {
+            "as_of": as_of,
+            "version": "2026-05-external-signals-v1",
+            "status": "limited",
+            "signal_count": len(prior_by),
+            "provider_count": 1,
+            "provider_ok_count": 0,
+            "provider_ok_ratio": 0.0,
+            "provider_status_counts": {"limited": 1},
+            "by_symbol": prior_by,
+            "global": [],
+            "top_signals": [
+                {"symbol": sym, "signal": "alpha_news_sentiment", "value": row["alpha_news_sentiment"]}
+                for sym, row in sorted(prior_by.items(), key=lambda x: -abs(x[1]["alpha_news_sentiment"]))[:10]
+            ],
+            "summary": detail,
+            "source_statuses": [
+                {
+                    "label": "Alpha Vantage news sentiment",
+                    "source": "alpha_vantage_news",
+                    "status": "limited",
+                    "detail": detail,
+                    "signal_count": len(prior_by),
+                    "item_count": len(prior_by),
+                }
+            ],
+        }
+
     by_symbol: dict[str, dict[str, Any]] = dict(prior_by)
     errors: list[str] = []
     for idx, symbol in enumerate(targets):
@@ -367,11 +377,7 @@ def resolve_external_signals_block(
         preview = [str(s).upper() for s in (priority_symbols or []) if s]
         gw_ordered = sorted(gw.keys(), key=lambda s: (-float(gw.get(s, 0.0)), str(s)))
         budget = profile.external_signals_max_symbols
-        combined: dict[str, dict[str, Any]] = {
-            sym: row
-            for sym, row in merge_prior.items()
-            if sym not in set(preview) and sym not in set(gw_ordered[:budget])
-        }
+        combined: dict[str, dict[str, Any]] = dict(merge_prior)
 
         if preview:
             print(f"Fetching Alpha Vantage for {len(preview)} flow-preview symbols first...")
@@ -381,6 +387,8 @@ def resolve_external_signals_block(
                 merge_prior=combined,
             )
             combined = block.get("by_symbol") if isinstance(block.get("by_symbol"), dict) else combined
+        else:
+            block = None
 
         gw_budget = max(0, budget - len(preview))
         if gw_budget:
@@ -390,6 +398,9 @@ def resolve_external_signals_block(
                 max_symbols=gw_budget,
                 merge_prior=combined,
             )
+            return block
+
+        if block is not None:
             return block
 
         return {

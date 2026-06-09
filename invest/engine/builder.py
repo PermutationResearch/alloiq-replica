@@ -49,6 +49,7 @@ from invest.engine.sizing import (
     propose_action,
 )
 from invest.engine.benchmark import BENCHMARK_ETFS, build_portfolio_benchmark
+from invest.engine.commodity_cycle import build_commodity_cycle_block, commodity_proxy_symbols
 from invest.engine.macro import build_macro_block, macro_symbols
 from invest.engine.ideas import build_study_ideas
 from invest.engine.manager_enrich import (
@@ -592,6 +593,7 @@ def build_live_payload(scope: str = "all", kind: str = "premarket") -> dict[str,
         | set(flow_symbol_universe)
         | set(BENCHMARK_ETFS.values())
         | set(macro_symbols())
+        | set(commodity_proxy_symbols())
     )
     print(f"Fetching prices for {len(symbols)} symbols...")
     prices = fetch_prices(symbols)
@@ -989,6 +991,13 @@ def build_live_payload(scope: str = "all", kind: str = "premarket") -> dict[str,
     if quant.get("status") == "ok":
         quant = enrich_quant_with_institutional_flow(quant, institutional_flow, prices=prices)
 
+    commodity_cycle = build_commodity_cycle_block(
+        quant if isinstance(quant, dict) else {},
+        prices,
+        gw,
+        today=today,
+    )
+
     # Carver volatility-targeted / forecast / buffered sizing for the Add/Trim
     # cockpit. Mutates action_queue rows in place (shared with the benchmark
     # block) and syncs the same fields back onto the TradeAction objects so the
@@ -1239,6 +1248,7 @@ def build_live_payload(scope: str = "all", kind: str = "premarket") -> dict[str,
         "portfolio_allocation": portfolio_allocation,
         "market_overview": market_overview,
         "quant": quant,
+        "commodity_cycle": commodity_cycle,
         "carver": carver_block,
         "product": {"name": "THELMA", "domain": "thelma.finance"},
         "transactions": [],

@@ -45,6 +45,7 @@ const VIEW_DATA_PATHS = {
   market: "/data/market.json",
   macro: "/data/macro.json",
   quant: "/data/quant.json",
+  "commodity-cycle": "/data/commodity-cycle.json",
   engine: "/data/engine.json",
   audit: "/data/audit.json",
   method: "/data/method.json",
@@ -601,6 +602,7 @@ function renderActiveView(viewId = activeViewId()) {
     managers: renderManagers,
     macro: renderMacro,
     quant: renderQuant,
+    "commodity-cycle": renderCommodityCycle,
     news: renderNews,
     flow: renderFlow,
     "flow-portfolio": renderFlowPortfolio,
@@ -2573,6 +2575,114 @@ function renderQuant() {
       ? quantWeightsTable(weights) + weightsNote
       : empty("No portfolio weights computed.")
   );
+}
+
+function renderCommodityCycle() {
+  const block = state.payload?.commodity_cycle || {};
+  const setHtml = (id, html) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  };
+  const statusEl = document.getElementById("commodityCycleStatus");
+  if (statusEl) {
+    statusEl.textContent =
+      block.status === "ok"
+        ? `${block.summary || "Commodity earnings-cycle screen ready."} As of ${block.as_of || "n/a"}.`
+        : block.summary || "Commodity earnings-cycle screen unavailable in this snapshot.";
+  }
+
+  if (block.status !== "ok") {
+    const msg = empty(block.summary || "Run the weekly/postmarket pipeline to populate commodity-cycle signals.");
+    setHtml("commodityCycleKpis", "");
+    setHtml("commodityOverList", msg);
+    setHtml("commodityUnderList", msg);
+    return;
+  }
+
+  const exposureText = Object.entries(block.exposure_counts || {})
+    .slice(0, 4)
+    .map(([key, value]) => `${labelize(key)} ${value}`)
+    .join(" | ");
+  setHtml(
+    "commodityCycleKpis",
+    [
+      kpiTemplate({
+        label: "Screened names",
+        value: block.universe_count || 0,
+        detail: `${block.published_count || 0} published candidates`,
+      }),
+      kpiTemplate({
+        label: "Over-earning",
+        value: (block.over_earning || []).length,
+        detail: "High margins plus hot commodity tape",
+      }),
+      kpiTemplate({
+        label: "Under-earning",
+        value: (block.under_earning || []).length,
+        detail: "Weak margins plus cold commodity tape",
+      }),
+      kpiTemplate({
+        label: "Top exposures",
+        value: exposureText || "n/a",
+        detail: "Primary commodity buckets in this screen",
+      }),
+    ].join("")
+  );
+
+  const over = filterItems(block.over_earning || []);
+  const under = filterItems(block.under_earning || []);
+  setHtml(
+    "commodityOverList",
+    over.length
+      ? over.slice(0, 16).map((row) => commodityCycleCard(row)).join("")
+      : empty("No peak-cycle over-earning candidates in this snapshot.")
+  );
+  setHtml(
+    "commodityUnderList",
+    under.length
+      ? under.slice(0, 16).map((row) => commodityCycleCard(row)).join("")
+      : empty("No trough-cycle under-earning candidates in this snapshot.")
+  );
+}
+
+function commodityCycleCard(row) {
+  const tape = row.commodity_tape || {};
+  const metrics = row.metrics || {};
+  const isOver = row.direction === "over_earning_watch";
+  const toneClass = isOver ? "negative" : "positive";
+  const title = isOver ? "Over-earning risk" : "Under-earning recovery";
+  const tapeLine = [
+    tape.label || row.primary_exposure_label,
+    tape.phase ? `phase ${labelize(tape.phase)}` : "",
+    tape.three_month_pct == null ? "" : `3M ${formatPct(tape.three_month_pct)}`,
+    tape.one_year_pct == null ? "" : `1Y ${formatPct(tape.one_year_pct)}`,
+  ].filter(Boolean).join(" | ");
+  const metricLine = [
+    metrics.operating_margin == null ? "" : `Op margin ${formatPct(metrics.operating_margin)}`,
+    metrics.net_margin == null ? "" : `Net margin ${formatPct(metrics.net_margin)}`,
+    metrics.fcf_yield == null ? "" : `FCF yield ${formatPct(metrics.fcf_yield)}`,
+    metrics.alpha_score == null ? "" : `Alpha ${number.format(metrics.alpha_score)}`,
+  ].filter(Boolean).join(" | ");
+
+  return `
+    <article class="idea research-card searchable" data-search="${searchAttribute(row)}">
+      <h3>
+        <span>${escapeHtml(row.symbol || "Symbol")}</span>
+        <span class="tag ${toneClass}">${escapeHtml(title)}</span>
+      </h3>
+      <p><strong>${escapeHtml(row.name || row.sector || row.primary_exposure_label || "")}</strong></p>
+      <p>${escapeHtml(row.thesis || "")}</p>
+      <p><strong>Next work:</strong> ${escapeHtml(row.next_work || "")}</p>
+      <div class="tags">
+        <span class="tag">Cycle score ${escapeHtml(number.format(Number(row.cycle_score || 0)))}</span>
+        <span class="tag">${escapeHtml(row.primary_exposure_label || labelize(row.primary_exposure || ""))}</span>
+        <span class="tag">Current weight ${escapeHtml(formatWeight(row.portfolio_weight || 0))}</span>
+        ${tapeLine ? `<span class="tag">${escapeHtml(tapeLine)}</span>` : ""}
+        ${metricLine ? `<span class="tag">${escapeHtml(metricLine)}</span>` : ""}
+        ${(row.flags || []).slice(0, 3).map((flag) => `<span class="tag">${escapeHtml(flag)}</span>`).join("")}
+      </div>
+    </article>
+  `;
 }
 
 function quantTopIrTable(rows) {
