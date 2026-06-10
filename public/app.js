@@ -2279,9 +2279,15 @@ function formatMoneySignedCompact(value) {
 }
 
 function insiderDirectionLabel(row) {
+  if (row.direction === "buy") return "Buy";
+  if (row.direction === "sell") return "Sale";
+  return row.transaction_code || "Info";
+}
+
+function insiderDirectionText(row) {
   if (row.direction === "buy") return "Open-market buy";
   if (row.direction === "sell") return "Open-market sale";
-  return row.transaction_label || "Context row";
+  return row.transaction_label || "Context";
 }
 
 function insiderVerb(row) {
@@ -2294,59 +2300,48 @@ function insiderRole(row) {
   return row.officer_title || (row.owner_roles || [])[0] || "Reporting owner";
 }
 
-function insiderTradeRead(row) {
-  const parts = [
-    `${insiderVerb(row)} ${formatQuantNumber(row.shares, 0)} shares`,
-    row.price_per_share != null ? `at ${money.format(Number(row.price_per_share))}` : "price n/a",
+function insiderTradeLine(row) {
+  const shares = `${formatQuantNumber(row.shares, 0)} sh`;
+  const price = row.price_per_share != null ? `@ ${money.format(Number(row.price_per_share))}` : "price n/a";
+  return `${insiderVerb(row)} ${shares} ${price}`;
+}
+
+function insiderTradeMeta(row) {
+  const bits = [
+    row.reporting_owner || "Unknown insider",
+    insiderRole(row),
+    row.filing_date ? `filed ${dateOnly(row.filing_date)}` : null,
   ];
-  return parts.join(" ");
+  return bits.filter(Boolean).join(" · ");
 }
 
 function insiderPriceRead(row) {
-  if (row.trade_vs_last_price_pct == null) return "No latest-price compare";
-  return `${formatPp(row.trade_vs_last_price_pct / 100)} vs latest price`;
+  if (row.trade_vs_last_price_pct == null) return "";
+  return `${formatPp(row.trade_vs_last_price_pct / 100)} vs latest`;
 }
 
 function insiderTradeTemplate(row) {
   const direction = row.direction === "buy" ? "buy" : row.direction === "sell" ? "sell" : "hold";
-  const filingDate = dateOnly(row.filing_date || row.transaction_date);
+  const priceRead = insiderPriceRead(row);
   return `
-    <article class="insider-card insider-card-${direction} searchable" data-search="${searchAttribute(row)}">
-      <div class="insider-card-top">
-        <div class="insider-identity">
-          <span class="decision-action ${direction}">${escapeHtml(row.direction === "buy" ? "Buy" : row.direction === "sell" ? "Sale" : row.transaction_code || "Info")}</span>
-          <div>
-            <strong>${escapeHtml(row.symbol || "")}</strong>
-            <small>${escapeHtml(insiderDirectionLabel(row))}</small>
-          </div>
-        </div>
-        <div class="insider-amount">
-          <strong>${escapeHtml(formatMoneyCompact(row.dollar_value))}</strong>
-          <span>${escapeHtml(dateOnly(row.transaction_date))}</span>
-        </div>
+    <article class="insider-row insider-row-${direction} searchable" data-search="${searchAttribute(row)}">
+      <div class="insider-row-action">
+        <span class="decision-action ${direction}">${escapeHtml(insiderDirectionLabel(row))}</span>
       </div>
-      <div class="insider-read">${escapeHtml(insiderTradeRead(row))}</div>
-      <dl class="insider-fact-grid">
-        <div>
-          <dt>Insider</dt>
-          <dd>${escapeHtml(row.reporting_owner || "Unknown")}</dd>
+      <div class="insider-row-main">
+        <div class="insider-row-title">
+          <strong>${escapeHtml(row.symbol || "")}</strong>
+          <span>${escapeHtml(insiderDirectionText(row))}</span>
         </div>
-        <div>
-          <dt>Role</dt>
-          <dd>${escapeHtml(insiderRole(row))}</dd>
-        </div>
-        <div>
-          <dt>Price check</dt>
-          <dd>${escapeHtml(insiderPriceRead(row))}</dd>
-        </div>
-        <div>
-          <dt>Filed</dt>
-          <dd>${escapeHtml(filingDate)}</dd>
-        </div>
-      </dl>
-      <div class="insider-footer">
-        <span>${escapeHtml(row.issuer_name || "Issuer unavailable")}</span>
-        ${row.filing_url ? `<a class="panel-link" href="${escapeHtml(row.filing_url)}" target="_blank" rel="noreferrer">SEC filing</a>` : ""}
+        <p>${escapeHtml(insiderTradeLine(row))}${priceRead ? ` · ${escapeHtml(priceRead)}` : ""}</p>
+        <small>${escapeHtml(insiderTradeMeta(row))}</small>
+      </div>
+      <div class="insider-row-value">
+        <strong>${escapeHtml(formatMoneyCompact(row.dollar_value))}</strong>
+        <span>${escapeHtml(dateOnly(row.transaction_date))}</span>
+      </div>
+      <div class="insider-row-link">
+        ${row.filing_url ? `<a class="panel-link" href="${escapeHtml(row.filing_url)}" target="_blank" rel="noreferrer">SEC</a>` : ""}
       </div>
     </article>
   `;
@@ -2358,33 +2353,19 @@ function insiderSymbolTemplate(row) {
   const buyValue = Number(row.buy_value || 0);
   const sellValue = Number(row.sell_value || 0);
   return `
-    <article class="insider-card insider-symbol-card insider-card-${direction} searchable" data-search="${searchAttribute(row)}">
-      <div class="insider-card-top">
-        <div class="insider-identity">
-          <span class="symbol">${escapeHtml(row.symbol || "")}</span>
+    <article class="insider-net-row insider-row-${direction} searchable" data-search="${searchAttribute(row)}">
+      <div class="insider-net-head">
+        <div>
+          <strong>${escapeHtml(row.symbol || "")}</strong>
           <span class="tag ${direction === "buy" ? "positive" : "negative"}">${escapeHtml(direction === "buy" ? "net buy" : "net sale")}</span>
         </div>
-        <div class="insider-amount ${direction === "buy" ? "positive" : "negative"}">
-          <strong>${escapeHtml(formatMoneySignedCompact(net))}</strong>
-          <span>net</span>
-        </div>
+        <strong class="${direction === "buy" ? "positive" : "negative"}">${escapeHtml(formatMoneySignedCompact(net))}</strong>
       </div>
-      <dl class="insider-ledger">
-        <div>
-          <dt>Buys</dt>
-          <dd class="positive">${escapeHtml(formatMoneyCompact(buyValue))}</dd>
-          <small>${escapeHtml(row.buy_count || 0)} trades</small>
-        </div>
-        <div>
-          <dt>Sales</dt>
-          <dd class="negative">${escapeHtml(formatMoneyCompact(sellValue))}</dd>
-          <small>${escapeHtml(row.sell_count || 0)} trades</small>
-        </div>
-      </dl>
-      <div class="insider-footer">
-        <span>Latest ${escapeHtml(dateOnly(row.latest_transaction_date))}</span>
-        <span>Top insider: ${escapeHtml(row.top_owner || "n/a")}</span>
+      <div class="insider-net-stats">
+        <span><b class="positive">${escapeHtml(formatMoneyCompact(buyValue))}</b> buys (${escapeHtml(row.buy_count || 0)})</span>
+        <span><b class="negative">${escapeHtml(formatMoneyCompact(sellValue))}</b> sales (${escapeHtml(row.sell_count || 0)})</span>
       </div>
+      <p>Latest ${escapeHtml(dateOnly(row.latest_transaction_date))} · ${escapeHtml(row.top_owner || "top insider n/a")}</p>
     </article>
   `;
 }
