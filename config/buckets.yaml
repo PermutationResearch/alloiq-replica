@@ -6,7 +6,7 @@ thesis_buckets:
     label: "AI Platforms & Hyperscalers"
     short_label: "AI Platforms"
     market_sector: "Communication Services / Technology"
-    color: "#2558d5"
+    color: "#64748b"
     ai_thesis: true
     legacy_ids: [frontier_ai_platforms]
   semis_ai_hardware:

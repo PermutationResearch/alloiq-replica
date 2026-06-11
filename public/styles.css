@@ -7,7 +7,7 @@
   --surface-alt: #f8f6ed;
   --line: #ddd9ca;
   --track: #ebe7da;
-  --blue: #286d75;
+  --blue: #64748b;
   --green: #22705c;
   --red: #b24a45;
   --amber: #a76f2b;
@@ -652,11 +652,11 @@ body.rail-collapsed .rail {
     ),
     repeating-linear-gradient(
       100deg,
-      rgba(59, 130, 246, 0.24) 10%,
-      rgba(165, 180, 252, 0.2) 15%,
-      rgba(147, 197, 253, 0.18) 20%,
-      rgba(221, 214, 254, 0.16) 25%,
-      rgba(96, 165, 250, 0.21) 30%
+      rgba(148, 163, 184, 0.24) 10%,
+      rgba(148, 163, 184, 0.2) 15%,
+      rgba(255, 255, 255, 0.18) 20%,
+      rgba(255, 255, 255, 0.16) 25%,
+      rgba(255, 255, 255, 0.21) 30%
     );
   background-position: 50% 50%, 50% 50%;
   background-size: 300% 300%, 220% 220%;
@@ -7113,21 +7113,21 @@ body.biasafe-theme {
   --surface-elevated: rgba(18, 19, 24, 0.96);
   --line: rgba(255, 255, 255, 0.1);
   --track: rgba(255, 255, 255, 0.08);
-  --blue: #67e8f9;
-  --green: #ff7a18;
+  --blue: #64748b;
+  --green: #8b949e;
   --red: #ff6b6b;
-  --amber: #ff8a2a;
+  --amber: #a1a1aa;
   --plum: #9f7aea;
   --olive: #bddb5a;
-  --teal: #67e8f9;
+  --teal: #64748b;
   --terminal: #050507;
-  --electric: #ff7a18;
+  --electric: #8b949e;
   --shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
   --shadow-strong: 0 22px 64px rgba(0, 0, 0, 0.38);
   min-height: 100dvh;
   background:
-    radial-gradient(circle at 20% 6%, rgba(255, 122, 24, 0.12), transparent 26rem),
-    radial-gradient(circle at 72% 0%, rgba(103, 232, 249, 0.06), transparent 24rem),
+    radial-gradient(circle at 20% 6%, rgba(148, 163, 184, 0.12), transparent 26rem),
+    radial-gradient(circle at 72% 0%, rgba(255, 255, 255, 0.06), transparent 24rem),
     #07080b;
   color: var(--ink);
   font-family: "Pathway Extreme", "Geist", ui-sans-serif, system-ui, sans-serif;
@@ -7152,7 +7152,7 @@ body.biasafe-theme::after {
   z-index: -1;
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.5)),
-    radial-gradient(circle at var(--mx, 55%) var(--my, 18%), rgba(255, 122, 24, 0.07), transparent 26rem);
+    radial-gradient(circle at var(--mx, 55%) var(--my, 18%), rgba(148, 163, 184, 0.07), transparent 26rem);
   pointer-events: none;
   content: "";
 }
@@ -7193,7 +7193,7 @@ body.biasafe-theme .topbar-link {
 
 body.biasafe-theme .topbar-link:hover,
 body.biasafe-theme .topbar-link:focus-visible {
-  border-color: rgba(255, 122, 24, 0.34);
+  border-color: rgba(148, 163, 184, 0.34);
   color: #fff;
   box-shadow: none;
 }
@@ -7242,10 +7242,10 @@ body.biasafe-theme .rail-button:focus-visible {
 }
 
 body.biasafe-theme .rail-button.active {
-  border-color: rgba(255, 122, 24, 0.32);
-  background: rgba(255, 122, 24, 0.1);
+  border-color: rgba(148, 163, 184, 0.32);
+  background: rgba(148, 163, 184, 0.1);
   color: #fff;
-  box-shadow: inset 2px 0 0 rgba(255, 122, 24, 0.72);
+  box-shadow: inset 2px 0 0 rgba(148, 163, 184, 0.72);
   font-weight: 520;
 }
 
@@ -7267,7 +7267,7 @@ body.biasafe-theme .dashboard-command-bar {
   border-radius: 18px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(0, 0, 0, 0.2)),
-    radial-gradient(circle at 74% 24%, rgba(255, 122, 24, 0.14), transparent 19rem),
+    radial-gradient(circle at 74% 24%, rgba(148, 163, 184, 0.14), transparent 19rem),
     rgba(12, 13, 17, 0.96);
   box-shadow: var(--shadow-strong);
 }
@@ -7275,8 +7275,8 @@ body.biasafe-theme .dashboard-command-bar {
 body.biasafe-theme .dashboard-command-bar::before {
   inset: 0;
   background-image:
-    radial-gradient(ellipse at 18% 50%, rgba(103, 232, 249, 0.22), transparent 24rem),
-    radial-gradient(ellipse at 82% 34%, rgba(255, 122, 24, 0.12), transparent 18rem),
+    radial-gradient(ellipse at 18% 50%, rgba(255, 255, 255, 0.22), transparent 24rem),
+    radial-gradient(ellipse at 82% 34%, rgba(148, 163, 184, 0.12), transparent 18rem),
     linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
   background-position: -22% 50%, 112% 34%, 0 0, 0 0;
@@ -7285,17 +7285,17 @@ body.biasafe-theme .dashboard-command-bar::before {
   opacity: 0.48;
   mix-blend-mode: normal;
   mask-image: none;
-  animation: thelmaBlueSweep 18s ease-in-out infinite;
+  animation: thelmaLightSweep 18s ease-in-out infinite;
 }
 
-@keyframes thelmaBlueSweep {
+@keyframes thelmaLightSweep {
   0%,
   100% {
-    background-position: -24% 50%, 112% 34%, 0 0, 0 0;
+    background-position: 50% 50%, -24% 50%, 112% 34%, 0 0, 0 0;
   }
 
   50% {
-    background-position: 62% 44%, 86% 28%, 0 0, 0 0;
+    background-position: 58% 42%, 62% 44%, 86% 28%, 0 0, 0 0;
   }
 }
 
@@ -7310,7 +7310,7 @@ body.biasafe-theme .dashboard-command-bar .command-bar-copy::after {
   width: min(360px, 58vw);
   height: 2px;
   margin-top: 22px;
-  background: linear-gradient(90deg, #ff7a18, rgba(255, 122, 24, 0.18), transparent);
+  background: linear-gradient(90deg, #8b949e, rgba(148, 163, 184, 0.18), transparent);
   content: "";
 }
 
@@ -7320,7 +7320,7 @@ body.biasafe-theme .dashboard-command-bar::after {
 }
 
 body.biasafe-theme .eyebrow {
-  color: #ff8a2a;
+  color: #a1a1aa;
   letter-spacing: 0.08em;
 }
 
@@ -7352,12 +7352,12 @@ body.biasafe-theme .search {
 }
 
 body.biasafe-theme .search input:focus {
-  border-color: rgba(255, 122, 24, 0.62);
-  outline: 3px solid rgba(255, 122, 24, 0.18);
+  border-color: rgba(148, 163, 184, 0.62);
+  outline: 3px solid rgba(148, 163, 184, 0.18);
 }
 
 body.biasafe-theme .notice {
-  border-left-color: #ff7a18;
+  border-left-color: #8b949e;
 }
 
 body.biasafe-theme h1,
@@ -7446,7 +7446,7 @@ body.biasafe-theme .kpi::before {
   right: 0;
   left: 0;
   height: 2px;
-  background: linear-gradient(90deg, #ff7a18, transparent 72%);
+  background: linear-gradient(90deg, #8b949e, transparent 72%);
   content: "";
 }
 
@@ -7468,12 +7468,12 @@ body.biasafe-theme .insider-net-head strong {
 
 body.biasafe-theme .decision-primary {
   background:
-    radial-gradient(circle at 90% 0%, rgba(255, 122, 24, 0.28), transparent 12rem),
+    radial-gradient(circle at 90% 0%, rgba(148, 163, 184, 0.28), transparent 12rem),
     rgba(255, 255, 255, 0.09);
 }
 
 body.biasafe-theme .decision-primary::before {
-  background: #ff7a18;
+  background: #8b949e;
 }
 
 body.biasafe-theme .decision-action,
@@ -7486,9 +7486,9 @@ body.biasafe-theme .panel-link {
 
 body.biasafe-theme .decision-action.buy,
 body.biasafe-theme .tag.positive {
-  border-color: rgba(255, 122, 24, 0.36);
-  background: rgba(255, 122, 24, 0.12);
-  color: #ffb066;
+  border-color: rgba(148, 163, 184, 0.36);
+  background: rgba(148, 163, 184, 0.12);
+  color: #d1d5db;
 }
 
 body.biasafe-theme .decision-action.sell,
@@ -7499,7 +7499,7 @@ body.biasafe-theme .tag.negative {
 }
 
 body.biasafe-theme .positive {
-  color: #ffb066;
+  color: #d1d5db;
 }
 
 body.biasafe-theme .negative {
@@ -7531,7 +7531,7 @@ body.biasafe-theme .empty {
   border: 1px dashed rgba(255, 255, 255, 0.16);
   border-radius: 12px;
   background:
-    linear-gradient(90deg, rgba(255, 122, 24, 0.1), transparent 54%),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.1), transparent 54%),
     rgba(255, 255, 255, 0.035);
   color: rgba(255, 255, 255, 0.62);
 }
@@ -7543,7 +7543,7 @@ body.biasafe-theme .insider-net-row {
 
 body.biasafe-theme .insider-row-buy,
 body.biasafe-theme .insider-row-sell {
-  border-left: 3px solid rgba(255, 122, 24, 0.78);
+  border-left: 3px solid rgba(148, 163, 184, 0.78);
 }
 
 body.biasafe-theme .insider-row-sell {
@@ -7591,9 +7591,9 @@ body.biasafe-theme .flow-decision-controls button:focus-visible {
 }
 
 body.biasafe-theme .flow-decision-controls button.is-active {
-  background: rgba(255, 122, 24, 0.12);
+  background: rgba(148, 163, 184, 0.12);
   color: #fff;
-  box-shadow: inset 0 0 0 1px rgba(255, 122, 24, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.24);
 }
 
 body.biasafe-theme .flow-decision-table {
@@ -7620,7 +7620,7 @@ body.biasafe-theme .flow-decision-table td:last-child {
 
 body.biasafe-theme .flow-decision-buy td {
   background:
-    linear-gradient(90deg, rgba(255, 122, 24, 0.1), transparent 34%),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.1), transparent 34%),
     rgba(255, 255, 255, 0.045);
 }
 
@@ -7638,9 +7638,9 @@ body.biasafe-theme .flow-signal-pill {
 
 body.biasafe-theme .flow-decision-buy .flow-signal-pill,
 body.biasafe-theme .flow-decision-sell .flow-signal-pill {
-  border-color: rgba(255, 122, 24, 0.28);
-  background: rgba(255, 122, 24, 0.1);
-  color: #ffb066;
+  border-color: rgba(148, 163, 184, 0.28);
+  background: rgba(148, 163, 184, 0.1);
+  color: #d1d5db;
 }
 
 body.biasafe-theme .flow-decision-sell .flow-signal-pill {
@@ -7656,7 +7656,7 @@ body.biasafe-theme .flow-strength-meter {
 
 body.biasafe-theme .flow-band-pressure-buy .flow-band-pressure-bar span,
 body.biasafe-theme .flow-strength-meter span {
-  background: #ff8a2a;
+  background: #a1a1aa;
 }
 
 body.biasafe-theme .flow-band-pressure-sell .flow-band-pressure-bar span,
@@ -7668,7 +7668,7 @@ body.biasafe-theme .flow-decision-more {
   border-top-color: rgba(255, 255, 255, 0.08);
 }
 
-/* Plane-inspired product dashboard pass: quiet light workspace, compact rail, soft blue focus. */
+/* Plane-inspired product dashboard pass: quiet light workspace, compact rail, neutral focus. */
 body.biasafe-theme {
   --ink: #1f2937;
   --muted: #6b7280;
@@ -7678,20 +7678,20 @@ body.biasafe-theme {
   --surface-elevated: #fff;
   --line: #e5e7eb;
   --track: #eef2f7;
-  --blue: #0ea5e9;
+  --blue: #64748b;
   --green: #16a34a;
   --red: #dc2626;
-  --amber: #f59e0b;
+  --amber: #8b949e;
   --plum: #7c3aed;
   --olive: #65a30d;
-  --teal: #0891b2;
+  --teal: #64748b;
   --terminal: #f8fafc;
-  --electric: #0ea5e9;
+  --electric: #64748b;
   --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
   --shadow-strong: 0 14px 34px rgba(15, 23, 42, 0.08);
   background:
-    radial-gradient(circle at 68% -12%, rgba(14, 165, 233, 0.18), transparent 26rem),
-    linear-gradient(180deg, #f5fbff 0, #f7f8fb 230px, #f7f8fb 100%);
+    radial-gradient(circle at 68% -12%, rgba(148, 163, 184, 0.18), transparent 26rem),
+    linear-gradient(180deg, #f8fafc 0, #f7f8fb 230px, #f7f8fb 100%);
   color: var(--ink);
   font-family: "Geist", "Pathway Extreme", ui-sans-serif, system-ui, sans-serif;
 }
@@ -7702,8 +7702,8 @@ body.biasafe-theme::before {
 
 body.biasafe-theme::after {
   background:
-    linear-gradient(180deg, rgba(14, 165, 233, 0.08), transparent 210px),
-    linear-gradient(90deg, rgba(2, 132, 199, 0.04), transparent 42%);
+    linear-gradient(180deg, rgba(148, 163, 184, 0.08), transparent 210px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.04), transparent 42%);
 }
 
 body.biasafe-theme .shell {
@@ -7741,9 +7741,9 @@ body.biasafe-theme .topbar-link {
 
 body.biasafe-theme .topbar-link:hover,
 body.biasafe-theme .topbar-link:focus-visible {
-  border-color: #bae6fd;
-  background: #eff6ff;
-  color: #0369a1;
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+  color: #111827;
 }
 
 body.biasafe-theme .layout {
@@ -7790,9 +7790,9 @@ body.biasafe-theme .rail-button:focus-visible {
 
 body.biasafe-theme .rail-button.active {
   border-color: transparent;
-  background: #e0f2fe;
-  color: #075985;
-  box-shadow: inset 2px 0 0 #0ea5e9;
+  background: #eef2f7;
+  color: #111827;
+  box-shadow: inset 2px 0 0 #64748b;
   font-weight: 560;
 }
 
@@ -7809,35 +7809,35 @@ body.biasafe-theme .content {
 body.biasafe-theme .dashboard-command-bar {
   min-height: 248px;
   padding: clamp(22px, 3vw, 38px);
-  border-color: rgba(14, 165, 233, 0.18);
+  border-color: rgba(148, 163, 184, 0.18);
   border-radius: 16px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.92)),
-    radial-gradient(circle at 76% 24%, rgba(14, 165, 233, 0.16), transparent 20rem),
+    radial-gradient(circle at 76% 24%, rgba(148, 163, 184, 0.16), transparent 20rem),
     #fff;
   box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
 }
 
 body.biasafe-theme .dashboard-command-bar::before {
   background-image:
-    radial-gradient(ellipse at 18% 50%, rgba(14, 165, 233, 0.24), transparent 24rem),
-    radial-gradient(ellipse at 82% 34%, rgba(125, 211, 252, 0.16), transparent 18rem),
-    linear-gradient(rgba(14, 165, 233, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(14, 165, 233, 0.07) 1px, transparent 1px);
+    radial-gradient(ellipse at 18% 50%, rgba(148, 163, 184, 0.24), transparent 24rem),
+    radial-gradient(ellipse at 82% 34%, rgba(255, 255, 255, 0.16), transparent 18rem),
+    linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
   opacity: 0.7;
 }
 
 body.biasafe-theme .dashboard-command-bar .command-bar-copy::after {
-  background: linear-gradient(90deg, #0ea5e9, rgba(14, 165, 233, 0.16), transparent);
+  background: linear-gradient(90deg, #64748b, rgba(148, 163, 184, 0.16), transparent);
 }
 
 body.biasafe-theme .dashboard-command-bar::after {
-  border-color: rgba(14, 165, 233, 0.14);
+  border-color: rgba(148, 163, 184, 0.14);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 body.biasafe-theme .eyebrow {
-  color: #0284c7;
+  color: #52525b;
 }
 
 body.biasafe-theme .dashboard-logo-title img {
@@ -7863,12 +7863,12 @@ body.biasafe-theme .search {
 }
 
 body.biasafe-theme .search input:focus {
-  border-color: #38bdf8;
-  outline: 3px solid rgba(14, 165, 233, 0.16);
+  border-color: #cbd5e1;
+  outline: 3px solid rgba(148, 163, 184, 0.16);
 }
 
 body.biasafe-theme .notice {
-  border-left-color: #0ea5e9;
+  border-left-color: #64748b;
   background: #f8fafc;
 }
 
@@ -7921,7 +7921,7 @@ body.biasafe-theme .insider-net-row {
 }
 
 body.biasafe-theme .kpi::before {
-  background: linear-gradient(90deg, #0ea5e9, transparent 72%);
+  background: linear-gradient(90deg, #64748b, transparent 72%);
 }
 
 body.biasafe-theme .kpi > span,
@@ -7942,12 +7942,12 @@ body.biasafe-theme .insider-net-head strong {
 
 body.biasafe-theme .decision-primary {
   background:
-    radial-gradient(circle at 90% 0%, rgba(14, 165, 233, 0.12), transparent 12rem),
+    radial-gradient(circle at 90% 0%, rgba(148, 163, 184, 0.12), transparent 12rem),
     #fff;
 }
 
 body.biasafe-theme .decision-primary::before {
-  background: #0ea5e9;
+  background: #64748b;
 }
 
 body.biasafe-theme .decision-action,
@@ -7996,7 +7996,7 @@ body.biasafe-theme .info-popover {
 body.biasafe-theme .empty {
   border-color: #cbd5e1;
   background:
-    linear-gradient(90deg, rgba(14, 165, 233, 0.08), transparent 54%),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.08), transparent 54%),
     #fff;
   color: #64748b;
 }
@@ -8032,9 +8032,9 @@ body.biasafe-theme .flow-decision-controls button:focus-visible {
 }
 
 body.biasafe-theme .flow-decision-controls button.is-active {
-  background: #e0f2fe;
-  color: #075985;
-  box-shadow: inset 0 0 0 1px #bae6fd;
+  background: #eef2f7;
+  color: #111827;
+  box-shadow: inset 0 0 0 1px #cbd5e1;
 }
 
 body.biasafe-theme .flow-decision-table td,
@@ -8097,17 +8097,10 @@ body.biasafe-theme .flow-decision-more {
 }
 
 .overview-shader-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.78;
-  pointer-events: none;
-  mix-blend-mode: screen;
+  display: none;
 }
 
-/* User correction: keep Plane-like shell, remove royal-blue text, restore the previous overview hero. */
+/* User correction: keep Plane-like shell, remove royal-blue text, use one clean overview gradient. */
 body.biasafe-theme .topbar-link:hover,
 body.biasafe-theme .topbar-link:focus-visible {
   border-color: #cbd5e1;
@@ -8132,29 +8125,22 @@ body.biasafe-theme .dashboard-command-bar {
   min-height: 292px;
   align-items: end;
   padding: clamp(24px, 4vw, 48px);
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.14);
   border-radius: 18px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(0, 0, 0, 0.2)),
-    radial-gradient(circle at 74% 24%, rgba(255, 122, 24, 0.14), transparent 19rem),
-    rgba(12, 13, 17, 0.96);
+  background: radial-gradient(125% 133% at 50% 20%, #09090b 42%, #111318 58%, #24272d 72%, #6f7680 88%, #f4f4f5 100%);
   box-shadow: 0 22px 64px rgba(0, 0, 0, 0.38);
 }
 
+body.biasafe-theme .dashboard-command-bar[data-shader-active="true"] {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
 body.biasafe-theme .dashboard-command-bar::before {
-  background-image:
-    radial-gradient(ellipse at 18% 50%, rgba(103, 232, 249, 0.22), transparent 24rem),
-    radial-gradient(ellipse at 82% 34%, rgba(255, 122, 24, 0.12), transparent 18rem),
-    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-position: -22% 50%, 112% 34%, 0 0, 0 0;
-  background-size: 78% 120%, 58% 100%, 74px 74px, 74px 74px;
-  opacity: 0.28;
-  animation: thelmaBlueSweep 18s ease-in-out infinite;
+  display: none;
 }
 
 body.biasafe-theme .dashboard-command-bar .command-bar-copy::after {
-  background: linear-gradient(90deg, #ff7a18, rgba(255, 122, 24, 0.18), transparent);
+  background: linear-gradient(90deg, #8b949e, rgba(148, 163, 184, 0.18), transparent);
 }
 
 body.biasafe-theme .dashboard-command-bar::after {
@@ -8163,7 +8149,7 @@ body.biasafe-theme .dashboard-command-bar::after {
 }
 
 body.biasafe-theme .dashboard-command-bar .eyebrow {
-  color: #ff8a2a;
+  color: #a1a1aa;
 }
 
 body.biasafe-theme .dashboard-logo-title img {
@@ -8187,8 +8173,64 @@ body.biasafe-theme .dashboard-command-bar .search {
 }
 
 body.biasafe-theme .dashboard-command-bar .search input:focus {
-  border-color: rgba(255, 122, 24, 0.62);
-  outline: 3px solid rgba(255, 122, 24, 0.18);
+  border-color: rgba(148, 163, 184, 0.62);
+  outline: 3px solid rgba(148, 163, 184, 0.18);
+}
+
+/* Royal-blue purge: slate neutrals and slate-neutral accents only. */
+body.biasafe-theme {
+  --blue: #64748b;
+  --electric: #8b949e;
+  background:
+    radial-gradient(circle at 68% -12%, rgba(148, 163, 184, 0.1), transparent 24rem),
+    linear-gradient(180deg, #f8fafc 0, #f7f8fb 230px, #f7f8fb 100%);
+}
+
+body.biasafe-theme::after {
+  background:
+    linear-gradient(180deg, rgba(148, 163, 184, 0.045), transparent 210px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.035), transparent 42%);
+}
+
+body.biasafe-theme .topbar-link:hover,
+body.biasafe-theme .topbar-link:focus-visible,
+body.biasafe-theme .search input:focus {
+  border-color: #cbd5e1;
+}
+
+body.biasafe-theme .search input:focus {
+  outline: 3px solid rgba(100, 116, 139, 0.16);
+}
+
+body.biasafe-theme .notice,
+body.biasafe-theme .stale-banner {
+  border-left-color: #8b949e;
+}
+
+body.biasafe-theme .eyebrow,
+body.biasafe-theme .dashboard-command-bar .eyebrow {
+  color: #52525b;
+}
+
+body.biasafe-theme .kpi::before,
+body.biasafe-theme .decision-primary::before {
+  background: #8b949e;
+}
+
+body.biasafe-theme .decision-primary {
+  background:
+    radial-gradient(circle at 90% 0%, rgba(148, 163, 184, 0.12), transparent 12rem),
+    #fff;
+}
+
+body.biasafe-theme .empty {
+  background:
+    linear-gradient(90deg, rgba(148, 163, 184, 0.07), transparent 54%),
+    #fff;
+}
+
+body.biasafe-theme .dashboard-command-bar::before {
+  display: none;
 }
 
 @media (max-width: 980px) {

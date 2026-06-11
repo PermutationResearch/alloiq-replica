@@ -28,7 +28,7 @@ DEFAULT_THESIS_BUCKETS: dict[str, dict[str, Any]] = {
         "label": "AI Platforms & Hyperscalers",
         "short_label": "AI Platforms",
         "market_sector": "Communication Services / Technology",
-        "color": "#2558d5",
+        "color": "#64748b",
         "legacy_ids": ["frontier_ai_platforms"],
     },
     SEMIS_AI_HARDWARE: {

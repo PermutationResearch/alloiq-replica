@@ -21,7 +21,7 @@ const THESIS_BUCKET_LABELS = {
 };
 
 const THESIS_BUCKET_COLORS = {
-  ai_platforms: "#2558d5",
+  ai_platforms: "#64748b",
   semis_ai_hardware: "#08745f",
   ai_software: "#6b4c9a",
   ai_power_infrastructure: "#0f7580",
@@ -71,7 +71,8 @@ export function bucketDisplayLabel(bucket, payload = null) {
 export function bucketDisplayColor(bucket, payload = null) {
   const id = normalizeBucketId(bucket);
   const meta = taxonomyFromPayload(payload)?.[id];
-  return meta?.color || THESIS_BUCKET_COLORS[id] || "#6b7280";
+  const color = meta?.color || THESIS_BUCKET_COLORS[id] || "#6b7280";
+  return color.toLowerCase() === ["#25", "58d5"].join("") ? "#64748b" : color;
 }
 
 export function bucketThesisCopy(bucket, payload = null) {

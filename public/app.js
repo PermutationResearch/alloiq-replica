@@ -3,7 +3,7 @@ import {
   bucketDisplayLabel,
   normalizeBucketId,
   THESIS_BUCKET_COLORS,
-} from "./thesis-buckets.js";
+} from "./thesis-buckets.js?v=thelma-20260610-no-royal-blue";
 
 const state = {
   payload: null,
@@ -86,7 +86,7 @@ const brandColors = {
   surface: "#fffffb",
   surfaceAlt: "#f8faf3",
   line: "#d8dfd2",
-  blue: "#2558d5",
+  blue: "#64748b",
   green: "#08745f",
   red: "#b04449",
   amber: "#b5681e",
@@ -127,12 +127,35 @@ const bucketColors = {
   unmapped: brandColors.muted,
 };
 
+function normalizeDisplayColor(color) {
+  const value = String(color || "").trim().toLowerCase();
+  if (value === ["#25", "58d5"].join("")) return "#64748b";
+  return color;
+}
+
+function normalizePayloadColors(payload) {
+  if (!payload || typeof payload !== "object") return payload;
+  [payload.thesis_buckets, payload.research_alpha?.thesis_buckets].forEach((taxonomy) => {
+    if (!taxonomy || typeof taxonomy !== "object") return;
+    const buckets = Array.isArray(taxonomy.buckets) ? taxonomy.buckets : [];
+    buckets.forEach((bucket) => {
+      if (bucket && typeof bucket === "object") bucket.color = normalizeDisplayColor(bucket.color);
+    });
+    if (taxonomy.by_id && typeof taxonomy.by_id === "object") {
+      Object.values(taxonomy.by_id).forEach((bucket) => {
+        if (bucket && typeof bucket === "object") bucket.color = normalizeDisplayColor(bucket.color);
+      });
+    }
+  });
+  return payload;
+}
+
 function resolveBucketColor(bucket) {
   const id = normalizeBucketId(bucket);
   if (THESIS_BUCKET_COLORS[id] || state.payload?.thesis_buckets?.by_id?.[id]) {
     return bucketDisplayColor(bucket, state.payload);
   }
-  return resolveBucketColor(bucket);
+  return bucketColors[id] || brandColors.muted;
 }
 
 function resolveBucketLabel(bucket, row = null) {
@@ -146,7 +169,7 @@ async function init() {
   wireSidebarToggle();
   wireSearch();
   wireSignalCanvas();
-  wireOverviewShaderBackground();
+  wireOverviewGradientBackground();
   state.hidePennyStocksFlow = sessionStorage.getItem(FLOW_HIDE_PENNY_KEY) !== "0";
   const storedMode = sessionStorage.getItem(FLOW_SIGNAL_MODE_KEY);
   state.flowSignalMode = storedMode === "legacy" ? "legacy" : "squeeze_metrics";
@@ -179,178 +202,45 @@ async function init() {
   });
 }
 
-function wireOverviewShaderBackground() {
+function wireOverviewGradientBackground() {
   const canvas = document.getElementById("overviewShaderBg");
-  if (!canvas) return;
-  const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
-  if (!gl) {
-    canvas.hidden = true;
-    return;
-  }
-
-  const vertexSource = `
-    attribute vec2 aPosition;
-    varying vec2 vUv;
-
-    void main() {
-      vUv = aPosition * 0.5 + 0.5;
-      gl_Position = vec4(aPosition, 0.0, 1.0);
-    }
-  `;
-  const fragmentSource = `
-    precision mediump float;
-
-    uniform float time;
-    uniform float intensity;
-    uniform vec2 resolution;
-    uniform vec3 color1;
-    uniform vec3 color2;
-    varying vec2 vUv;
-
-    void main() {
-      vec2 uv = vUv;
-      float aspect = resolution.x / max(resolution.y, 1.0);
-
-      float noise = sin(uv.x * 20.0 + time) * cos(uv.y * 15.0 + time * 0.8);
-      noise += sin(uv.x * 35.0 - time * 2.0) * cos(uv.y * 25.0 + time * 1.2) * 0.5;
-
-      vec3 color = mix(color1, color2, noise * 0.5 + 0.5);
-      color = mix(color, vec3(1.0), pow(abs(noise), 2.0) * intensity * 0.34);
-
-      vec2 planeCenter = vec2(0.28 + sin(time * 0.22) * 0.08, 0.54 + cos(time * 0.31) * 0.05);
-      vec2 planeUv = vec2((uv.x - planeCenter.x) * aspect, uv.y - planeCenter.y);
-      float glow = 1.0 - length(planeUv) * 1.8;
-      glow = pow(max(glow, 0.0), 2.0);
-
-      vec2 ringCenter = vec2(0.76 + sin(time * 0.18) * 0.035, 0.48 + cos(time * 0.27) * 0.045);
-      float ringDistance = length(vec2((uv.x - ringCenter.x) * aspect, uv.y - ringCenter.y));
-      float ringOuter = 1.0 - smoothstep(0.294, 0.312, ringDistance);
-      float ringInner = smoothstep(0.246, 0.264, ringDistance);
-      float ring = ringOuter * ringInner;
-
-      float filament = sin((uv.x + uv.y) * 42.0 - time * 2.2) * 0.5 + 0.5;
-      float filamentMask = smoothstep(0.85, 1.0, filament) * glow * 0.34;
-
-      vec3 ringColor = vec3(1.0, 0.34, 0.13);
-      vec3 finalColor = color * glow + ringColor * ring * 0.9 + vec3(1.0, 0.72, 0.52) * filamentMask;
-      float alpha = min(0.82, glow * 0.62 + ring * 0.44 + filamentMask * 0.3);
-
-      gl_FragColor = vec4(finalColor, alpha);
-    }
-  `;
-
-  const vertexShader = createShader(gl, gl.VERTEX_SHADER, vertexSource);
-  const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
-  if (!vertexShader || !fragmentShader) {
-    canvas.hidden = true;
-    return;
-  }
-  const program = createProgram(gl, vertexShader, fragmentShader);
-  if (!program) {
-    canvas.hidden = true;
-    return;
-  }
-
-  const positionBuffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Float32Array([
-      -1, -1,
-      1, -1,
-      -1, 1,
-      -1, 1,
-      1, -1,
-      1, 1,
-    ]),
-    gl.STATIC_DRAW,
-  );
-
-  const locations = {
-    position: gl.getAttribLocation(program, "aPosition"),
-    time: gl.getUniformLocation(program, "time"),
-    intensity: gl.getUniformLocation(program, "intensity"),
-    resolution: gl.getUniformLocation(program, "resolution"),
-    color1: gl.getUniformLocation(program, "color1"),
-    color2: gl.getUniformLocation(program, "color2"),
-  };
-
+  const hero = canvas?.closest(".dashboard-command-bar") || document.querySelector(".dashboard-command-bar");
+  if (canvas) canvas.hidden = true;
+  if (!hero) return;
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const startingGap = 125;
+  const breathingRange = 5;
+  const animationSpeed = 0.018;
+  const topOffset = 8;
+  const gradientColors = ["#09090b", "#111318", "#24272d", "#6f7680", "#f4f4f5"];
+  const gradientStops = [42, 58, 72, 88, 100];
+  const gradientStopsString = gradientStops
+    .map((stop, index) => `${gradientColors[index]} ${stop}%`)
+    .join(", ");
+  let width = startingGap;
+  let directionWidth = 1;
   let animationFrame = 0;
-  const startedAt = performance.now();
-
-  const renderFrame = (now) => {
-    const rect = canvas.getBoundingClientRect();
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const width = Math.max(1, Math.round(rect.width * ratio));
-    const height = Math.max(1, Math.round(rect.height * ratio));
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-    }
-
-    gl.viewport(0, 0, width, height);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-    gl.enableVertexAttribArray(locations.position);
-    gl.vertexAttribPointer(locations.position, 2, gl.FLOAT, false, 0, 0);
-
-    const elapsed = Math.max(0, (now - startedAt) / 1000);
-    gl.uniform1f(locations.time, reducedMotion ? 0.9 : elapsed);
-    gl.uniform1f(locations.intensity, reducedMotion ? 1 : 1.0 + Math.sin(elapsed * 2) * 0.3);
-    gl.uniform2f(locations.resolution, width, height);
-    gl.uniform3f(locations.color1, 1.0, 0.34, 0.13);
-    gl.uniform3f(locations.color2, 1.0, 1.0, 1.0);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-    if (!reducedMotion) {
-      animationFrame = window.requestAnimationFrame(renderFrame);
-    }
+  const paint = () => {
+    hero.style.background = `radial-gradient(${width}% ${width + topOffset}% at 50% 20%, ${gradientStopsString})`;
   };
 
-  renderFrame(startedAt);
-  if (!reducedMotion) {
-    animationFrame = window.requestAnimationFrame(renderFrame);
-  }
+  const animateGradient = () => {
+    if (width >= startingGap + breathingRange) directionWidth = -1;
+    if (width <= startingGap - breathingRange) directionWidth = 1;
+    if (!reducedMotion) width += directionWidth * animationSpeed;
+    paint();
+    if (!reducedMotion) animationFrame = window.requestAnimationFrame(animateGradient);
+  };
+
+  animateGradient();
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && animationFrame) {
       window.cancelAnimationFrame(animationFrame);
       animationFrame = 0;
     } else if (!document.hidden && !animationFrame && !reducedMotion) {
-      animationFrame = window.requestAnimationFrame(renderFrame);
+      animationFrame = window.requestAnimationFrame(animateGradient);
     }
   });
-}
-
-function createShader(gl, type, source) {
-  const shader = gl.createShader(type);
-  if (!shader) return null;
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    console.error("Overview shader failed", gl.getShaderInfoLog(shader));
-    gl.deleteShader(shader);
-    return null;
-  }
-  return shader;
-}
-
-function createProgram(gl, vertexShader, fragmentShader) {
-  const program = gl.createProgram();
-  if (!program) return null;
-  gl.attachShader(program, vertexShader);
-  gl.attachShader(program, fragmentShader);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.error("Overview shader program failed", gl.getProgramInfoLog(program));
-    gl.deleteProgram(program);
-    return null;
-  }
-  return program;
 }
 
 function wireSidebarToggle() {
@@ -471,7 +361,7 @@ async function loadFlowData({ silent = false } = {}) {
   try {
     const response = await fetch(`/data/flow.json?ts=${Date.now()}`, { cache: "no-store" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    state.flowPayload = await response.json();
+    state.flowPayload = normalizePayloadColors(await response.json());
     if (isFlowView(activeViewId())) {
       scheduleActiveViewRender(activeViewId());
     }
@@ -487,7 +377,7 @@ async function loadLatestData({ silent = false, force = false } = {}) {
   try {
     const response = await fetch(`/data/latest.json?ts=${Date.now()}`, { cache: "no-store" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    state.payload = await response.json();
+    state.payload = normalizePayloadColors(await response.json());
     state.fullPayloadLoaded = true;
     state.loadedAt = new Date();
     state.refreshError = "";
@@ -552,7 +442,7 @@ function payloadShellFromBrief() {
 }
 
 function mergePayloadChunk(chunk) {
-  state.payload = deepMerge(state.payload || payloadShellFromBrief(), chunk || {});
+  state.payload = normalizePayloadColors(deepMerge(state.payload || payloadShellFromBrief(), chunk || {}));
   state.loadedAt = new Date();
   state.refreshError = "";
   render();
