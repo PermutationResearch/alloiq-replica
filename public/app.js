@@ -3,7 +3,7 @@ import {
   bucketDisplayLabel,
   normalizeBucketId,
   THESIS_BUCKET_COLORS,
-} from "./thesis-buckets.js?v=thelma-20260611-overview-gradient";
+} from "./thesis-buckets.js?v=thelma-20260611-paper-shader";
 
 const state = {
   payload: null,
@@ -205,40 +205,20 @@ async function init() {
 function wireOverviewGradientBackground() {
   const canvas = document.getElementById("overviewShaderBg");
   const hero = canvas?.closest(".dashboard-command-bar") || document.querySelector(".dashboard-command-bar");
-  if (canvas) canvas.hidden = true;
   if (!hero) return;
-  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  const baseGap = 96;
-  const breathingRange = 18;
-  const topOffset = 26;
-  const gradientColors = ["#f8fafc", "#d7dbe0", "#8e95a0", "#252932", "#050507"];
-  const gradientStops = [0, 13, 27, 55, 100];
-  const gradientStopsString = gradientStops
-    .map((stop, index) => `${gradientColors[index]} ${stop}%`)
-    .join(", ");
-  let animationFrame = 0;
-  const startedAt = performance.now();
-  const paint = (now = startedAt) => {
-    const elapsed = Math.max(0, (now - startedAt) / 1000);
-    const width = reducedMotion ? baseGap : baseGap + Math.sin(elapsed * 0.72) * breathingRange;
-    const centerX = reducedMotion ? 78 : 78 + Math.sin(elapsed * 0.42) * 7;
-    const centerY = reducedMotion ? 18 : 18 + Math.cos(elapsed * 0.36) * 5;
-    hero.style.background = `radial-gradient(${width}% ${width + topOffset}% at ${centerX}% ${centerY}%, ${gradientStopsString})`;
-  };
-
-  const animateGradient = (now) => {
-    paint(now);
-    if (!reducedMotion) animationFrame = window.requestAnimationFrame(animateGradient);
-  };
-
-  animateGradient();
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && animationFrame) {
-      window.cancelAnimationFrame(animationFrame);
-      animationFrame = 0;
-    } else if (!document.hidden && !animationFrame && !reducedMotion) {
-      animationFrame = window.requestAnimationFrame(animateGradient);
-    }
+  if (canvas) canvas.hidden = false;
+  if (!hero.querySelector(".overview-pulse-circle")) {
+    const pulse = document.createElement("div");
+    pulse.className = "overview-pulse-circle";
+    pulse.setAttribute("aria-hidden", "true");
+    pulse.innerHTML = "<span></span>";
+    hero.appendChild(pulse);
+  }
+  hero.addEventListener("mouseenter", () => {
+    hero.dataset.shaderActive = "true";
+  });
+  hero.addEventListener("mouseleave", () => {
+    hero.dataset.shaderActive = "false";
   });
 }
 
