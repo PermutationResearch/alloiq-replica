@@ -3,7 +3,7 @@ import {
   bucketDisplayLabel,
   normalizeBucketId,
   THESIS_BUCKET_COLORS,
-} from "./thesis-buckets.js?v=thelma-20260610-no-royal-blue";
+} from "./thesis-buckets.js?v=thelma-20260611-overview-gradient";
 
 const state = {
   payload: null,
@@ -208,27 +208,26 @@ function wireOverviewGradientBackground() {
   if (canvas) canvas.hidden = true;
   if (!hero) return;
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  const startingGap = 118;
-  const breathingRange = 4;
-  const animationSpeed = 0.016;
-  const topOffset = 16;
-  const gradientColors = ["#f4f4f5", "#c8ccd2", "#747b84", "#272a30", "#09090b"];
-  const gradientStops = [0, 16, 36, 64, 100];
+  const baseGap = 96;
+  const breathingRange = 18;
+  const topOffset = 26;
+  const gradientColors = ["#f8fafc", "#d7dbe0", "#8e95a0", "#252932", "#050507"];
+  const gradientStops = [0, 13, 27, 55, 100];
   const gradientStopsString = gradientStops
     .map((stop, index) => `${gradientColors[index]} ${stop}%`)
     .join(", ");
-  let width = startingGap;
-  let directionWidth = 1;
   let animationFrame = 0;
-  const paint = () => {
-    hero.style.background = `radial-gradient(${width}% ${width + topOffset}% at 68% 18%, ${gradientStopsString})`;
+  const startedAt = performance.now();
+  const paint = (now = startedAt) => {
+    const elapsed = Math.max(0, (now - startedAt) / 1000);
+    const width = reducedMotion ? baseGap : baseGap + Math.sin(elapsed * 0.72) * breathingRange;
+    const centerX = reducedMotion ? 78 : 78 + Math.sin(elapsed * 0.42) * 7;
+    const centerY = reducedMotion ? 18 : 18 + Math.cos(elapsed * 0.36) * 5;
+    hero.style.background = `radial-gradient(${width}% ${width + topOffset}% at ${centerX}% ${centerY}%, ${gradientStopsString})`;
   };
 
-  const animateGradient = () => {
-    if (width >= startingGap + breathingRange) directionWidth = -1;
-    if (width <= startingGap - breathingRange) directionWidth = 1;
-    if (!reducedMotion) width += directionWidth * animationSpeed;
-    paint();
+  const animateGradient = (now) => {
+    paint(now);
     if (!reducedMotion) animationFrame = window.requestAnimationFrame(animateGradient);
   };
 

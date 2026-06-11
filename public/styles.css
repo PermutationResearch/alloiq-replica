@@ -8127,7 +8127,7 @@ body.biasafe-theme .dashboard-command-bar {
   padding: clamp(24px, 4vw, 48px);
   border-color: rgba(255, 255, 255, 0.14);
   border-radius: 18px;
-  background: radial-gradient(118% 134% at 68% 18%, #f4f4f5 0%, #c8ccd2 16%, #747b84 36%, #272a30 64%, #09090b 100%);
+  background: radial-gradient(96% 122% at 78% 18%, #f8fafc 0%, #d7dbe0 13%, #8e95a0 27%, #252932 55%, #050507 100%);
   box-shadow: 0 22px 64px rgba(0, 0, 0, 0.38);
 }
 
@@ -8157,14 +8157,15 @@ body.biasafe-theme .dashboard-logo-title img {
 }
 
 body.biasafe-theme .dashboard-command-bar .hero-deck {
-  color: rgba(255, 255, 255, 0.76);
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.72);
 }
 
 body.biasafe-theme .dashboard-command-bar .hero-pill,
 body.biasafe-theme .dashboard-command-bar .search input {
-  border-color: rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.84);
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(5, 5, 7, 0.32);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 body.biasafe-theme .dashboard-command-bar .hero-pill strong,
