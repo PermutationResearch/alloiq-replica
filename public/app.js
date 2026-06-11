@@ -3,7 +3,7 @@ import {
   bucketDisplayLabel,
   normalizeBucketId,
   THESIS_BUCKET_COLORS,
-} from "./thesis-buckets.js?v=thelma-20260611-webgl-shader3";
+} from "./thesis-buckets.js?v=thelma-20260611-webgl-shader5";
 
 const state = {
   payload: null,
@@ -207,13 +207,6 @@ function wireOverviewGradientBackground() {
   const hero = canvas?.closest(".dashboard-command-bar") || document.querySelector(".dashboard-command-bar");
   if (!hero) return;
   if (canvas) canvas.hidden = false;
-  if (!hero.querySelector(".overview-pulse-circle")) {
-    const pulse = document.createElement("div");
-    pulse.className = "overview-pulse-circle";
-    pulse.setAttribute("aria-hidden", "true");
-    pulse.innerHTML = "<span></span>";
-    hero.appendChild(pulse);
-  }
   hero.addEventListener("mouseenter", () => {
     hero.dataset.shaderActive = "true";
   });
@@ -245,12 +238,6 @@ function wireOverviewGradientBackground() {
       return 1.0 - smoothstep(radius, radius + softness, d);
     }
 
-    float lineGrid(vec2 uv, float scale, float thickness) {
-      vec2 grid = abs(fract(uv * scale) - 0.5);
-      float line = min(grid.x, grid.y);
-      return 1.0 - smoothstep(0.0, thickness, line);
-    }
-
     void main() {
       vec2 uv = vUv;
       float aspect = resolution.x / max(resolution.y, 1.0);
@@ -262,21 +249,20 @@ function wireOverviewGradientBackground() {
       vec3 espresso = vec3(0.243, 0.153, 0.137);
       vec3 walnut = vec3(0.365, 0.251, 0.216);
 
-      float t = time * 0.34;
+      float t = time * 0.46;
       vec3 color = black;
-      color = mix(color, espresso, 0.48);
-      color += white * blob(space, vec2(0.7 + sin(t * 0.9) * 0.07, 0.2 + cos(t * 0.7) * 0.05), 0.11, 0.22) * 0.58;
-      color += saddle * blob(space, vec2(0.86 + sin(t * 0.55) * 0.07, 0.2 + cos(t * 0.85) * 0.08), 0.2, 0.34) * 0.98;
-      color += walnut * blob(space, vec2(0.82 + cos(t * 0.72) * 0.1, 0.72 + sin(t * 0.64) * 0.08), 0.28, 0.38) * 1.0;
-      color += espresso * blob(space, vec2(0.44 + sin(t * 0.65) * 0.08, 0.76 + cos(t * 0.45) * 0.08), 0.28, 0.36) * 1.15;
-      color += white * blob(space, vec2(0.58 + sin(t * 0.8) * 0.06, 0.45 + cos(t * 0.5) * 0.05), 0.06, 0.22) * 0.24;
+      color = mix(color, espresso, 0.38);
+      color += white * blob(space, vec2(0.88 + sin(t * 0.9) * 0.05, 0.2 + cos(t * 0.7) * 0.04), 0.065, 0.18) * 0.2;
+      color += saddle * blob(space, vec2(0.96 + sin(t * 0.55) * 0.04, 0.3 + cos(t * 0.85) * 0.07), 0.17, 0.34) * 0.7;
+      color += walnut * blob(space, vec2(0.84 + cos(t * 0.72) * 0.09, 0.74 + sin(t * 0.64) * 0.08), 0.26, 0.38) * 0.86;
+      color += espresso * blob(space, vec2(0.46 + sin(t * 0.65) * 0.08, 0.76 + cos(t * 0.45) * 0.08), 0.28, 0.36) * 1.16;
+      color += white * blob(space, vec2(0.72 + sin(t * 0.8) * 0.06, 0.52 + cos(t * 0.5) * 0.05), 0.04, 0.19) * 0.06;
 
-      float wire = lineGrid(vec2(space.x + sin(t) * 0.02, space.y + cos(t * 0.8) * 0.018), 13.0, 0.018);
-      float wireFine = lineGrid(vec2(space.x - t * 0.025, space.y + t * 0.018), 27.0, 0.009);
-      color = mix(color, white, wire * 0.045 + wireFine * 0.025);
+      float centerScrim = blob(space, vec2(0.64, 0.52), 0.2, 0.34);
+      color = mix(color, black, centerScrim * 0.18);
 
-      float leftScrim = smoothstep(0.78, 0.08, uv.x);
-      color = mix(color, black, leftScrim * 0.48);
+      float leftScrim = smoothstep(0.8, 0.06, uv.x);
+      color = mix(color, black, leftScrim * 0.76);
 
       float vignette = smoothstep(0.92, 0.16, length(uv - vec2(0.52, 0.48)));
       color *= 0.62 + vignette * 0.5;
@@ -323,7 +309,7 @@ function wireOverviewGradientBackground() {
 
   const render = (now = startedAt) => {
     const rect = canvas.getBoundingClientRect();
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.35);
     const width = Math.max(1, Math.round(rect.width * ratio));
     const height = Math.max(1, Math.round(rect.height * ratio));
     if (canvas.width !== width || canvas.height !== height) {
