@@ -3,7 +3,7 @@ import {
   bucketDisplayLabel,
   normalizeBucketId,
   THESIS_BUCKET_COLORS,
-} from "./thesis-buckets.js?v=thelma-20260611-flow-ui-fix";
+} from "./thesis-buckets.js?v=thelma-20260611-extend-ui-pass";
 
 const state = {
   payload: null,
@@ -4693,7 +4693,7 @@ function flowDecisionTableTemplate(rows, expandedRows = []) {
   const expandedBuyCount = expandedRows.filter((row) => String(row.flow_signal || "").toLowerCase() === "buy").length;
   const expandedSellCount = expandedRows.filter((row) => String(row.flow_signal || "").toLowerCase() === "sell").length;
   return `
-    <table class="flow-decision-table">
+    <table class="core-position-table flow-decision-table data-table">
       <thead>
         <tr>
           <th>Signal</th>
@@ -4716,7 +4716,7 @@ function flowDecisionTableTemplate(rows, expandedRows = []) {
           <small>${expandedBuyCount} buy above band · ${expandedSellCount} sell below band · ${escapeHtml(flowSignalModeLabel())}</small>
         </summary>
         <div class="flow-decision-more-table">
-          <table class="flow-decision-table flow-decision-table-expanded">
+          <table class="core-position-table flow-decision-table flow-decision-table-expanded data-table">
             <tbody>${renderRows(expandedRows)}</tbody>
           </table>
         </div>
@@ -5299,7 +5299,7 @@ function modelTargetRowTemplate(row) {
   const freshness = provenance.source_freshness || "current snapshot";
   const active = state.riskModelSymbol === row.symbol ? " active" : "";
   return `
-    <article class="model-target-row decision-card${active}" data-search="${searchAttribute(row)}">
+    <article class="model-target-row decision-card review-row${active}" data-search="${searchAttribute(row)}">
       <div class="decision-card-main">
         <div class="decision-card-identity">
           <span class="decision-action ${actionClass}">${actionLabel}</span>
