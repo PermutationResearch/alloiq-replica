@@ -3,7 +3,7 @@ import {
   bucketDisplayLabel,
   normalizeBucketId,
   THESIS_BUCKET_COLORS,
-} from "./thesis-buckets.js?v=thelma-20260611-paper-shader";
+} from "./thesis-buckets.js?v=thelma-20260611-webgl-shader3";
 
 const state = {
   payload: null,
@@ -219,6 +219,136 @@ function wireOverviewGradientBackground() {
   });
   hero.addEventListener("mouseleave", () => {
     hero.dataset.shaderActive = "false";
+  });
+  if (!canvas) return;
+  const gl = canvas.getContext("webgl", { alpha: false, antialias: true });
+  if (!gl) return;
+
+  const vertexSource = `
+    attribute vec2 aPosition;
+    varying vec2 vUv;
+
+    void main() {
+      vUv = aPosition * 0.5 + 0.5;
+      gl_Position = vec4(aPosition, 0.0, 1.0);
+    }
+  `;
+  const fragmentSource = `
+    precision mediump float;
+
+    uniform float time;
+    uniform vec2 resolution;
+    varying vec2 vUv;
+
+    float blob(vec2 uv, vec2 center, float radius, float softness) {
+      float d = length(uv - center);
+      return 1.0 - smoothstep(radius, radius + softness, d);
+    }
+
+    float lineGrid(vec2 uv, float scale, float thickness) {
+      vec2 grid = abs(fract(uv * scale) - 0.5);
+      float line = min(grid.x, grid.y);
+      return 1.0 - smoothstep(0.0, thickness, line);
+    }
+
+    void main() {
+      vec2 uv = vUv;
+      float aspect = resolution.x / max(resolution.y, 1.0);
+      vec2 space = vec2((uv.x - 0.5) * aspect + 0.5, uv.y);
+
+      vec3 black = vec3(0.0, 0.0, 0.0);
+      vec3 saddle = vec3(0.545, 0.271, 0.075);
+      vec3 white = vec3(1.0, 1.0, 1.0);
+      vec3 espresso = vec3(0.243, 0.153, 0.137);
+      vec3 walnut = vec3(0.365, 0.251, 0.216);
+
+      float t = time * 0.34;
+      vec3 color = black;
+      color = mix(color, espresso, 0.48);
+      color += white * blob(space, vec2(0.7 + sin(t * 0.9) * 0.07, 0.2 + cos(t * 0.7) * 0.05), 0.11, 0.22) * 0.58;
+      color += saddle * blob(space, vec2(0.86 + sin(t * 0.55) * 0.07, 0.2 + cos(t * 0.85) * 0.08), 0.2, 0.34) * 0.98;
+      color += walnut * blob(space, vec2(0.82 + cos(t * 0.72) * 0.1, 0.72 + sin(t * 0.64) * 0.08), 0.28, 0.38) * 1.0;
+      color += espresso * blob(space, vec2(0.44 + sin(t * 0.65) * 0.08, 0.76 + cos(t * 0.45) * 0.08), 0.28, 0.36) * 1.15;
+      color += white * blob(space, vec2(0.58 + sin(t * 0.8) * 0.06, 0.45 + cos(t * 0.5) * 0.05), 0.06, 0.22) * 0.24;
+
+      float wire = lineGrid(vec2(space.x + sin(t) * 0.02, space.y + cos(t * 0.8) * 0.018), 13.0, 0.018);
+      float wireFine = lineGrid(vec2(space.x - t * 0.025, space.y + t * 0.018), 27.0, 0.009);
+      color = mix(color, white, wire * 0.045 + wireFine * 0.025);
+
+      float leftScrim = smoothstep(0.78, 0.08, uv.x);
+      color = mix(color, black, leftScrim * 0.48);
+
+      float vignette = smoothstep(0.92, 0.16, length(uv - vec2(0.52, 0.48)));
+      color *= 0.62 + vignette * 0.5;
+      color = pow(max(color, 0.0), vec3(0.92));
+
+      gl_FragColor = vec4(color, 1.0);
+    }
+  `;
+
+  const compileShader = (type, source) => {
+    const shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      console.error("Overview shader failed", gl.getShaderInfoLog(shader));
+      gl.deleteShader(shader);
+      return null;
+    }
+    return shader;
+  };
+  const vertexShader = compileShader(gl.VERTEX_SHADER, vertexSource);
+  const fragmentShader = compileShader(gl.FRAGMENT_SHADER, fragmentSource);
+  if (!vertexShader || !fragmentShader) return;
+  const program = gl.createProgram();
+  if (!program) return;
+  gl.attachShader(program, vertexShader);
+  gl.attachShader(program, fragmentShader);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.error("Overview shader program failed", gl.getProgramInfoLog(program));
+    return;
+  }
+
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+  const position = gl.getAttribLocation(program, "aPosition");
+  const timeLocation = gl.getUniformLocation(program, "time");
+  const resolutionLocation = gl.getUniformLocation(program, "resolution");
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  let animationFrame = 0;
+  const startedAt = performance.now();
+
+  const render = (now = startedAt) => {
+    const rect = canvas.getBoundingClientRect();
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.max(1, Math.round(rect.width * ratio));
+    const height = Math.max(1, Math.round(rect.height * ratio));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    gl.viewport(0, 0, width, height);
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform1f(timeLocation, reducedMotion ? 0.7 : (now - startedAt) / 1000);
+    gl.uniform2f(resolutionLocation, width, height);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    if (!reducedMotion) animationFrame = window.requestAnimationFrame(render);
+  };
+
+  render();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && animationFrame) {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+    } else if (!document.hidden && !animationFrame && !reducedMotion) {
+      animationFrame = window.requestAnimationFrame(render);
+    }
   });
 }
 

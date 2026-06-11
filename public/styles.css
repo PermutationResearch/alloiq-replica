@@ -8116,7 +8116,6 @@ body.biasafe-theme .flow-decision-more {
   filter: saturate(1.08) contrast(1.08);
   opacity: 1;
   pointer-events: none;
-  animation: overviewMeshGradient 12s ease-in-out infinite alternate;
 }
 
 /* User correction: keep Plane-like shell, remove royal-blue text, use one clean overview gradient. */
@@ -8194,7 +8193,7 @@ body.biasafe-theme .dashboard-command-bar .hero-deck {
 body.biasafe-theme .dashboard-command-bar .hero-pill,
 body.biasafe-theme .dashboard-command-bar .search input {
   border-color: rgba(255, 255, 255, 0.18);
-  background: rgba(5, 5, 7, 0.32);
+  background: rgba(5, 5, 7, 0.46);
   color: rgba(255, 255, 255, 0.9);
 }
 
@@ -8247,23 +8246,6 @@ body.biasafe-theme .dashboard-command-bar .overview-pulse-circle {
   border-radius: inherit;
   background: rgba(255, 255, 255, 0.12);
   box-shadow: 0 0 32px rgba(255, 255, 255, 0.28);
-}
-
-@keyframes overviewMeshGradient {
-  0% {
-    background-position: 54% 14%, 74% 18%, 90% 74%, 42% 80%, 56% 42%, 50% 50%;
-    transform: scale(1);
-  }
-
-  50% {
-    background-position: 62% 20%, 64% 34%, 76% 66%, 34% 70%, 68% 38%, 50% 50%;
-    transform: scale(1.045);
-  }
-
-  100% {
-    background-position: 48% 26%, 86% 16%, 68% 86%, 54% 62%, 46% 50%, 50% 50%;
-    transform: scale(1.02);
-  }
 }
 
 @keyframes overviewPulseSpin {
