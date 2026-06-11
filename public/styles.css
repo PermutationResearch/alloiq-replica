@@ -7275,14 +7275,34 @@ body.biasafe-theme .dashboard-command-bar {
 body.biasafe-theme .dashboard-command-bar::before {
   inset: 0;
   background-image:
+    radial-gradient(ellipse at 18% 50%, rgba(103, 232, 249, 0.22), transparent 24rem),
+    radial-gradient(ellipse at 82% 34%, rgba(255, 122, 24, 0.12), transparent 18rem),
     linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 74px 74px;
+  background-position: -22% 50%, 112% 34%, 0 0, 0 0;
+  background-size: 78% 120%, 58% 100%, 74px 74px, 74px 74px;
   filter: none;
-  opacity: 0.34;
+  opacity: 0.48;
   mix-blend-mode: normal;
   mask-image: none;
-  animation: none;
+  animation: thelmaBlueSweep 18s ease-in-out infinite;
+}
+
+@keyframes thelmaBlueSweep {
+  0%,
+  100% {
+    background-position: -24% 50%, 112% 34%, 0 0, 0 0;
+  }
+
+  50% {
+    background-position: 62% 44%, 86% 28%, 0 0, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.biasafe-theme .dashboard-command-bar::before {
+    animation: none;
+  }
 }
 
 body.biasafe-theme .dashboard-command-bar .command-bar-copy::after {
@@ -7646,6 +7666,434 @@ body.biasafe-theme .flow-decision-sell .flow-strength-meter span {
 
 body.biasafe-theme .flow-decision-more {
   border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Plane-inspired product dashboard pass: quiet light workspace, compact rail, soft blue focus. */
+body.biasafe-theme {
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --paper: #f7f8fb;
+  --surface: #fff;
+  --surface-alt: #f9fafb;
+  --surface-elevated: #fff;
+  --line: #e5e7eb;
+  --track: #eef2f7;
+  --blue: #0ea5e9;
+  --green: #16a34a;
+  --red: #dc2626;
+  --amber: #f59e0b;
+  --plum: #7c3aed;
+  --olive: #65a30d;
+  --teal: #0891b2;
+  --terminal: #f8fafc;
+  --electric: #0ea5e9;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-strong: 0 14px 34px rgba(15, 23, 42, 0.08);
+  background:
+    radial-gradient(circle at 68% -12%, rgba(14, 165, 233, 0.18), transparent 26rem),
+    linear-gradient(180deg, #f5fbff 0, #f7f8fb 230px, #f7f8fb 100%);
+  color: var(--ink);
+  font-family: "Geist", "Pathway Extreme", ui-sans-serif, system-ui, sans-serif;
+}
+
+body.biasafe-theme::before {
+  display: none;
+}
+
+body.biasafe-theme::after {
+  background:
+    linear-gradient(180deg, rgba(14, 165, 233, 0.08), transparent 210px),
+    linear-gradient(90deg, rgba(2, 132, 199, 0.04), transparent 42%);
+}
+
+body.biasafe-theme .shell {
+  max-width: 1540px;
+  padding: 14px;
+}
+
+body.biasafe-theme .topbar {
+  top: 10px;
+  width: 100%;
+  min-height: 54px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-color: rgba(15, 23, 42, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  backdrop-filter: blur(10px);
+}
+
+body.biasafe-theme .brand-logo {
+  filter: none;
+}
+
+body.biasafe-theme .brand-system,
+body.biasafe-theme .topbar-meta,
+body.biasafe-theme .topbar-link {
+  color: #64748b;
+}
+
+body.biasafe-theme .topbar-link {
+  border-color: #e5e7eb;
+  background: #f8fafc;
+}
+
+body.biasafe-theme .topbar-link:hover,
+body.biasafe-theme .topbar-link:focus-visible {
+  border-color: #bae6fd;
+  background: #eff6ff;
+  color: #0369a1;
+}
+
+body.biasafe-theme .layout {
+  grid-template-columns: 212px minmax(0, 1fr);
+  gap: 12px;
+}
+
+body.biasafe-theme .rail {
+  top: 78px;
+  height: calc(100vh - 92px);
+  padding: 12px 10px;
+  border-color: rgba(15, 23, 42, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: none;
+}
+
+body.biasafe-theme .rail-group {
+  margin-bottom: 12px;
+}
+
+body.biasafe-theme .rail-group-label {
+  margin: 10px 8px 6px;
+  color: #94a3b8;
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+body.biasafe-theme .rail-button {
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  color: #475569;
+  font-size: 0.84rem;
+  font-weight: 430;
+}
+
+body.biasafe-theme .rail-button:hover,
+body.biasafe-theme .rail-button:focus-visible {
+  border-color: transparent;
+  background: #f1f5f9;
+  color: #111827;
+}
+
+body.biasafe-theme .rail-button.active {
+  border-color: transparent;
+  background: #e0f2fe;
+  color: #075985;
+  box-shadow: inset 2px 0 0 #0ea5e9;
+  font-weight: 560;
+}
+
+body.biasafe-theme .rail-toggle {
+  border-color: #dbe4ef;
+  background: #fff;
+  color: #334155;
+}
+
+body.biasafe-theme .content {
+  padding: clamp(10px, 1.6vw, 22px);
+}
+
+body.biasafe-theme .dashboard-command-bar {
+  min-height: 248px;
+  padding: clamp(22px, 3vw, 38px);
+  border-color: rgba(14, 165, 233, 0.18);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.92)),
+    radial-gradient(circle at 76% 24%, rgba(14, 165, 233, 0.16), transparent 20rem),
+    #fff;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+}
+
+body.biasafe-theme .dashboard-command-bar::before {
+  background-image:
+    radial-gradient(ellipse at 18% 50%, rgba(14, 165, 233, 0.24), transparent 24rem),
+    radial-gradient(ellipse at 82% 34%, rgba(125, 211, 252, 0.16), transparent 18rem),
+    linear-gradient(rgba(14, 165, 233, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(14, 165, 233, 0.07) 1px, transparent 1px);
+  opacity: 0.7;
+}
+
+body.biasafe-theme .dashboard-command-bar .command-bar-copy::after {
+  background: linear-gradient(90deg, #0ea5e9, rgba(14, 165, 233, 0.16), transparent);
+}
+
+body.biasafe-theme .dashboard-command-bar::after {
+  border-color: rgba(14, 165, 233, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+body.biasafe-theme .eyebrow {
+  color: #0284c7;
+}
+
+body.biasafe-theme .dashboard-logo-title img {
+  filter: none;
+}
+
+body.biasafe-theme .hero-deck {
+  color: #475569;
+}
+
+body.biasafe-theme .hero-pill,
+body.biasafe-theme .search input,
+body.biasafe-theme .notice,
+body.biasafe-theme .stale-banner {
+  border-color: #e2e8f0;
+  background: #fff;
+  color: #334155;
+}
+
+body.biasafe-theme .hero-pill strong,
+body.biasafe-theme .search {
+  color: #64748b;
+}
+
+body.biasafe-theme .search input:focus {
+  border-color: #38bdf8;
+  outline: 3px solid rgba(14, 165, 233, 0.16);
+}
+
+body.biasafe-theme .notice {
+  border-left-color: #0ea5e9;
+  background: #f8fafc;
+}
+
+body.biasafe-theme h1,
+body.biasafe-theme h2,
+body.biasafe-theme .section-head h2 {
+  color: #111827;
+  font-family: "Geist", "Pathway Extreme", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 650;
+}
+
+body.biasafe-theme h3,
+body.biasafe-theme .panel-head h3 {
+  color: #111827;
+  font-weight: 600;
+}
+
+body.biasafe-theme .section-head,
+body.biasafe-theme .panel-head {
+  border-bottom-color: #eef2f7;
+}
+
+body.biasafe-theme .section-head span,
+body.biasafe-theme .panel-head span,
+body.biasafe-theme .brief-hero-deck,
+body.biasafe-theme .brief-edge-line,
+body.biasafe-theme .row p,
+body.biasafe-theme .idea p,
+body.biasafe-theme .news-item p,
+body.biasafe-theme .benchmark-row p {
+  color: #64748b;
+}
+
+body.biasafe-theme .panel,
+body.biasafe-theme .brief-hero-copy,
+body.biasafe-theme .brief-hero-stats,
+body.biasafe-theme .investor-brief,
+body.biasafe-theme .kpi,
+body.biasafe-theme .decision-card,
+body.biasafe-theme .row,
+body.biasafe-theme .idea,
+body.biasafe-theme .news-item,
+body.biasafe-theme .benchmark-row,
+body.biasafe-theme .horizon-tile,
+body.biasafe-theme .insider-row,
+body.biasafe-theme .insider-net-row {
+  border-color: #e5e7eb;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+body.biasafe-theme .kpi::before {
+  background: linear-gradient(90deg, #0ea5e9, transparent 72%);
+}
+
+body.biasafe-theme .kpi > span,
+body.biasafe-theme .kpi small {
+  color: #64748b;
+}
+
+body.biasafe-theme .kpi strong,
+body.biasafe-theme .decision-card strong,
+body.biasafe-theme .row-main,
+body.biasafe-theme .symbol,
+body.biasafe-theme .metric,
+body.biasafe-theme .insider-row-title strong,
+body.biasafe-theme .insider-row-value strong,
+body.biasafe-theme .insider-net-head strong {
+  color: #111827;
+}
+
+body.biasafe-theme .decision-primary {
+  background:
+    radial-gradient(circle at 90% 0%, rgba(14, 165, 233, 0.12), transparent 12rem),
+    #fff;
+}
+
+body.biasafe-theme .decision-primary::before {
+  background: #0ea5e9;
+}
+
+body.biasafe-theme .decision-action,
+body.biasafe-theme .tag,
+body.biasafe-theme .panel-link {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+}
+
+body.biasafe-theme .decision-action.buy,
+body.biasafe-theme .tag.positive {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+body.biasafe-theme .decision-action.sell,
+body.biasafe-theme .tag.negative {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+body.biasafe-theme .positive {
+  color: #15803d;
+}
+
+body.biasafe-theme .negative {
+  color: #b91c1c;
+}
+
+body.biasafe-theme .info-button,
+body.biasafe-theme .flow-band-pressure-card,
+body.biasafe-theme .flow-decision-controls {
+  border-color: #e2e8f0;
+  background: #fff;
+  color: #64748b;
+}
+
+body.biasafe-theme .info-popover {
+  border-color: #dbe4ef;
+  background: #fff;
+}
+
+body.biasafe-theme .empty {
+  border-color: #cbd5e1;
+  background:
+    linear-gradient(90deg, rgba(14, 165, 233, 0.08), transparent 54%),
+    #fff;
+  color: #64748b;
+}
+
+body.biasafe-theme .flow-band-pressure-head span,
+body.biasafe-theme .flow-band-pressure-card strong,
+body.biasafe-theme .flow-decision-table strong,
+body.biasafe-theme .flow-decision-more summary,
+body.biasafe-theme .flow-signal-pill {
+  color: #111827;
+}
+
+body.biasafe-theme .flow-band-pressure-head small,
+body.biasafe-theme .flow-band-pressure-card span,
+body.biasafe-theme .flow-band-pressure-card small,
+body.biasafe-theme .flow-decision-table th,
+body.biasafe-theme .flow-decision-table small,
+body.biasafe-theme .flow-decision-more summary small,
+body.biasafe-theme .insider-row-main p,
+body.biasafe-theme .insider-row-main small,
+body.biasafe-theme .insider-net-stats,
+body.biasafe-theme .insider-net-row p {
+  color: #64748b;
+}
+
+body.biasafe-theme .flow-decision-controls button {
+  color: #64748b;
+}
+
+body.biasafe-theme .flow-decision-controls button:hover,
+body.biasafe-theme .flow-decision-controls button:focus-visible {
+  color: #111827;
+}
+
+body.biasafe-theme .flow-decision-controls button.is-active {
+  background: #e0f2fe;
+  color: #075985;
+  box-shadow: inset 0 0 0 1px #bae6fd;
+}
+
+body.biasafe-theme .flow-decision-table td,
+body.biasafe-theme .flow-decision-table td:first-child,
+body.biasafe-theme .flow-decision-table td:last-child {
+  border-color: #e5e7eb;
+}
+
+body.biasafe-theme .flow-decision-table td {
+  background: #fff;
+}
+
+body.biasafe-theme .flow-decision-buy td {
+  background:
+    linear-gradient(90deg, rgba(240, 253, 244, 0.92), transparent 34%),
+    #fff;
+}
+
+body.biasafe-theme .flow-decision-sell td {
+  background:
+    linear-gradient(90deg, rgba(254, 242, 242, 0.92), transparent 34%),
+    #fff;
+}
+
+body.biasafe-theme .flow-signal-pill {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+}
+
+body.biasafe-theme .flow-decision-buy .flow-signal-pill {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+body.biasafe-theme .flow-decision-sell .flow-signal-pill {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+body.biasafe-theme .flow-band-pressure-bar,
+body.biasafe-theme .flow-strength-meter {
+  background: #eef2f7;
+}
+
+body.biasafe-theme .flow-band-pressure-buy .flow-band-pressure-bar span,
+body.biasafe-theme .flow-strength-meter span {
+  background: #22c55e;
+}
+
+body.biasafe-theme .flow-band-pressure-sell .flow-band-pressure-bar span,
+body.biasafe-theme .flow-decision-sell .flow-strength-meter span {
+  background: #ef4444;
+}
+
+body.biasafe-theme .flow-decision-more {
+  border-top-color: #eef2f7;
 }
 
 @media (max-width: 980px) {
