@@ -1,4 +1,5 @@
 import { access, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 
 const required = [
   "public/index.html",
@@ -95,9 +96,24 @@ for (const [key, href] of Object.entries(manifest.files)) {
 
 await writeFile(`${dataDir}/manifest.json`, JSON.stringify(manifest));
 
+const cleanRouteAliases = {
+  "public/trade-os/index.html": "public/dashboard.html",
+  "public/portfolio/index.html": "public/dashboard.html",
+  "public/model-targets/index.html": "public/dashboard.html",
+  "public/risk-model/index.html": "public/dashboard.html",
+  "public/ai-thesis-core/index.html": "public/ai-thesis-core.html",
+};
+
+for (const [target, source] of Object.entries(cleanRouteAliases)) {
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, await readFile(source, "utf8"));
+}
+
 const publicFiles = await readdir("public");
 if (!publicFiles.length) {
   throw new Error("public/ is empty");
 }
 
-console.log(`Static Vercel build ready: public/ (${Object.keys(chunks).length} view chunks)`);
+console.log(
+  `Static Vercel build ready: public/ (${Object.keys(chunks).length} view chunks, ${Object.keys(cleanRouteAliases).length} clean route aliases)`,
+);
