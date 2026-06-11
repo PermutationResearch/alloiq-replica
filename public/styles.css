@@ -8096,6 +8096,90 @@ body.biasafe-theme .flow-decision-more {
   border-top-color: #eef2f7;
 }
 
+/* User correction: keep Plane-like shell, remove royal-blue text, restore the previous overview hero. */
+body.biasafe-theme .topbar-link:hover,
+body.biasafe-theme .topbar-link:focus-visible {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+  color: #111827;
+}
+
+body.biasafe-theme .rail-button.active {
+  border-color: transparent;
+  background: #eef2f7;
+  color: #111827;
+  box-shadow: inset 2px 0 0 #64748b;
+}
+
+body.biasafe-theme .flow-decision-controls button.is-active {
+  background: #f1f5f9;
+  color: #111827;
+  box-shadow: inset 0 0 0 1px #cbd5e1;
+}
+
+body.biasafe-theme .dashboard-command-bar {
+  min-height: 292px;
+  align-items: end;
+  padding: clamp(24px, 4vw, 48px);
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(0, 0, 0, 0.2)),
+    radial-gradient(circle at 74% 24%, rgba(255, 122, 24, 0.14), transparent 19rem),
+    rgba(12, 13, 17, 0.96);
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.38);
+}
+
+body.biasafe-theme .dashboard-command-bar::before {
+  background-image:
+    radial-gradient(ellipse at 18% 50%, rgba(103, 232, 249, 0.22), transparent 24rem),
+    radial-gradient(ellipse at 82% 34%, rgba(255, 122, 24, 0.12), transparent 18rem),
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-position: -22% 50%, 112% 34%, 0 0, 0 0;
+  background-size: 78% 120%, 58% 100%, 74px 74px, 74px 74px;
+  opacity: 0.48;
+  animation: thelmaBlueSweep 18s ease-in-out infinite;
+}
+
+body.biasafe-theme .dashboard-command-bar .command-bar-copy::after {
+  background: linear-gradient(90deg, #ff7a18, rgba(255, 122, 24, 0.18), transparent);
+}
+
+body.biasafe-theme .dashboard-command-bar::after {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.biasafe-theme .dashboard-command-bar .eyebrow {
+  color: #ff8a2a;
+}
+
+body.biasafe-theme .dashboard-logo-title img {
+  filter: brightness(0) invert(1);
+}
+
+body.biasafe-theme .dashboard-command-bar .hero-deck {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+body.biasafe-theme .dashboard-command-bar .hero-pill,
+body.biasafe-theme .dashboard-command-bar .search input {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.84);
+}
+
+body.biasafe-theme .dashboard-command-bar .hero-pill strong,
+body.biasafe-theme .dashboard-command-bar .search {
+  color: rgba(255, 255, 255, 0.48);
+}
+
+body.biasafe-theme .dashboard-command-bar .search input:focus {
+  border-color: rgba(255, 122, 24, 0.62);
+  outline: 3px solid rgba(255, 122, 24, 0.18);
+}
+
 @media (max-width: 980px) {
   body.biasafe-theme .layout {
     grid-template-columns: 1fr;
