@@ -17,7 +17,7 @@
       rel="stylesheet"
     >
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="stylesheet" href="/styles.css?v=thelma-20260610-neutral-plane-overview">
+    <link rel="stylesheet" href="/styles.css?v=thelma-20260610-overview-shader">
     <script src="/branding.js?v=thelma-20260529"></script>
   </head>
   <body class="biasafe-theme">
@@ -87,6 +87,7 @@
 
         <section class="content">
           <div class="command-bar dashboard-command-bar">
+            <canvas id="overviewShaderBg" class="overview-shader-bg" aria-hidden="true"></canvas>
             <div class="command-bar-copy">
               <p class="eyebrow">Overview</p>
               <h1 class="dashboard-logo-title">
@@ -1009,6 +1010,6 @@
       </footer>
     </div>
 
-    <script src="/app.js?v=thelma-20260610-biasafe-theme" type="module"></script>
+    <script src="/app.js?v=thelma-20260610-overview-shader" type="module"></script>
   </body>
 </html>

@@ -146,6 +146,7 @@ async function init() {
   wireSidebarToggle();
   wireSearch();
   wireSignalCanvas();
+  wireOverviewShaderBackground();
   state.hidePennyStocksFlow = sessionStorage.getItem(FLOW_HIDE_PENNY_KEY) !== "0";
   const storedMode = sessionStorage.getItem(FLOW_SIGNAL_MODE_KEY);
   state.flowSignalMode = storedMode === "legacy" ? "legacy" : "squeeze_metrics";
@@ -176,6 +177,180 @@ async function init() {
       if (activeViewId() === "market") renderMarketOverview();
     });
   });
+}
+
+function wireOverviewShaderBackground() {
+  const canvas = document.getElementById("overviewShaderBg");
+  if (!canvas) return;
+  const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
+  if (!gl) {
+    canvas.hidden = true;
+    return;
+  }
+
+  const vertexSource = `
+    attribute vec2 aPosition;
+    varying vec2 vUv;
+
+    void main() {
+      vUv = aPosition * 0.5 + 0.5;
+      gl_Position = vec4(aPosition, 0.0, 1.0);
+    }
+  `;
+  const fragmentSource = `
+    precision mediump float;
+
+    uniform float time;
+    uniform float intensity;
+    uniform vec2 resolution;
+    uniform vec3 color1;
+    uniform vec3 color2;
+    varying vec2 vUv;
+
+    void main() {
+      vec2 uv = vUv;
+      float aspect = resolution.x / max(resolution.y, 1.0);
+
+      float noise = sin(uv.x * 20.0 + time) * cos(uv.y * 15.0 + time * 0.8);
+      noise += sin(uv.x * 35.0 - time * 2.0) * cos(uv.y * 25.0 + time * 1.2) * 0.5;
+
+      vec3 color = mix(color1, color2, noise * 0.5 + 0.5);
+      color = mix(color, vec3(1.0), pow(abs(noise), 2.0) * intensity * 0.34);
+
+      vec2 planeCenter = vec2(0.28 + sin(time * 0.22) * 0.08, 0.54 + cos(time * 0.31) * 0.05);
+      vec2 planeUv = vec2((uv.x - planeCenter.x) * aspect, uv.y - planeCenter.y);
+      float glow = 1.0 - length(planeUv) * 1.8;
+      glow = pow(max(glow, 0.0), 2.0);
+
+      vec2 ringCenter = vec2(0.76 + sin(time * 0.18) * 0.035, 0.48 + cos(time * 0.27) * 0.045);
+      float ringDistance = length(vec2((uv.x - ringCenter.x) * aspect, uv.y - ringCenter.y));
+      float ringOuter = 1.0 - smoothstep(0.294, 0.312, ringDistance);
+      float ringInner = smoothstep(0.246, 0.264, ringDistance);
+      float ring = ringOuter * ringInner;
+
+      float filament = sin((uv.x + uv.y) * 42.0 - time * 2.2) * 0.5 + 0.5;
+      float filamentMask = smoothstep(0.85, 1.0, filament) * glow * 0.34;
+
+      vec3 ringColor = vec3(1.0, 0.34, 0.13);
+      vec3 finalColor = color * glow + ringColor * ring * 0.9 + vec3(1.0, 0.72, 0.52) * filamentMask;
+      float alpha = min(0.82, glow * 0.62 + ring * 0.44 + filamentMask * 0.3);
+
+      gl_FragColor = vec4(finalColor, alpha);
+    }
+  `;
+
+  const vertexShader = createShader(gl, gl.VERTEX_SHADER, vertexSource);
+  const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
+  if (!vertexShader || !fragmentShader) {
+    canvas.hidden = true;
+    return;
+  }
+  const program = createProgram(gl, vertexShader, fragmentShader);
+  if (!program) {
+    canvas.hidden = true;
+    return;
+  }
+
+  const positionBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([
+      -1, -1,
+      1, -1,
+      -1, 1,
+      -1, 1,
+      1, -1,
+      1, 1,
+    ]),
+    gl.STATIC_DRAW,
+  );
+
+  const locations = {
+    position: gl.getAttribLocation(program, "aPosition"),
+    time: gl.getUniformLocation(program, "time"),
+    intensity: gl.getUniformLocation(program, "intensity"),
+    resolution: gl.getUniformLocation(program, "resolution"),
+    color1: gl.getUniformLocation(program, "color1"),
+    color2: gl.getUniformLocation(program, "color2"),
+  };
+
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  let animationFrame = 0;
+  const startedAt = performance.now();
+
+  const renderFrame = (now) => {
+    const rect = canvas.getBoundingClientRect();
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.max(1, Math.round(rect.width * ratio));
+    const height = Math.max(1, Math.round(rect.height * ratio));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+
+    gl.viewport(0, 0, width, height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    gl.enableVertexAttribArray(locations.position);
+    gl.vertexAttribPointer(locations.position, 2, gl.FLOAT, false, 0, 0);
+
+    const elapsed = Math.max(0, (now - startedAt) / 1000);
+    gl.uniform1f(locations.time, reducedMotion ? 0.9 : elapsed);
+    gl.uniform1f(locations.intensity, reducedMotion ? 1 : 1.0 + Math.sin(elapsed * 2) * 0.3);
+    gl.uniform2f(locations.resolution, width, height);
+    gl.uniform3f(locations.color1, 1.0, 0.34, 0.13);
+    gl.uniform3f(locations.color2, 1.0, 1.0, 1.0);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    if (!reducedMotion) {
+      animationFrame = window.requestAnimationFrame(renderFrame);
+    }
+  };
+
+  renderFrame(startedAt);
+  if (!reducedMotion) {
+    animationFrame = window.requestAnimationFrame(renderFrame);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && animationFrame) {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+    } else if (!document.hidden && !animationFrame && !reducedMotion) {
+      animationFrame = window.requestAnimationFrame(renderFrame);
+    }
+  });
+}
+
+function createShader(gl, type, source) {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    console.error("Overview shader failed", gl.getShaderInfoLog(shader));
+    gl.deleteShader(shader);
+    return null;
+  }
+  return shader;
+}
+
+function createProgram(gl, vertexShader, fragmentShader) {
+  const program = gl.createProgram();
+  if (!program) return null;
+  gl.attachShader(program, vertexShader);
+  gl.attachShader(program, fragmentShader);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.error("Overview shader program failed", gl.getProgramInfoLog(program));
+    gl.deleteProgram(program);
+    return null;
+  }
+  return program;
 }
 
 function wireSidebarToggle() {

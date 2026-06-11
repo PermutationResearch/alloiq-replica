@@ -8096,6 +8096,17 @@ body.biasafe-theme .flow-decision-more {
   border-top-color: #eef2f7;
 }
 
+.overview-shader-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.78;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
 /* User correction: keep Plane-like shell, remove royal-blue text, restore the previous overview hero. */
 body.biasafe-theme .topbar-link:hover,
 body.biasafe-theme .topbar-link:focus-visible {
@@ -8138,7 +8149,7 @@ body.biasafe-theme .dashboard-command-bar::before {
     linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
   background-position: -22% 50%, 112% 34%, 0 0, 0 0;
   background-size: 78% 120%, 58% 100%, 74px 74px, 74px 74px;
-  opacity: 0.48;
+  opacity: 0.28;
   animation: thelmaBlueSweep 18s ease-in-out infinite;
 }
 
