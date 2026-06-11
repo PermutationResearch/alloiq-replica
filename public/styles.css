@@ -8127,7 +8127,7 @@ body.biasafe-theme .dashboard-command-bar {
   padding: clamp(24px, 4vw, 48px);
   border-color: rgba(255, 255, 255, 0.14);
   border-radius: 18px;
-  background: radial-gradient(125% 133% at 50% 20%, #09090b 42%, #111318 58%, #24272d 72%, #6f7680 88%, #f4f4f5 100%);
+  background: radial-gradient(118% 134% at 68% 18%, #f4f4f5 0%, #c8ccd2 16%, #747b84 36%, #272a30 64%, #09090b 100%);
   box-shadow: 0 22px 64px rgba(0, 0, 0, 0.38);
 }
 

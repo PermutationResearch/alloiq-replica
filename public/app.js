@@ -208,12 +208,12 @@ function wireOverviewGradientBackground() {
   if (canvas) canvas.hidden = true;
   if (!hero) return;
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  const startingGap = 125;
-  const breathingRange = 5;
-  const animationSpeed = 0.018;
-  const topOffset = 8;
-  const gradientColors = ["#09090b", "#111318", "#24272d", "#6f7680", "#f4f4f5"];
-  const gradientStops = [42, 58, 72, 88, 100];
+  const startingGap = 118;
+  const breathingRange = 4;
+  const animationSpeed = 0.016;
+  const topOffset = 16;
+  const gradientColors = ["#f4f4f5", "#c8ccd2", "#747b84", "#272a30", "#09090b"];
+  const gradientStops = [0, 16, 36, 64, 100];
   const gradientStopsString = gradientStops
     .map((stop, index) => `${gradientColors[index]} ${stop}%`)
     .join(", ");
@@ -221,7 +221,7 @@ function wireOverviewGradientBackground() {
   let directionWidth = 1;
   let animationFrame = 0;
   const paint = () => {
-    hero.style.background = `radial-gradient(${width}% ${width + topOffset}% at 50% 20%, ${gradientStopsString})`;
+    hero.style.background = `radial-gradient(${width}% ${width + topOffset}% at 68% 18%, ${gradientStopsString})`;
   };
 
   const animateGradient = () => {
