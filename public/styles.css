@@ -8349,6 +8349,27 @@ body.biasafe-theme .dashboard-command-bar .hero-pill {
   }
 }
 
+/* User cleanup: remove decorative top bars and active left strokes from dashboard cards/nav. */
+body.biasafe-theme .decision-card::before,
+body.biasafe-theme .decision-primary::before,
+body.biasafe-theme .kpi::before,
+body.biasafe-theme .investor-brief-card::before,
+body.biasafe-theme .validation-metric::before {
+  display: none;
+}
+
+body.biasafe-theme .decision-card,
+body.biasafe-theme .kpi,
+body.biasafe-theme .investor-brief-card,
+body.biasafe-theme .validation-metric {
+  border-top-color: var(--line);
+}
+
+body.biasafe-theme .rail-button.active {
+  border-color: transparent;
+  box-shadow: none;
+}
+
 @media (max-width: 980px) {
   body.biasafe-theme .layout {
     grid-template-columns: 1fr;

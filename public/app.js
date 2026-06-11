@@ -3,7 +3,7 @@ import {
   bucketDisplayLabel,
   normalizeBucketId,
   THESIS_BUCKET_COLORS,
-} from "./thesis-buckets.js?v=thelma-20260611-webgl-shader5";
+} from "./thesis-buckets.js?v=thelma-20260611-flow-ui-fix";
 
 const state = {
   payload: null,
@@ -436,6 +436,8 @@ function canRenderView(viewId) {
 }
 
 function flowPayloadSource() {
+  if (state.payload?.institutional_flow) return state.payload;
+  if (state.flowPayload?.institutional_flow) return state.flowPayload;
   return state.payload || state.flowPayload || {};
 }
 
