@@ -28,6 +28,8 @@ const state = {
   flowDecisionSort: "all",
   researchAlphaSymbol: "",
   riskModelSymbol: "",
+  evidenceRecords: new Map(),
+  evidenceCounter: 0,
   activeRenderToken: 0,
   resizeRenderToken: 0,
 };
@@ -170,11 +172,8 @@ async function init() {
   wireSearch();
   wireSignalCanvas();
   wireOverviewGradientBackground();
-  state.hidePennyStocksFlow = sessionStorage.getItem(FLOW_HIDE_PENNY_KEY) !== "0";
-  const storedMode = sessionStorage.getItem(FLOW_SIGNAL_MODE_KEY);
-  state.flowSignalMode = storedMode === "legacy" ? "legacy" : "squeeze_metrics";
-  const storedFlowSort = sessionStorage.getItem(FLOW_DECISION_SORT_KEY);
-  state.flowDecisionSort = ["all", "buy", "sell"].includes(storedFlowSort) ? storedFlowSort : "all";
+  wireEvidenceDrawer();
+  hydrateFlowStateFromUrl();
   wireNavigation();
   wireFlowPennyFilter();
   wireFlowSignalModeToggle();
@@ -598,6 +597,10 @@ function wireNavigation() {
     });
   });
   window.addEventListener("hashchange", () => {
+    hydrateFlowStateFromUrl();
+    syncFlowPennyButton();
+    syncFlowSignalModeButton();
+    syncFlowDecisionSortButtons();
     activateView(viewFromHash() || "dashboard");
   });
   activateView(viewFromHash() || "dashboard");
@@ -639,7 +642,8 @@ function activateView(viewId, { updateHash = false } = {}) {
   };
   applyView();
   if (updateHash) {
-    window.history.replaceState(null, "", `#${viewId}`);
+    const query = window.location.search || "";
+    window.history.replaceState(null, "", `${window.location.pathname}${query}#${viewId}`);
   }
   if (!state.payload) {
     if (isFlowView(viewId)) {
@@ -726,6 +730,171 @@ function wireSignalCanvas() {
   });
 }
 
+function queryParams() {
+  return new URLSearchParams(window.location.search);
+}
+
+function hydrateFlowStateFromUrl() {
+  const params = queryParams();
+  const hideParam = params.get("hidePenny");
+  const storedHide = sessionStorage.getItem(FLOW_HIDE_PENNY_KEY);
+  state.hidePennyStocksFlow = hideParam == null
+    ? storedHide !== "0"
+    : hideParam !== "0";
+
+  const modeParam = params.get("flowMode");
+  const storedMode = sessionStorage.getItem(FLOW_SIGNAL_MODE_KEY);
+  const mode = modeParam || storedMode;
+  state.flowSignalMode = mode === "legacy" ? "legacy" : "squeeze_metrics";
+
+  const sortParam = params.get("flowSort");
+  const storedFlowSort = sessionStorage.getItem(FLOW_DECISION_SORT_KEY);
+  const sort = sortParam || storedFlowSort;
+  state.flowDecisionSort = ["all", "buy", "sell"].includes(sort) ? sort : "all";
+}
+
+function syncFlowUrlState() {
+  const params = queryParams();
+  if (state.hidePennyStocksFlow) params.delete("hidePenny");
+  else params.set("hidePenny", "0");
+  if (state.flowSignalMode === "squeeze_metrics") params.delete("flowMode");
+  else params.set("flowMode", state.flowSignalMode);
+  if (state.flowDecisionSort === "all") params.delete("flowSort");
+  else params.set("flowSort", state.flowDecisionSort);
+  const query = params.toString();
+  const hash = window.location.hash || `#${activeViewId()}`;
+  const next = `${window.location.pathname}${query ? `?${query}` : ""}${hash}`;
+  window.history.replaceState(null, "", next);
+}
+
+function resetEvidenceRecords() {
+  state.evidenceRecords.clear();
+  state.evidenceCounter = 0;
+}
+
+function registerEvidenceRecord(record) {
+  const id = `ev-${++state.evidenceCounter}`;
+  state.evidenceRecords.set(id, record || {});
+  return id;
+}
+
+function evidenceButtonTemplate(record, label = "Evidence") {
+  const id = registerEvidenceRecord(record);
+  return `<button type="button" class="evidence-trigger" data-evidence-id="${escapeAttribute(id)}">${escapeHtml(label)}</button>`;
+}
+
+function reviewSurfaceClass(extra = "") {
+  return `review-surface${extra ? ` ${extra}` : ""}`;
+}
+
+function reviewRowClass(extra = "") {
+  return `review-row${extra ? ` ${extra}` : ""}`;
+}
+
+function dataToolbarTemplate({ meta = "", controls = "" } = {}) {
+  return `
+    <div class="data-toolbar">
+      <span>${escapeHtml(meta)}</span>
+      <div class="data-toolbar-controls">${controls}</div>
+    </div>
+  `;
+}
+
+function dataTableTemplate({ columns = [], rows = [], className = "", caption = "" } = {}) {
+  const captionHtml = caption ? `<caption>${escapeHtml(caption)}</caption>` : "";
+  return `
+    <table class="data-table ${escapeAttribute(className)}">
+      ${captionHtml}
+      <thead>
+        <tr>${columns.map((column) => `<th scope="col">${escapeHtml(column)}</th>`).join("")}</tr>
+      </thead>
+      <tbody>${rows.join("")}</tbody>
+    </table>
+  `;
+}
+
+function evidenceRecordHtml(record) {
+  const rows = [
+    ["Object", record.symbol || record.title || "Selected row"],
+    ["Decision", record.decision || ""],
+    ["Sources", Array.isArray(record.sources) ? record.sources.map(labelize).join(" · ") : record.sources || ""],
+    ["Freshness", record.freshness ? labelize(record.freshness) : ""],
+    ["Method", record.method || ""],
+    ["Why", record.why || ""],
+    ["Disagreement", record.disagreement || ""],
+  ].filter(([, value]) => value != null && String(value).trim());
+  const metrics = Object.entries(record.metrics || {}).filter(([, value]) => value != null && String(value).trim());
+  const notes = (record.notes || []).filter(Boolean);
+  return `
+    <header class="evidence-drawer-head">
+      <div>
+        <span>Evidence</span>
+        <h3>${escapeHtml(record.title || record.symbol || "Source context")}</h3>
+      </div>
+      <button type="button" class="evidence-drawer-close" data-evidence-close aria-label="Close evidence drawer">Close</button>
+    </header>
+    <div class="evidence-drawer-body">
+      ${rows.length ? `<dl class="evidence-fields">${rows.map(([key, value]) => `
+        <div>
+          <dt>${escapeHtml(key)}</dt>
+          <dd>${escapeHtml(String(value))}</dd>
+        </div>
+      `).join("")}</dl>` : ""}
+      ${metrics.length ? `<div class="evidence-metrics">${metrics.map(([key, value]) => `
+        <div>
+          <span>${escapeHtml(labelize(key))}</span>
+          <strong>${escapeHtml(String(value))}</strong>
+        </div>
+      `).join("")}</div>` : ""}
+      ${notes.length ? `<div class="evidence-notes">${notes.map((note) => `<p>${escapeHtml(String(note))}</p>`).join("")}</div>` : ""}
+    </div>
+  `;
+}
+
+function openEvidenceDrawer(id) {
+  const record = state.evidenceRecords.get(id);
+  if (!record) return;
+  let drawer = document.getElementById("evidenceDrawer");
+  if (!drawer) {
+    drawer = document.createElement("aside");
+    drawer.id = "evidenceDrawer";
+    drawer.className = "evidence-drawer";
+    drawer.setAttribute("aria-label", "Evidence drawer");
+    drawer.setAttribute("aria-hidden", "true");
+    document.body.appendChild(drawer);
+  }
+  drawer.innerHTML = evidenceRecordHtml(record);
+  drawer.setAttribute("aria-hidden", "false");
+  document.body.classList.add("evidence-drawer-open");
+  drawer.querySelector("[data-evidence-close]")?.focus();
+}
+
+function closeEvidenceDrawer() {
+  const drawer = document.getElementById("evidenceDrawer");
+  if (!drawer) return;
+  drawer.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("evidence-drawer-open");
+}
+
+function wireEvidenceDrawer() {
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-evidence-id]");
+    if (trigger) {
+      event.preventDefault();
+      event.stopPropagation();
+      openEvidenceDrawer(trigger.getAttribute("data-evidence-id"));
+      return;
+    }
+    if (event.target.closest("[data-evidence-close]")) {
+      event.preventDefault();
+      closeEvidenceDrawer();
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeEvidenceDrawer();
+  });
+}
+
 function nearestSignalPoint(x, y) {
   let best = null;
   let bestDistance = Infinity;
@@ -764,6 +933,7 @@ function activeViewId() {
 
 function renderActiveView(viewId = activeViewId()) {
   if (!canRenderView(viewId)) return;
+  resetEvidenceRecords();
   const renderers = {
     dashboard: renderDashboard,
     moves: renderMoves,
@@ -3653,6 +3823,7 @@ function wireFlowSignalModeToggle() {
     btn.addEventListener("click", () => {
       state.flowSignalMode = isLegacyFlowSignalMode() ? "squeeze_metrics" : "legacy";
       sessionStorage.setItem(FLOW_SIGNAL_MODE_KEY, state.flowSignalMode);
+      syncFlowUrlState();
       document.documentElement.dataset.flowSignalMode = state.flowSignalMode;
       syncFlowSignalModeButton();
       if (isFlowView(activeViewId()) && state.flowPayload && !state.payload) {
@@ -3683,6 +3854,7 @@ function wireFlowDecisionSort() {
     if (!["all", "buy", "sell"].includes(next)) return;
     state.flowDecisionSort = next;
     sessionStorage.setItem(FLOW_DECISION_SORT_KEY, next);
+    syncFlowUrlState();
     syncFlowDecisionSortButtons();
     renderFlow();
   });
@@ -3711,6 +3883,7 @@ function wireFlowPennyFilter() {
   btn.addEventListener("click", () => {
     state.hidePennyStocksFlow = !state.hidePennyStocksFlow;
     sessionStorage.setItem(FLOW_HIDE_PENNY_KEY, state.hidePennyStocksFlow ? "1" : "0");
+    syncFlowUrlState();
     syncFlowPennyButton();
     renderFlow();
   });
@@ -4658,6 +4831,26 @@ function flowDecisionTableTemplate(rows, expandedRows = []) {
       : sigClass === "sell"
         ? `${strength.toFixed(1)} pts below sell band`
         : "inside neutral band";
+    const evidenceButton = evidenceButtonTemplate({
+      title: `${row.symbol || "Symbol"} flow evidence`,
+      symbol: row.symbol,
+      decision: actionText,
+      sources: ["FINRA TRF", isLegacyFlowSignalMode() ? "Legacy TRF bands" : "SqueezeMetrics DPI bands"],
+      freshness: row.as_of || row.date || "current snapshot",
+      method: row.flow_threshold_label || flowSignalModeLabel(),
+      why: `${metricLabel} ${metric}; buy/sell proxy ${ratio}; strength ${strength.toFixed(1)}.`,
+      notes: [
+        priceLabel,
+        volume ? `${volume.toLocaleString()} TRF shares included in the read.` : "",
+        decisionDetail,
+      ],
+      metrics: {
+        signal: sig,
+        [metricLabel]: metric,
+        strength: `${strength.toFixed(1)} pts`,
+        volume: volume ? volume.toLocaleString() : "n/a",
+      },
+    });
     return `
       <tr class="flow-decision-row flow-decision-${sigClass} searchable" data-search="${searchAttribute(row)}">
         <td><span class="flow-signal-pill">${escapeHtml(sig)}</span></td>
@@ -4686,29 +4879,21 @@ function flowDecisionTableTemplate(rows, expandedRows = []) {
         <td>
           <strong>${escapeHtml(actionText)}</strong>
           <small>${escapeHtml(decisionDetail)}</small>
+          ${evidenceButton}
         </td>
       </tr>
     `;
   }).join("");
   const expandedBuyCount = expandedRows.filter((row) => String(row.flow_signal || "").toLowerCase() === "buy").length;
   const expandedSellCount = expandedRows.filter((row) => String(row.flow_signal || "").toLowerCase() === "sell").length;
+  const columns = ["Signal", "Name", metricLabel, "How strong", "Buy / sell", "Volume", "Flow read"];
   return `
-    <table class="core-position-table flow-decision-table data-table">
-      <thead>
-        <tr>
-          <th>Signal</th>
-          <th>Name</th>
-          <th>${escapeHtml(metricLabel)}</th>
-          <th>How strong</th>
-          <th>Buy / sell</th>
-          <th>Volume</th>
-          <th>Flow read</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${renderRows(rows)}
-      </tbody>
-    </table>
+    ${dataTableTemplate({
+      columns,
+      rows: [renderRows(rows)],
+      className: "core-position-table flow-decision-table",
+      caption: "Institutional flow buy and sell signals",
+    })}
     ${expandedRows.length ? `
       <details class="flow-decision-more">
         <summary>
@@ -4716,9 +4901,12 @@ function flowDecisionTableTemplate(rows, expandedRows = []) {
           <small>${expandedBuyCount} buy above band · ${expandedSellCount} sell below band · ${escapeHtml(flowSignalModeLabel())}</small>
         </summary>
         <div class="flow-decision-more-table">
-          <table class="core-position-table flow-decision-table flow-decision-table-expanded data-table">
-            <tbody>${renderRows(expandedRows)}</tbody>
-          </table>
+          ${dataTableTemplate({
+            columns,
+            rows: [renderRows(expandedRows)],
+            className: "core-position-table flow-decision-table flow-decision-table-expanded",
+            caption: "Additional institutional flow signals",
+          })}
         </div>
       </details>
     ` : ""}
@@ -5298,8 +5486,30 @@ function modelTargetRowTemplate(row) {
   const changed = provenance.changed_since_last_run || {};
   const freshness = provenance.source_freshness || "current snapshot";
   const active = state.riskModelSymbol === row.symbol ? " active" : "";
+  const evidenceButton = evidenceButtonTemplate({
+    title: `${row.symbol || "Unknown"} target evidence`,
+    symbol: row.symbol,
+    decision: actionLabel,
+    sources: provenance.sources || ["Current snapshot"],
+    freshness,
+    method: sourceText,
+    why,
+    disagreement,
+    notes: [
+      changed.detail,
+      structure.detail,
+      constraints.length ? `${constraints.length} explicit constraints attached.` : "",
+    ],
+    metrics: {
+      current: formatWeight(current),
+      target: formatWeight(target),
+      delta: formatSignedWeight(delta),
+      expected: row.expected_return_pct == null ? "n/a" : formatPct(row.expected_return_pct),
+      confidence: confidence ? `${Math.round(confidence)}%` : "n/a",
+    },
+  });
   return `
-    <article class="model-target-row decision-card review-row${active}" data-search="${searchAttribute(row)}">
+    <article class="${reviewRowClass(`model-target-row decision-card${active}`)}" data-search="${searchAttribute(row)}">
       <div class="decision-card-main">
         <div class="decision-card-identity">
           <span class="decision-action ${actionClass}">${actionLabel}</span>
@@ -5307,6 +5517,7 @@ function modelTargetRowTemplate(row) {
             <h4>${escapeHtml(row.symbol || "Unknown")}</h4>
             <p>${escapeHtml(row.bucket_label || labelize(row.bucket || "portfolio name"))}</p>
           </div>
+          ${evidenceButton}
         </div>
         <div class="decision-card-metrics">
           ${modelTargetMetric("Target", formatWeight(target))}
@@ -5322,11 +5533,6 @@ function modelTargetRowTemplate(row) {
       <details class="decision-card-detail">
         <summary>Why this target?</summary>
         <div class="model-target-structure">
-          <div class="model-target-provenance">
-            <span>${escapeHtml(sourceText)}</span>
-            <span>${escapeHtml(labelize(freshness))}</span>
-            ${changed.detail ? `<span>${escapeHtml(changed.detail)}</span>` : ""}
-          </div>
           ${modelTargetStructureTemplate(structure)}
           <div class="decision-card-metrics compact">
             ${modelTargetMetric("Current", formatWeight(current))}
@@ -5438,7 +5644,7 @@ function riskModelPortfolioRowTemplate(row, index) {
     : "";
   const optOnly = model <= 0.0005 && Number(row.optimized_weight || 0) > 0.0005;
   return `
-    <article class="research-rank-row searchable${active}" data-risk-symbol="${escapeHtml(row.symbol)}" data-search="${searchAttribute(row)}">
+    <button type="button" class="research-rank-row searchable${active}" data-risk-symbol="${escapeAttribute(row.symbol)}" data-search="${searchAttribute(row)}" aria-pressed="${active ? "true" : "false"}" aria-label="${escapeAttribute(`Inspect ${row.symbol} risk model sizing`)}">
       <div class="research-rank-head">
         <span class="research-rank-num">#${escapeHtml(index + 1)}</span>
         <strong>${escapeHtml(row.symbol)}</strong>
@@ -5456,7 +5662,7 @@ function riskModelPortfolioRowTemplate(row, index) {
         ${optOnly ? `<span class="tag">Optimizer-only</span>` : ""}
         ${row.risk_adjusted_return_pct != null ? `<span class="tag">${escapeHtml(formatPct(row.risk_adjusted_return_pct))} risk-adj</span>` : ""}
       </div>
-    </article>
+    </button>
   `;
 }
 
@@ -5559,6 +5765,7 @@ function renderRiskModelPortfolioPanel() {
       renderRiskModelPortfolioDeepDive();
       list.querySelectorAll(".research-rank-row").forEach((el) => {
         el.classList.toggle("active", el.getAttribute("data-risk-symbol") === state.riskModelSymbol);
+        el.setAttribute("aria-pressed", el.getAttribute("data-risk-symbol") === state.riskModelSymbol ? "true" : "false");
       });
     });
   });
@@ -5568,6 +5775,7 @@ function renderRiskModelPortfolioPanel() {
   renderRiskModelPortfolioDeepDive();
   list.querySelectorAll(".research-rank-row").forEach((el) => {
     el.classList.toggle("active", el.getAttribute("data-risk-symbol") === state.riskModelSymbol);
+    el.setAttribute("aria-pressed", el.getAttribute("data-risk-symbol") === state.riskModelSymbol ? "true" : "false");
   });
 }
 
@@ -6095,6 +6303,9 @@ function renderResearchAlpha() {
     ].map(kpiTemplate).join("");
   }
   const rows = filterItems(block.ranks || []);
+  if (!state.researchAlphaSymbol && rows[0]) {
+    state.researchAlphaSymbol = rows[0].symbol;
+  }
   const rankMeta = document.getElementById("researchAlphaRankMeta");
   if (rankMeta) rankMeta.textContent = `${rows.length} names · risk-adjusted bull/base/bear blend`;
   const rankList = document.getElementById("researchAlphaRankList");
@@ -6108,12 +6319,10 @@ function renderResearchAlpha() {
         renderResearchAlphaDeepDive();
         rankList.querySelectorAll(".research-rank-row").forEach((el) => {
           el.classList.toggle("active", el.getAttribute("data-alpha-symbol") === state.researchAlphaSymbol);
+          el.setAttribute("aria-pressed", el.getAttribute("data-alpha-symbol") === state.researchAlphaSymbol ? "true" : "false");
         });
       });
     });
-  }
-  if (!state.researchAlphaSymbol && rows[0]) {
-    state.researchAlphaSymbol = rows[0].symbol;
   }
   renderResearchAlphaDeepDive();
 }
@@ -6124,7 +6333,7 @@ function researchAlphaRankTemplate(row) {
   const themeLabel = resolveBucketLabel(row.bucket, row);
   const fetchedSector = row.fetched_sector || "";
   return `
-    <article class="research-rank-row searchable${active}" data-alpha-symbol="${escapeHtml(row.symbol)}" data-search="${searchAttribute(row)}">
+    <button type="button" class="research-rank-row searchable${active}" data-alpha-symbol="${escapeAttribute(row.symbol)}" data-search="${searchAttribute(row)}" aria-pressed="${active ? "true" : "false"}" aria-label="${escapeAttribute(`Inspect ${row.symbol} research alpha`)}">
       <div class="research-rank-head">
         <span class="research-rank-num">#${escapeHtml(row.rank)}</span>
         <strong>${escapeHtml(row.symbol)}</strong>
@@ -6140,7 +6349,7 @@ function researchAlphaRankTemplate(row) {
         ${row.flow_signal ? `<span class="tag">Flow ${escapeHtml(labelize(row.flow_signal))}</span>` : ""}
         <span class="tag">Company score ${escapeHtml(number.format(row.company_score || 0))}</span>
       </div>
-    </article>
+    </button>
   `;
 }
 
