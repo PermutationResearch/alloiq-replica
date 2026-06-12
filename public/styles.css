@@ -8808,6 +8808,52 @@ summary:focus-visible,
   }
 }
 
+@media (min-width: 761px) {
+  body.biasafe-theme .layout {
+    grid-template-columns: 204px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  body.biasafe-theme.rail-collapsed .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.biasafe-theme .rail {
+    position: sticky;
+    grid-column: 1;
+    grid-row: 1;
+    top: 96px;
+    display: block;
+    height: calc(100vh - 118px);
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  body.biasafe-theme .rail-group {
+    display: block;
+    margin-bottom: 18px;
+  }
+
+  body.biasafe-theme .rail-group-label {
+    display: block;
+  }
+
+  body.biasafe-theme .rail-button {
+    width: 100%;
+    flex: none;
+    white-space: normal;
+  }
+
+  body.biasafe-theme .content {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  body.biasafe-theme.rail-collapsed .content {
+    grid-column: 1;
+  }
+}
+
 @media (max-width: 560px) {
   body.biasafe-theme .shell {
     padding: 12px;
