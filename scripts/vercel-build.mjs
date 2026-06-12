@@ -98,6 +98,8 @@ await writeFile(`${dataDir}/manifest.json`, JSON.stringify(manifest));
 
 const cleanRouteAliases = {
   "public/trade-os/index.html": "public/dashboard.html",
+  "public/fr/dashboard/index.html": "public/dashboard.html",
+  "public/fr/trade-os/index.html": "public/dashboard.html",
   "public/portfolio/index.html": "public/dashboard.html",
   "public/model-targets/index.html": "public/dashboard.html",
   "public/risk-model/index.html": "public/dashboard.html",

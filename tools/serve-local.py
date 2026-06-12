@@ -18,6 +18,8 @@ ROUTES = {
     "/ai-thesis-core": "ai-thesis-core.html",
     "/trade-os": "dashboard.html",
     "/dashboard": "dashboard.html",
+    "/fr/dashboard": "dashboard.html",
+    "/fr/trade-os": "dashboard.html",
     "/model-targets": "dashboard.html",
     "/risk-model": "dashboard.html",
     "/symbol": "symbol.html",
