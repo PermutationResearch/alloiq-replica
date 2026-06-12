@@ -98,7 +98,7 @@ Create `playwright.config.*` with a local web server command that uses the repo 
 python3 tools/serve-local.py --port 3000 --view trade-os --no-open
 ```
 
-Use `http://127.0.0.1:3000` as the base URL. Configure retries conservatively, and keep screenshots/traces on failure.
+Use `http://127.0.0.1:3000` as the base URL. Configure retries conservatively, and keep screenshots/traces on failure. If the canvas pixel test needs PNG decoding, add a tiny dev dependency such as `pngjs` and record it in the lockfile; do not invent a custom binary parser inside the test.
 
 **Verify**: `npm run test:ui -- --list` -> lists the new tests without running them.
 
@@ -119,7 +119,7 @@ Assert against stable semantic text and selectors already present in the HTML, s
 
 In the `/trade-os/` test, wait for `#overviewShaderBg` to have nonzero client width and height. Use Playwright screenshot or canvas evaluation to assert the canvas is not blank:
 
-- sample several pixels using `canvas.getContext("webgl")` is not reliable after WebGL draw; prefer `page.screenshot({ clip })` and check that the clipped buffer contains more than one color/luminance bucket.
+- sample several pixels using `canvas.getContext("webgl")` is not reliable after WebGL draw; prefer `page.screenshot({ clip })`, parse it with the chosen PNG helper, and check that the clipped buffer contains more than one color/luminance bucket.
 - Assert the overview copy remains readable by checking visible hero text and that no canvas covers it with higher z-index.
 
 Also add a negative assertion for the requested cleanup:

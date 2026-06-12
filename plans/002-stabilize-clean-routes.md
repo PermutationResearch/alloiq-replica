@@ -89,13 +89,22 @@ Do not replace the Python server with plain `http.server`.
 
 **Verify**: `npm run serve -- --no-open` starts the app; stop it after confirming the URL appears.
 
-### Step 2: Add alias freshness verification to build
+### Step 2: Add alias freshness verification to build and a read-only checker
 
 Extend `scripts/vercel-build.mjs` so after writing each alias, it verifies the alias content matches the source content byte-for-byte. If not, throw.
 
+Also add a read-only route alias check, either as a small script or as a `node scripts/vercel-build.mjs --check-routes` mode, that compares the current alias files against their source files without rewriting them. Expose it as `npm run check:routes`. This is the piece that catches stale aliases before someone runs the build.
+
 Also consider writing a small JSON build stamp into `public/data/manifest.json` only if it already fits the build flow; do not invent a new deployment mechanism.
 
-**Verify**: `npm run build` -> exits 0 and prints the static build ready message.
+**Verify**:
+
+```bash
+npm run build
+npm run check:routes
+```
+
+Expected: both exit 0; `check:routes` fails if an alias differs from its source.
 
 ### Step 3: Add route assertions to UI tests
 
@@ -128,6 +137,7 @@ Make the Quick Start direct:
 
 - [ ] `npm run serve -- --no-open` starts the custom server.
 - [ ] `npm run build` verifies alias freshness.
+- [ ] `npm run check:routes` exists and fails on stale aliases.
 - [ ] UI tests cover clean route aliases.
 - [ ] README no longer leaves room for `file://` or plain static server confusion.
 - [ ] `plans/README.md` status row updated.

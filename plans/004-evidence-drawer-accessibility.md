@@ -108,7 +108,15 @@ Do not trap focus when the drawer is closed.
 
 **Verify**: Playwright can press Tab several times and confirm `document.activeElement` remains inside `#evidenceDrawer` while open.
 
-### Step 4: Add a lightweight backdrop or outside-click rule
+### Step 4: Add background inert handling
+
+While the drawer is open, prevent keyboard navigation from falling into the page behind it. Prefer setting `inert` on the main app shell if browser support is acceptable for this static app; otherwise apply an `aria-hidden`/focus-guard approach scoped to siblings of `#evidenceDrawer`. Remove the inert/hidden state on close.
+
+Do not make the drawer contents inert. Do not leave the page inert after Escape or close-button dismissal.
+
+**Verify**: with the drawer open, repeated Tab key presses stay inside `#evidenceDrawer`; after close, Tab can reach the main page controls again.
+
+### Step 5: Add a lightweight backdrop or outside-click rule
 
 Either:
 
@@ -119,7 +127,7 @@ Preserve Escape close.
 
 **Verify**: clicking the close control and pressing Escape both close the drawer.
 
-### Step 5: Add regression coverage if UI tests exist
+### Step 6: Add regression coverage if UI tests exist
 
 If Plan 001 has landed, add a Playwright test that opens a visible Evidence button in Flow or Model Portfolio and verifies:
 
@@ -140,6 +148,7 @@ If Plan 001 has landed, add a Playwright test that opens a visible Evidence butt
 - [ ] Drawer has dialog semantics.
 - [ ] Escape closes and restores focus.
 - [ ] Tab stays inside the open drawer.
+- [ ] Background page controls are not tabbable while the drawer is open.
 - [ ] Reduced-motion CSS remains respected.
 - [ ] Build passes.
 - [ ] `plans/README.md` status row updated.

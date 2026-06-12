@@ -1,4 +1,4 @@
-# Plan 005: Load Trade OS data from the manifest first
+# Plan 005: Verify and finish manifest-first Trade OS loading
 
 > **Executor instructions**: Follow this plan step by step. Run every verification command and confirm the expected result before moving on. If a STOP condition occurs, stop and report instead of improvising. When done, update this plan's row in `plans/README.md`.
 >
@@ -16,7 +16,7 @@
 
 ## Why this matters
 
-`public/data/latest.json` is about 20.8 MB. Several per-view chunks are also large, but the manifest already lists route-specific files and sizes. The app should load the manifest and brief data first, render the shell quickly, then hydrate only the active view and any views the user navigates to.
+`public/data/latest.json` is about 20.8 MB. Several per-view chunks are also large, but the manifest already lists route-specific files and sizes. The app already has a partial manifest-first loader; this plan is to verify it, close the remaining gaps, and make sure browser tests prevent regressions back to eager full-payload loading.
 
 ## Current state
 
@@ -33,7 +33,19 @@ loadedViewPayloads: new Set(),
 fullPayloadLoaded: false,
 ```
 
-- Static view data paths are hardcoded:
+- The app already starts with manifest and brief data, then schedules a deferred full payload:
+
+```js
+// public/app.js:181
+await Promise.all([
+  loadManifestData({ silent: true }),
+  loadBriefData({ silent: true }),
+]);
+// public/app.js:185
+scheduleDeferredLatestLoad(isFlowView(activeViewId()) ? 1800 : 900);
+```
+
+- Static view data paths still exist as fallbacks:
 
 ```js
 // public/app.js:44
@@ -77,40 +89,45 @@ const VIEW_DATA_PATHS = {
 
 ## Steps
 
-### Step 1: Centralize data URL resolution
+### Step 1: Profile the current request order
 
-In `public/app.js`, add helpers:
+Before changing code, use Playwright request tracking or the browser network panel to record the current request order for:
 
-- `loadManifest()`: fetch `/data/manifest.json?ts=...` no-store, cache in `state.manifest`.
-- `viewDataHref(viewId)`: prefer `state.manifest.views[viewId].href`, fallback to `VIEW_DATA_PATHS[viewId]`.
-- `baseDataHref(kind)`: prefer `state.manifest.files[kind].href`.
+- `/trade-os/`
+- `/trade-os/#flow`
+- `/trade-os/#insiders`
+- `/trade-os/#model-targets`
 
-**Verify**: `rg -n "function loadManifest|viewDataHref|manifest.views" public/app.js` shows helpers.
+Record whether `/data/latest.json` is fetched before the active view has meaningful content. Do not optimize blindly; this code already contains manifest/brief/chunk helpers.
 
-### Step 2: Render shell from brief/manifest before latest
+**Verify**: save the request-order assertions in a failing or pending Playwright test before implementation.
 
-Update initial load so the app can:
+### Step 2: Tighten the existing manifest/chunk helpers
 
-1. fetch manifest.
-2. fetch brief.
-3. render overview/shell and active view placeholder.
-4. fetch active view chunk.
-5. fetch full `latest.json` only when a view truly needs data missing from its chunk.
+Review and adjust the existing helpers:
 
-Preserve existing stale/error banners.
+- `loadManifestData` at `public/app.js:489`
+- `loadBriefData` at `public/app.js:511`
+- `payloadShellFromBrief` at `public/app.js:522`
+- `mergePayloadChunk` at `public/app.js:540`
+- `viewDataPath` at `public/app.js:561`
+- `ensureViewData` at `public/app.js:565`
+- `scheduleDeferredLatestLoad` at `public/app.js:401`
 
-**Verify**: using browser network panel or Playwright request tracking, `/trade-os/#flow` should not fetch `/data/latest.json` before rendering the Flow screen if `/data/flow.json` is sufficient.
+Keep the current architecture, but fix any gaps found in Step 1. Likely targets are: delaying `scheduleDeferredLatestLoad` until after the first active view render, preventing duplicate full-payload fetches, and making chunk failures show a local error before falling back to `latest.json`.
+
+**Verify**: `rg -n "function loadManifestData|function ensureViewData|function scheduleDeferredLatestLoad" public/app.js` still shows a small set of centralized helpers; no view should directly fetch `latest.json`.
 
 ### Step 3: Make active-view chunk loading robust
 
 For hash navigation:
 
-- call `ensureViewData(viewId)` before rendering that view.
+- call or preserve `ensureViewData(viewId)` before rendering that view.
 - cache loaded chunks in `state.loadedViewPayloads`.
 - merge chunk payloads into `state.payload` without discarding already-loaded data.
 - handle failures with visible view-specific empty/error state, not a full app crash.
 
-**Verify**: `/trade-os/#insiders`, `/trade-os/#model-targets`, and `/trade-os/#flow` each render from their chunk.
+**Verify**: `/trade-os/#insiders`, `/trade-os/#model-targets`, and `/trade-os/#flow` each render meaningful content from their chunk before the deferred full payload is required.
 
 ### Step 4: Add payload regression tests
 
@@ -119,6 +136,7 @@ Extend Playwright tests:
 - Capture network requests on `/trade-os/#flow`.
 - Assert `/data/manifest.json` and `/data/flow.json` are requested.
 - Assert `/data/latest.json` is not required before first meaningful Flow render.
+- Add equivalent first-render assertions for Insiders and Model Portfolio if their existing chunks contain enough data.
 - Keep existing route/hash tests passing.
 
 **Verify**: `npm run test:ui` -> passes.
@@ -154,7 +172,7 @@ Expected: `manifest ok`.
 
 ## STOP conditions
 
-- Existing chunks do not contain enough data to render the active views without `latest.json`.
+- Existing chunks do not contain enough data to render the active views before `latest.json`.
 - Chunk merging causes visible data regressions in Flow, Insiders, or Model Portfolio.
 - Plan 001 tests are missing.
 
