@@ -6703,11 +6703,6 @@ body {
   display: none;
 }
 
-.view.active {
-  content-visibility: auto;
-  contain-intrinsic-size: 900px;
-}
-
 .core-table-wrap,
 .orthogonality-scroll,
 .market-table-wrap,
@@ -8898,5 +8893,52 @@ summary:focus-visible,
   .insider-net-head {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+@media (max-width: 760px) {
+  body.biasafe-theme .layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  body.biasafe-theme .rail {
+    position: static;
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    height: auto;
+    padding: 8px 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: 0;
+    border-radius: 10px;
+    scrollbar-width: none;
+  }
+
+  body.biasafe-theme .rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  body.biasafe-theme .rail-group {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+    margin: 0;
+  }
+
+  body.biasafe-theme .rail-group-label {
+    display: none;
+  }
+
+  body.biasafe-theme .rail-button {
+    width: auto;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  body.biasafe-theme .content {
+    grid-column: 1;
+    grid-row: auto;
   }
 }
