@@ -775,6 +775,27 @@ def append_flow_sleeve_backtest(
 
     period_years = max((end_ts - start_ts).days / 365.25, 1 / 365.25)
     flow_name = str(flow_signal_portfolio.get("title") or FLOW_PORTFOLIO_NAME)
+    latest_prices = {
+        sym: float(closes[sym].dropna().iloc[-1])
+        for sym in valid
+        if sym in closes.columns and not closes[sym].dropna().empty
+    }
+    available_cash = float(market_overview.get("available_cash") or cfg.get("available_cash") or 25000.0)
+    flow_strategy = _strategy_block(flow_name, valid, available_cash, latest_prices)
+
+    strategies = dict(market_overview.get("strategies") or {})
+    strategies[flow_name] = flow_strategy
+
+    portfolio_names = [name for name in (market_overview.get("portfolio_names") or []) if name != flow_name]
+    if "Best Performing" in portfolio_names:
+        best_index = portfolio_names.index("Best Performing")
+        portfolio_names.insert(best_index, flow_name)
+    else:
+        portfolio_names.append(flow_name)
+
+    risk_by_strategy = dict(market_overview.get("risk_by_strategy") or {})
+    risk_by_strategy[flow_name] = _risk_for_strategy(flow_strategy, float(cfg.get("reward_to_risk_ratio") or REWARD_TO_RISK_RATIO))
+
     series_out = dict(backtest.get("series") or {})
     series_out[flow_name] = _series_to_points(perf)
     summaries = list(backtest.get("summary") or [])
@@ -788,6 +809,9 @@ def append_flow_sleeve_backtest(
         "series": series_out,
         "summary": summaries,
     }
+    market_overview["strategies"] = strategies
+    market_overview["portfolio_names"] = portfolio_names
+    market_overview["risk_by_strategy"] = risk_by_strategy
     return market_overview
 
 
