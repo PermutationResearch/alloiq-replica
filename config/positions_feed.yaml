@@ -18,6 +18,8 @@ json_file:
 http:
   url: ""
   timeout_seconds: 30
+  # Optional host allowlist. When non-empty, HTTP feeds must match one of these hostnames.
+  allowed_hosts: []
   # Optional bearer token: export THELMA_POSITIONS_TOKEN=...
   token_env: THELMA_POSITIONS_TOKEN
 

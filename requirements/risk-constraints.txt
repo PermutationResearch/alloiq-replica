@@ -1,0 +1,7 @@
+# Optional open risk-model provider constraints.
+# Use with: pip install -r requirements/risk.txt -c requirements/risk-constraints.txt
+toraniko==1.1.1
+polars==1.32.3
+pandas==2.3.2
+requests==2.32.5
+openpyxl==3.1.5

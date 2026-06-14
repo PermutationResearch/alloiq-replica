@@ -25,6 +25,7 @@ from invest.external_signals import (
 from invest.engine.flow_portfolio import build_flow_signal_portfolio, flow_universe_symbols
 from invest.finra_flow import build_institutional_flow_block
 from invest.freshness import build_freshness_contract
+from invest.io import atomic_write_json
 from invest.portfolio_allocation import (
     append_flow_sleeve_backtest,
     build_market_overview_block,
@@ -1304,16 +1305,13 @@ def publish(payload: dict[str, Any]) -> Path:
     if not isinstance(payload.get("freshness"), dict):
         payload["freshness"] = build_freshness_contract(payload)
     for path in (PUBLIC_DATA / "latest.json", DATA_DIR / "latest.json"):
-        with open(path, "w") as f:
-            json.dump(payload, f, indent=2, allow_nan=False)
+        atomic_write_json(path, payload, indent=2, allow_nan=False)
     brief = _json_safe(build_brief_payload(payload))
     for path in (PUBLIC_DATA / "brief.json", DATA_DIR / "brief.json"):
-        with open(path, "w") as f:
-            json.dump(brief, f, separators=(",", ":"), allow_nan=False)
+        atomic_write_json(path, brief, separators=(",", ":"), allow_nan=False)
     flow = _json_safe(build_flow_payload(payload))
     for path in (PUBLIC_DATA / "flow.json", DATA_DIR / "flow.json"):
-        with open(path, "w") as f:
-            json.dump(flow, f, separators=(",", ":"), allow_nan=False)
+        atomic_write_json(path, flow, separators=(",", ":"), allow_nan=False)
     return PUBLIC_DATA / "latest.json"
 
 

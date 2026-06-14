@@ -4,9 +4,10 @@ import importlib.util
 import json
 import math
 import os
-import pickle
 import sys
+from datetime import datetime, timezone
 from functools import lru_cache
+from pathlib import Path
 from statistics import mean, pstdev
 from typing import Any
 
@@ -107,6 +108,10 @@ FACTOR_VOL_ESTIMATES = {
     "AIBETA": 0.20,
     "QUALITY_VALUE": 0.08,
 }
+PROVIDER_SCHEMA_VERSION = "thelma-risk-provider-v1"
+PROVIDER_MAX_STALENESS_DAYS = 45
+PROVIDER_ALLOWED_NAMES = {"toraniko", "hornli_hsr", "hsr"}
+PROVIDER_ALLOWED_HORIZONS = {"5d", "1m", "3m"}
 
 
 def _module_available(name: str) -> bool:
@@ -116,16 +121,19 @@ def _module_available(name: str) -> bool:
         return False
 
 
-def _source_integrations(provider_snapshots: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+def _source_integrations(
+    provider_snapshots: list[dict[str, Any]] | None = None,
+    validation_failures: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
     provider_snapshots = provider_snapshots or []
     by_provider = {str(row.get("provider") or "").lower(): row for row in provider_snapshots}
     py_ok = sys.version_info >= (3, 10)
     toraniko_snapshot = by_provider.get("toraniko")
     hsr_snapshot = by_provider.get("hornli_hsr") or by_provider.get("hsr")
-    etf_snapshot = by_provider.get("etf_issuer_holdings")
+    etf_snapshot = _etf_issuer_snapshot()
     hsr_default_path = DATA_DIR / "risk_model" / "hornli_hsr" / "latest.json"
     runtime = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
-    return [
+    integrations = [
         {
             "key": "toraniko",
             "label": "Toraniko",
@@ -207,6 +215,19 @@ def _source_integrations(provider_snapshots: list[dict[str, Any]] | None = None)
             ],
         },
     ]
+    if validation_failures:
+        integrations.append(
+            {
+                "key": "provider_validation",
+                "label": "Risk Provider Validation",
+                "role": "Schema, freshness, coverage, and range checks for external factor snapshots.",
+                "status": "validation_failed",
+                "contributes_to_model": False,
+                "inactive_reason": f"{len(validation_failures)} provider snapshot(s) rejected.",
+                "failures": validation_failures,
+            }
+        )
+    return integrations
 
 
 def _as_float(value: Any, default: float | None = None) -> float | None:
@@ -386,11 +407,11 @@ def _flow_raw(flow_row: dict[str, Any] | None) -> float:
 
 @lru_cache(maxsize=1024)
 def _fundamental_info(symbol: str) -> dict[str, Any]:
-    path = DATA_DIR / "fundamentals" / f"{symbol.upper()}.pkl"
+    path = DATA_DIR / "fundamentals" / f"{symbol.upper()}.json"
     if not path.exists():
         return {}
     try:
-        obj = pickle.loads(path.read_bytes())
+        obj = json.loads(path.read_text())
     except Exception:
         return {}
     if isinstance(obj, dict) and isinstance(obj.get("info"), dict):
@@ -471,11 +492,19 @@ def _passive_detail(symbol: str, proxy_exposure: float) -> dict[str, Any]:
     }
 
 
+def _path_inside(path: Path, root: Path) -> bool:
+    try:
+        resolved = path.resolve()
+        root_resolved = root.resolve()
+    except Exception:
+        return False
+    return resolved == root_resolved or root_resolved in resolved.parents
+
+
 def _provider_paths() -> list[Path]:
     paths = [
         DATA_DIR / "risk_model" / "toraniko" / "latest.json",
         DATA_DIR / "risk_model" / "hornli_hsr" / "latest.json",
-        DATA_DIR / "risk_model" / "etf_issuer_holdings" / "latest.json",
     ]
     for env_name in ("THELMA_RISK_PROVIDER_FILE", "TORANIKO_RISK_SNAPSHOT", "HSR_RISK_SNAPSHOT"):
         value = os.environ.get(env_name, "").strip()
@@ -484,22 +513,99 @@ def _provider_paths() -> list[Path]:
     return paths
 
 
-def _load_provider_snapshots() -> list[dict[str, Any]]:
+def _provider_path_allowed(path: Path) -> bool:
+    return _path_inside(path, DATA_DIR / "risk_model")
+
+
+def _parse_provider_as_of(value: Any) -> datetime | None:
+    if not value:
+        return None
+    text = str(value).strip()
+    try:
+        if len(text) == 10:
+            return datetime.fromisoformat(text).replace(tzinfo=timezone.utc)
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def _validate_provider_snapshot(
+    data: dict[str, Any],
+    *,
+    path: Path,
+    universe: set[str],
+) -> tuple[dict[str, Any] | None, str | None]:
+    provider = str(data.get("provider") or "").lower().strip()
+    if provider not in PROVIDER_ALLOWED_NAMES:
+        return None, f"unsupported provider {provider or 'missing'}"
+    if str(data.get("schema_version") or "") != PROVIDER_SCHEMA_VERSION:
+        return None, "missing or unsupported schema_version"
+    horizon = str(data.get("horizon") or "").lower().strip()
+    if horizon not in PROVIDER_ALLOWED_HORIZONS:
+        return None, f"unsupported horizon {horizon or 'missing'}"
+    as_of = _parse_provider_as_of(data.get("as_of"))
+    if as_of is None:
+        return None, "missing or invalid as_of"
+    age_days = (datetime.now(timezone.utc) - as_of.astimezone(timezone.utc)).total_seconds() / 86400.0
+    if age_days > PROVIDER_MAX_STALENESS_DAYS:
+        return None, f"stale provider snapshot ({age_days:.1f} days old)"
+    sample_size = int(_as_float(data.get("sample_size"), 0) or 0)
+    if sample_size < 20:
+        return None, f"sample_size too small ({sample_size})"
+    exposures = data.get("symbol_exposures")
+    if not isinstance(exposures, dict) or not exposures:
+        return None, "missing symbol_exposures"
+    covered = {str(sym).upper() for sym in exposures if str(sym).upper() in universe}
+    min_coverage = max(5, int(len(universe) * 0.25)) if universe else 1
+    if len(covered) < min_coverage:
+        return None, f"insufficient universe coverage ({len(covered)}/{len(universe)})"
+    for sym, values in exposures.items():
+        if not isinstance(values, dict):
+            return None, f"invalid exposure row for {sym}"
+        for factor in STYLE_FACTORS:
+            if factor not in values:
+                continue
+            value = _as_float(values.get(factor), None)
+            if value is None or abs(value) > 20:
+                return None, f"out-of-range exposure {factor} for {sym}"
+    regression = data.get("regression")
+    if not isinstance(regression, dict) or not isinstance(regression.get("factor_returns"), dict):
+        return None, "missing regression.factor_returns"
+    for factor, value in regression.get("factor_returns", {}).items():
+        if factor in STYLE_FACTORS:
+            numeric = _as_float(value, None)
+            if numeric is None or abs(numeric) > 100:
+                return None, f"out-of-range factor return {factor}"
+    data["_path"] = str(path)
+    data["_validated_at"] = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    return data, None
+
+
+def _load_provider_snapshots(universe: set[str]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     snapshots = []
+    failures: list[dict[str, Any]] = []
     seen: set[Path] = set()
     for path in _provider_paths():
         resolved = path.resolve()
         if resolved in seen or not resolved.exists():
             continue
         seen.add(resolved)
+        if not _provider_path_allowed(resolved):
+            failures.append({"path": str(resolved), "reason": "path outside data/risk_model"})
+            continue
         try:
             data = json.loads(resolved.read_text())
-        except Exception:
+        except Exception as exc:
+            failures.append({"path": str(resolved), "reason": f"read failed: {exc}"})
             continue
         if isinstance(data, dict) and data.get("provider"):
-            data["_path"] = str(resolved)
-            snapshots.append(data)
-    return snapshots
+            valid, reason = _validate_provider_snapshot(data, path=resolved, universe=universe)
+            if valid is not None:
+                snapshots.append(valid)
+            else:
+                failures.append({"path": str(resolved), "provider": data.get("provider"), "reason": reason})
+    return snapshots, failures
 
 
 def _apply_provider_exposures(
@@ -1007,7 +1113,7 @@ def build_factor_risk_model(
         sym: {factor: z[factor].get(sym, 0.0) for factor in STYLE_FACTORS}
         for sym in universe
     }
-    provider_snapshots = _load_provider_snapshots()
+    provider_snapshots, provider_validation_failures = _load_provider_snapshots(set(universe))
     _apply_provider_exposures(exposures_by_symbol, provider_snapshots)
     returns_by_horizon: dict[str, dict[str, float]] = {}
     return_sources_by_horizon: dict[str, dict[str, str]] = {}
@@ -1116,7 +1222,7 @@ def build_factor_risk_model(
             "when present; Hornli HSR snapshots can be joined through the same adapter. This is not licensed Barra data."
         ),
         "formula": "r_i,t = x_i,t' f_t + epsilon_i,t; Sigma = B Omega B' + Delta",
-        "source_integrations": _source_integrations(provider_snapshots),
+        "source_integrations": _source_integrations(provider_snapshots, provider_validation_failures),
         "provider_snapshots": [
             {
                 "provider": row.get("provider"),
@@ -1128,6 +1234,7 @@ def build_factor_risk_model(
             }
             for row in provider_snapshots
         ],
+        "provider_validation_failures": provider_validation_failures,
         "factor_taxonomy": FACTOR_TAXONOMY,
         "pipeline_operators": [
             "load",

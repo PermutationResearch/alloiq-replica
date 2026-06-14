@@ -5160,4 +5160,7 @@ def main():
         st.dataframe(results_df, use_container_width=True)
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(
+        "invest.quant.core is a headless pipeline library. "
+        "The deprecated Streamlit app lives under apps/quant_portfolio and is not a production entry point."
+    )

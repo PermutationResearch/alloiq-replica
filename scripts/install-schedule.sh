@@ -6,6 +6,14 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 AGENTS_DIR="${HOME}/Library/LaunchAgents"
 mkdir -p "$AGENTS_DIR" "$ROOT/logs"
 
+for old_plist in "$ROOT"/scripts/com.alloiq.pipeline.*.plist; do
+  [[ -f "$old_plist" ]] || continue
+  old_label="$(basename "$old_plist" .plist)"
+  launchctl bootout "gui/$(id -u)/${old_label}" 2>/dev/null || true
+  rm -f "${AGENTS_DIR}/$(basename "$old_plist")"
+  echo "Retired legacy LaunchAgent ${old_label}"
+done
+
 install_plist() {
   local src="$1"
   local name

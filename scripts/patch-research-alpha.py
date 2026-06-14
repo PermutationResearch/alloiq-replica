@@ -30,6 +30,7 @@ from invest.prices import fetch_prices
 from invest.engine.scoring import SymbolScore, score_symbol
 from invest.engine.sizing import TradeAction
 from invest.brief import build_flow_payload
+from invest.io import atomic_write_json
 
 ACTION_FIELDS = (
     "symbol",
@@ -333,13 +334,11 @@ def main() -> None:
     data["portfolio_construction"] = portfolio_construction
     data.setdefault("site", {})["built_at"] = datetime.now(timezone.utc).isoformat()
     for out in (PUBLIC_DATA / "latest.json", DATA_DIR / "latest.json"):
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(data, indent=2))
+        atomic_write_json(out, data, indent=2)
         print(f"Wrote {out} — {block['summary']['ranked_names']} ranks, top {block['summary']['top_symbol']}")
     flow_payload = build_flow_payload(data)
     for out in (PUBLIC_DATA / "flow.json", DATA_DIR / "flow.json"):
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(flow_payload, separators=(",", ":"), allow_nan=False))
+        atomic_write_json(out, flow_payload, separators=(",", ":"), allow_nan=False)
         print(f"Wrote {out} — compact flow payload")
 
 if __name__ == "__main__":

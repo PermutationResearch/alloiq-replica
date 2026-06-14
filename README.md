@@ -7,7 +7,7 @@ Local portfolio intelligence stack — Geoffrey Woo's AI-max portfolio tracker, 
 ```bash
 cd alloiq-replica   # repo folder name; product branding is Thelma Finance
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements/base.txt
+pip install -r requirements/base.txt -c requirements/constraints.txt
 ./scripts/run-pipeline.sh postmarket all
 python3 tools/serve-local.py
 # opens http://127.0.0.1:8080/portfolio
@@ -21,7 +21,7 @@ Pages fetch **`/data/latest.json`** and render client-side, so opening the raw H
 | Command | What it does |
 |---------|----------------|
 | `python3 -m invest pipeline --mode live` | Full rebuild from SEC + prices + engine |
-| `python3 -m invest pipeline --mode seed` | Static seed snapshot only |
+| `python3 -m invest artifacts --compose` | Compose latest healthy lane artifacts into public data |
 
 ```bash
 ./scripts/run-pipeline.sh premarket all
@@ -41,8 +41,8 @@ export THELMA_POSITIONS_TOKEN=your-token
 
 ```bash
 python3 -m invest sync-gw
-python3 -m invest sync-gw --from-file data/latest.json
-python3 -m invest sync-gw --url https://example.com/data/latest.json
+python3 -m invest sync-gw --from-file data/latest.json --dry-run
+python3 -m invest sync-gw --url https://thelma.finance/data/latest.json --dry-run
 ```
 
 Edit `config/gw_portfolio.yaml` for manual weights.

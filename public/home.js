@@ -22,7 +22,6 @@ async function init() {
 function scheduleHomeDataLoad() {
   const run = () => loadModelTargetsData().catch((error) => {
     console.error("Homepage model-target payload failed", error);
-    loadLatestData().catch((latestError) => console.error("Homepage full payload failed", latestError));
   });
   if ("requestIdleCallback" in window) {
     window.requestIdleCallback(run, { timeout: 1800 });
@@ -35,13 +34,6 @@ async function loadModelTargetsData() {
   const response = await fetch(`/data/model-targets.json?ts=${Date.now()}`, { cache: "no-store" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   payload = deepMerge(payload || {}, await response.json());
-  render();
-}
-
-async function loadLatestData() {
-  const response = await fetch(`/data/latest.json?ts=${Date.now()}`, { cache: "no-store" });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  payload = await response.json();
   render();
 }
 

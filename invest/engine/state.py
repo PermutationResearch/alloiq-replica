@@ -8,6 +8,7 @@ from typing import Any
 
 from invest.config import DATA_DIR, managers
 from invest.engine.consensus import ManagerHolding
+from invest.io import atomic_write_json
 
 STATE_DIR = DATA_DIR / "state"
 CACHE_PATH = STATE_DIR / "pipeline_cache.json"
@@ -61,8 +62,7 @@ def save_cache(
         cache["weekly_research_as_of"] = datetime.now(timezone.utc).date().isoformat()
     if news_items is not None:
         cache["news_items"] = news_items
-    with open(CACHE_PATH, "w") as f:
-        json.dump(cache, f, indent=2)
+    atomic_write_json(CACHE_PATH, cache, indent=2)
 
 
 def cached_manager_data(*, require_full: bool = False) -> tuple[list[dict[str, Any]], list[ManagerHolding]] | None:

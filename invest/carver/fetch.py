@@ -15,6 +15,7 @@ from pathlib import Path
 import requests
 
 from invest.config import DATA_DIR
+from invest.io import atomic_write_text
 
 CARVER_RAW_BASE = "https://raw.githubusercontent.com/robcarver17/reports/master"
 CARVER_API_BASE = "https://api.github.com/repos/robcarver17/reports"
@@ -59,8 +60,7 @@ def _read_cached(file_name: str) -> str | None:
 
 def _write_cached(file_name: str, text: str) -> None:
     try:
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        _cache_path(file_name).write_text(text)
+        atomic_write_text(_cache_path(file_name), text)
     except Exception:
         pass
 

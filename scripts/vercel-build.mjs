@@ -1,4 +1,4 @@
-import { access, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { access, mkdir, open, readdir, readFile, rename, stat } from "node:fs/promises";
 import { dirname } from "node:path";
 
 const required = [
@@ -18,6 +18,59 @@ const latest = JSON.parse(await readFile("public/data/latest.json", "utf8"));
 const dataDir = "public/data";
 const FLOW_PORTFOLIO_NAME = "Flow + Signals Portfolio";
 const BEST_PERFORMING_NAME = "Best Performing";
+const MAX_VIEW_CHUNK_BYTES = Number(process.env.THELMA_MAX_VIEW_CHUNK_BYTES || 2_000_000);
+const REQUIRED_BLOCKS = [
+  "portfolio",
+  "portfolio_benchmark",
+  "market_overview",
+  "model_targets",
+  "engine",
+  "methodology",
+];
+
+async function atomicWriteText(path, text) {
+  await mkdir(dirname(path), { recursive: true });
+  const temp = `${path}.${process.pid}.${Date.now()}.tmp`;
+  const fh = await open(temp, "w");
+  try {
+    await fh.writeFile(text);
+    await fh.sync();
+  } finally {
+    await fh.close();
+  }
+  await rename(temp, path);
+}
+
+async function atomicWriteJson(path, payload) {
+  await atomicWriteText(path, JSON.stringify(payload));
+}
+
+function assertFreshLatest(payload) {
+  if (process.env.THELMA_ALLOW_STALE_BUILD === "1") return;
+  const freshness = payload.freshness || {};
+  const site = payload.site || {};
+  const status = String(freshness.status || "").toLowerCase();
+  if (status !== "ok") {
+    throw new Error(`Refusing static build: freshness.status is ${status || "missing"}`);
+  }
+  const builtAt = site.built_at || freshness.built_at;
+  if (!builtAt) throw new Error("Refusing static build: missing site.built_at");
+  const maxAgeHours = Number(site.stale_status?.max_age_hours || 20);
+  const built = new Date(builtAt);
+  if (!Number.isFinite(built.getTime())) {
+    throw new Error(`Refusing static build: invalid built_at ${builtAt}`);
+  }
+  const ageHours = (Date.now() - built.getTime()) / 3_600_000;
+  if (ageHours > maxAgeHours) {
+    throw new Error(`Refusing static build: latest.json is ${ageHours.toFixed(1)}h old (max ${maxAgeHours}h)`);
+  }
+  const missing = REQUIRED_BLOCKS.filter((key) => payload[key] === undefined || payload[key] === null);
+  if (missing.length) {
+    throw new Error(`Refusing static build: missing required blocks ${missing.join(", ")}`);
+  }
+}
+
+assertFreshLatest(latest);
 
 function collectSymbolContext(value, context = {}) {
   if (!value || typeof value !== "object") return;
@@ -205,8 +258,11 @@ const manifest = {
 
 for (const [name, payload] of Object.entries(chunks)) {
   const file = `${dataDir}/${name}.json`;
-  await writeFile(file, JSON.stringify(payload));
+  await atomicWriteJson(file, payload);
   const info = await stat(file);
+  if (info.size > MAX_VIEW_CHUNK_BYTES) {
+    throw new Error(`${file} is ${info.size} bytes, above THELMA_MAX_VIEW_CHUNK_BYTES=${MAX_VIEW_CHUNK_BYTES}`);
+  }
   manifest.views[name] = {
     href: `/data/${name}.json`,
     bytes: info.size,
@@ -220,13 +276,13 @@ for (const [key, href] of Object.entries(manifest.files)) {
   manifest.files[key] = { href, bytes: info.size };
 }
 
-await writeFile(`${dataDir}/manifest.json`, JSON.stringify(manifest));
+await atomicWriteJson(`${dataDir}/manifest.json`, manifest);
 
 const cleanRouteAliases = {
   "public/trade-os/index.html": "public/dashboard.html",
   "public/fr/dashboard/index.html": "public/dashboard.html",
   "public/fr/trade-os/index.html": "public/dashboard.html",
-  "public/portfolio/index.html": "public/dashboard.html",
+  "public/portfolio/index.html": "public/portfolio.html",
   "public/model-targets/index.html": "public/dashboard.html",
   "public/risk-model/index.html": "public/dashboard.html",
   "public/ai-thesis-core/index.html": "public/ai-thesis-core.html",
@@ -234,7 +290,7 @@ const cleanRouteAliases = {
 
 for (const [target, source] of Object.entries(cleanRouteAliases)) {
   await mkdir(dirname(target), { recursive: true });
-  await writeFile(target, await readFile(source, "utf8"));
+  await atomicWriteText(target, await readFile(source, "utf8"));
 }
 
 const publicFiles = await readdir("public");

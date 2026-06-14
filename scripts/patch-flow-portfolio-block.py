@@ -26,6 +26,7 @@ from invest.engine.sizing import TradeAction  # noqa: E402
 from invest.engine.state import cached_manager_data  # noqa: E402
 from invest.prices import fetch_prices  # noqa: E402
 from invest.brief import build_flow_payload  # noqa: E402
+from invest.io import atomic_write_json  # noqa: E402
 
 
 def main() -> None:
@@ -109,12 +110,10 @@ def main() -> None:
     )
     data["flow_signal_portfolio"] = block
     for path in (ROOT / "public/data/latest.json", ROOT / "data/latest.json"):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(data, indent=2))
+        atomic_write_json(path, data, indent=2)
     flow_payload = build_flow_payload(data)
     for path in (ROOT / "public/data/flow.json", ROOT / "data/flow.json"):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(flow_payload, separators=(",", ":"), allow_nan=False))
+        atomic_write_json(path, flow_payload, separators=(",", ":"), allow_nan=False)
 
     fp = block.get("flow_pressure") or {}
     perf = block.get("performance_vs_gw") or {}

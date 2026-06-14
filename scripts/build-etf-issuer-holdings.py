@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 import math
-import pickle
+import sys
 from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
@@ -15,6 +15,10 @@ import pandas as pd
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from invest.io import atomic_write_json  # noqa: E402
+
 PUBLIC_DATA = ROOT / "public" / "data" / "latest.json"
 DATA_LATEST = ROOT / "data" / "latest.json"
 OUTPUT = ROOT / "data" / "risk_model" / "etf_issuer_holdings" / "latest.json"
@@ -83,11 +87,11 @@ def _universe(payload: dict[str, Any]) -> set[str]:
 
 
 def _fundamental_info(symbol: str) -> dict[str, Any]:
-    path = ROOT / "data" / "fundamentals" / f"{symbol.upper()}.pkl"
+    path = ROOT / "data" / "fundamentals" / f"{symbol.upper()}.json"
     if not path.exists():
         return {}
     try:
-        obj = pickle.loads(path.read_bytes())
+        obj = json.loads(path.read_text())
     except Exception:
         return {}
     return obj.get("info") if isinstance(obj, dict) and isinstance(obj.get("info"), dict) else {}
@@ -264,8 +268,7 @@ def build_snapshot() -> dict[str, Any]:
 
 def main() -> None:
     snapshot = build_snapshot()
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(snapshot, indent=2))
+    atomic_write_json(OUTPUT, snapshot, indent=2)
     coverage = snapshot["coverage"]
     print(
         "Wrote ETF issuer holdings snapshot: "

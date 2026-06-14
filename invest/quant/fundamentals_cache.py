@@ -12,13 +12,16 @@ namespace at call time, so the patched version is what runs.
 """
 from __future__ import annotations
 
-import pickle
+import json
 import time
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 import yfinance as yf
 from tenacity import retry, stop_after_attempt, wait_exponential
+
+from invest.io import atomic_write_json
 
 CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "fundamentals"
 DEFAULT_TTL_DAYS = 7
@@ -35,7 +38,40 @@ _FUND_KEYS = (
 
 
 def _path(ticker: str) -> Path:
-    return CACHE_DIR / f"{ticker.upper().replace('/', '_')}.pkl"
+    return CACHE_DIR / f"{ticker.upper().replace('/', '_')}.json"
+
+
+def _encode_value(value: Any) -> Any:
+    if isinstance(value, pd.DataFrame):
+        return {
+            "__thelma_type__": "dataframe",
+            "value": json.loads(value.to_json(orient="split", date_format="iso")),
+        }
+    if isinstance(value, pd.Series):
+        return {
+            "__thelma_type__": "series",
+            "value": json.loads(value.to_json(orient="split", date_format="iso")),
+        }
+    return value
+
+
+def _decode_value(value: Any) -> Any:
+    if isinstance(value, dict) and value.get("__thelma_type__") == "dataframe":
+        raw = value.get("value") or {}
+        return pd.DataFrame(data=raw.get("data") or [], index=raw.get("index"), columns=raw.get("columns"))
+    if isinstance(value, dict) and value.get("__thelma_type__") == "series":
+        raw = value.get("value") or {}
+        data = raw.get("data") or []
+        return pd.Series(data=data, index=raw.get("index"), name=raw.get("name"))
+    return value
+
+
+def _encode_cache(fundamentals: dict[str, Any]) -> dict[str, Any]:
+    return {key: _encode_value(fundamentals.get(key)) for key in _FUND_KEYS}
+
+
+def _decode_cache(fundamentals: dict[str, Any]) -> dict[str, Any]:
+    return {key: _decode_value(fundamentals.get(key)) for key in _FUND_KEYS}
 
 
 def _is_fresh(path: Path, ttl_days: float) -> bool:
@@ -50,10 +86,9 @@ def load_cached(ticker: str, ttl_days: float) -> dict[str, Any] | None:
     if not _is_fresh(path, ttl_days):
         return None
     try:
-        with open(path, "rb") as fh:
-            data = pickle.load(fh)
+        data = json.loads(path.read_text())
         if isinstance(data, dict) and all(k in data for k in _FUND_KEYS):
-            return data
+            return _decode_cache(data)
     except Exception:
         return None
     return None
@@ -62,10 +97,7 @@ def load_cached(ticker: str, ttl_days: float) -> dict[str, Any] | None:
 def store(ticker: str, fundamentals: dict[str, Any]) -> None:
     try:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        tmp = _path(ticker).with_suffix(".pkl.tmp")
-        with open(tmp, "wb") as fh:
-            pickle.dump(fundamentals, fh, protocol=pickle.HIGHEST_PROTOCOL)
-        tmp.replace(_path(ticker))
+        atomic_write_json(_path(ticker), _encode_cache(fundamentals), indent=2)
     except Exception:
         pass
 

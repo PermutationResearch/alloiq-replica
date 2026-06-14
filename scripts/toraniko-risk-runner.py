@@ -13,6 +13,11 @@ import polars as pl
 from toraniko.model import estimate_factor_returns
 from toraniko.styles import center_xsection, factor_sze
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from invest.io import atomic_write_json  # noqa: E402
+
 
 STYLE_MAP = {
     "market": "MKTBETA",
@@ -143,6 +148,7 @@ def build_snapshot(input_path: Path, output_path: Path) -> dict:
 
     snapshot = {
         "provider": "toraniko",
+        "schema_version": "thelma-risk-provider-v1",
         "status": "active",
         "as_of": as_of,
         "horizon": "1m",
@@ -176,8 +182,7 @@ def build_snapshot(input_path: Path, output_path: Path) -> dict:
             "PASSOWN uses public ETF issuer holdings when available, with institutional/free-float/size as fallback coverage.",
         ],
     }
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(snapshot, indent=2))
+    atomic_write_json(output_path, snapshot, indent=2)
     return snapshot
 
 

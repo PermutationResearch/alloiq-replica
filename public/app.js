@@ -16,7 +16,6 @@ const state = {
   viewLoadPromises: {},
   loadedViewPayloads: new Set(),
   fullPayloadLoaded: false,
-  latestLoadTimer: 0,
   query: "",
   signalPoints: [],
   signalHoverSymbol: "",
@@ -174,7 +173,6 @@ async function init() {
   wireOverviewGradientBackground();
   wireEvidenceDrawer();
   hydrateFlowStateFromUrl();
-  wireNavigation();
   wireFlowPennyFilter();
   wireFlowSignalModeToggle();
   wireFlowDecisionSort();
@@ -182,14 +180,14 @@ async function init() {
     loadManifestData({ silent: true }),
     loadBriefData({ silent: true }),
   ]);
-  scheduleDeferredLatestLoad(isFlowView(activeViewId()) ? 1800 : 900);
+  wireNavigation();
   document.documentElement.dataset.flowSignalMode = state.flowSignalMode;
   syncFlowPennyButton();
   syncFlowSignalModeButton();
   syncFlowDecisionSortButtons();
-  window.setInterval(() => loadLatestData({ silent: true, force: true }), REFRESH_INTERVAL_MS);
+  window.setInterval(() => refreshActiveViewData({ silent: true }), REFRESH_INTERVAL_MS);
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) loadLatestData({ silent: true, force: true });
+    if (!document.hidden) refreshActiveViewData({ silent: true });
   });
   window.addEventListener("resize", () => {
     const token = ++state.resizeRenderToken;
@@ -398,23 +396,6 @@ function applySidebarCollapsed(collapsed) {
   }
 }
 
-function scheduleDeferredLatestLoad(delay = 1800) {
-  if (state.payload || state.latestLoadPromise || state.latestLoadTimer) return;
-  state.latestLoadTimer = window.setTimeout(() => {
-    state.latestLoadTimer = 0;
-    const run = () => {
-      ensureLatestData({ silent: true }).catch((error) => {
-        console.error("Deferred full payload load failed", error);
-      });
-    };
-    if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(run, { timeout: 2500 });
-    } else {
-      window.setTimeout(run, 0);
-    }
-  }, delay);
-}
-
 function ensureLatestData({ silent = false } = {}) {
   if (state.fullPayloadLoaded && state.payload) return Promise.resolve(state.payload);
   if (state.latestLoadPromise) return state.latestLoadPromise;
@@ -513,10 +494,25 @@ async function loadBriefData({ silent = false } = {}) {
     const response = await fetch(`/data/brief.json?ts=${Date.now()}`, { cache: "no-store" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     state.brief = await response.json();
+    if (!state.payload) {
+      state.payload = normalizePayloadColors(payloadShellFromBrief());
+    }
     renderBriefSnapshot(state.brief);
   } catch (error) {
     if (!silent) throw error;
   }
+}
+
+async function refreshActiveViewData({ silent = false } = {}) {
+  state.manifest = null;
+  await loadManifestData({ silent: true });
+  const viewId = activeViewId();
+  if (isFlowView(viewId)) {
+    state.flowPayload = null;
+  } else {
+    state.loadedViewPayloads.delete(viewId);
+  }
+  return ensureViewData(viewId, { silent });
 }
 
 function payloadShellFromBrief() {
@@ -611,9 +607,6 @@ function viewFromHash() {
   if (!view && window.location.pathname.replace(/\/$/, "") === "/model-targets") {
     return "model-targets";
   }
-  if (!view && window.location.pathname.replace(/\/$/, "") === "/portfolio") {
-    return "dashboard";
-  }
   if (!view && window.location.pathname.replace(/\/$/, "") === "/risk-model") {
     return "risk-model";
   }
@@ -632,11 +625,6 @@ function activateView(viewId, { updateHash = false } = {}) {
     const button = document.querySelector(`.rail-button[data-view="${CSS.escape(viewId)}"]`);
     button?.classList.add("active");
     button?.setAttribute("aria-current", "page");
-    if (window.location.pathname.replace(/\/$/, "") === "/portfolio" && viewId === "risk-model") {
-      const link = document.querySelector('.rail-link[href="/portfolio"]');
-      link?.classList.add("active");
-      link?.setAttribute("aria-current", "page");
-    }
     target.classList.add("active");
     document.body.dataset.view = viewId;
   };
@@ -650,7 +638,6 @@ function activateView(viewId, { updateHash = false } = {}) {
       ensureFlowData({ silent: false })
         .then(() => {
           scheduleActiveViewRender(viewId);
-          scheduleDeferredLatestLoad(1500);
         })
         .catch((error) => {
           console.error("Flow payload load failed", error);
@@ -665,7 +652,7 @@ function activateView(viewId, { updateHash = false } = {}) {
         console.error("View payload load failed", error);
       });
     } else {
-      scheduleDeferredLatestLoad();
+      scheduleActiveViewRender(viewId);
     }
     return;
   }

@@ -10,6 +10,7 @@ exec "$PYTHON" -c "
 import json
 from invest.config import DATA_DIR, PUBLIC_DATA, gw_weights
 from invest.freshness import stamp_payload_freshness
+from invest.io import atomic_write_json
 from invest.quant.builder import build_quant_block
 from invest.quant.universe import (
     DEFAULT_QUANT_MAX_TICKERS,
@@ -38,8 +39,7 @@ block = build_quant_block(
 payload['quant'] = block
 stamp_payload_freshness(payload, kind='quant', max_age_hours=20)
 for path in (PUBLIC_DATA / 'latest.json', DATA_DIR / 'latest.json'):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2))
+    atomic_write_json(path, payload, indent=2)
     print(
         f'Updated {path} (quant status={block.get(\"status\")}, '
         f'universe={block.get(\"universe_requested\")}, processed={block.get(\"processed_count\")}, '

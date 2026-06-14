@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from invest.config import DATA_DIR, ROOT
+from invest.io import atomic_write_json
 
 HISTORY_PATH = DATA_DIR / "quant_metrics_history.json"
 PUBLIC_HISTORY_PATH = ROOT / "public" / "data" / "quant_metrics_history.json"
@@ -57,7 +58,7 @@ def append_quant_metrics(
     history = [h for h in history if h.get("as_of") != entry.get("as_of")]
     history.append(entry)
     history = history[-MAX_ENTRIES:]
-    target.write_text(json.dumps(history, indent=2))
+    atomic_write_json(target, history, indent=2)
     PUBLIC_HISTORY_PATH.parent.mkdir(parents=True, exist_ok=True)
-    PUBLIC_HISTORY_PATH.write_text(json.dumps(history, indent=2))
+    atomic_write_json(PUBLIC_HISTORY_PATH, history, indent=2)
     return {"appended": True, "entries": len(history), "latest_as_of": entry.get("as_of")}

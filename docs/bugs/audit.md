@@ -522,6 +522,26 @@ Legend: pending, in progress, done, skipped.
 | AUDIT-014 | 5 | Safe direct route/build patch with browser smoke test | `vercel.json`, `tools/serve-local.py`, `scripts/vercel-build.mjs`, `public/app.js`, `public/portfolio.html` |
 | AUDIT-015 | 3 | Safe direct validation patch with fixture tests | `invest/engine/risk_model.py`, `scripts/build-toraniko-risk-snapshot.py`, `scripts/toraniko-risk-runner.py`, risk-model tests |
 
+## Remediation Applied
+
+Status after remediation pass: implemented in source; generated market data was not regenerated in this pass.
+
+- AUDIT-001: `scripts/vercel-build.mjs` now fails static builds when freshness is not ok/current, required blocks are missing, or view chunks exceed the configured byte budget.
+- AUDIT-002: Shared atomic write helpers now cover public/data snapshots, lane artifacts, quant history, Carver cache, state cache, decision ledger, and one-off patch/snapshot scripts.
+- AUDIT-003: Trade OS refreshes manifest + active view chunks instead of scheduling full `latest.json`; standalone portfolio, symbol, AI-core, and home pages use chunk data instead of full snapshot fetches.
+- AUDIT-004: Added production and risk-provider constraints files and updated setup docs to install with constraints.
+- AUDIT-005: Optional HTTP position feeds now validate scheme/host, refuse bearer tokens over non-HTTPS/local feeds, and redact URL details.
+- AUDIT-006: Missing required screen blocks now downgrade overall freshness to partial.
+- AUDIT-007: Fundamentals cache now uses JSON serialization; risk readers ignore old pickle cache files.
+- AUDIT-008: Vercel now sends CSP, nosniff, referrer, and permissions-policy headers.
+- AUDIT-009: Quant universe optional symbols are no longer dropped after collection.
+- AUDIT-010: `python3 -m invest sync-gw` is registered with `--url`, `--from-file`, `--target`, and `--dry-run`.
+- AUDIT-011: GW sync validates URL/path/symbol/weight bounds, de-dupes symbols, supports dry-run, and writes YAML atomically.
+- AUDIT-012: The legacy home-directory quant-core sync is blocked by default, docs warn against it, and direct execution of `invest.quant.core` no longer launches the deprecated UI path.
+- AUDIT-013: Schedule installation retires old `com.alloiq` LaunchAgents, and `run-pipeline.sh` now uses a lock directory to avoid duplicate concurrent runs.
+- AUDIT-014: `/portfolio` routes to the standalone portfolio page in Vercel, local server, and generated clean-route aliases.
+- AUDIT-015: Risk provider snapshots now require repo-local paths, schema version, freshness, horizon, sample size, coverage, and factor range validation before exposures/regressions can override the model.
+
 ## Verification Commands Detected
 
 - `PYTHONPATH=. pytest`

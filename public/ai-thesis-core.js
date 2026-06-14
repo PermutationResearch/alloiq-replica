@@ -22,7 +22,7 @@ init().catch((error) => {
 });
 
 async function init() {
-  const response = await fetch(`/data/latest.json?ts=${Date.now()}`, { cache: "no-store" });
+  const response = await fetch(`/data/managers.json?ts=${Date.now()}`, { cache: "no-store" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   payload = await response.json();
   render();

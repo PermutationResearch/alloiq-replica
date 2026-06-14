@@ -30,6 +30,7 @@ from datetime import datetime, timezone
 
 from invest.carver import build_carver_block
 from invest.config import DATA_DIR, PUBLIC_DATA
+from invest.io import atomic_write_json
 
 paths = [DATA_DIR / "latest.json", PUBLIC_DATA / "latest.json"]
 payloads = {}
@@ -47,8 +48,7 @@ for path, payload in payloads.items():
         carver = {**carver, "sizing": prior_sizing}
     payload["carver"] = carver
     payload.setdefault("site", {})["carver_refreshed_at"] = datetime.now(timezone.utc).isoformat()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2))
+    atomic_write_json(path, payload, indent=2)
 
 print(
     "Carver refreshed:",

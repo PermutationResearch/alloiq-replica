@@ -18,11 +18,37 @@ init().catch((error) => {
 });
 
 async function init() {
-  const response = await fetch(`/data/latest.json?ts=${Date.now()}`, { cache: "no-store" });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  payload = await response.json();
+  payload = await loadPortfolioPayload();
   render();
   document.getElementById("copyWeightsButton")?.addEventListener("click", copyWeightsCsv);
+}
+
+async function loadJson(path) {
+  const response = await fetch(`${path}?ts=${Date.now()}`, { cache: "no-store" });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+async function loadPortfolioPayload() {
+  const chunks = await Promise.all([
+    loadJson("/data/brief.json"),
+    loadJson("/data/market.json"),
+    loadJson("/data/model-targets.json"),
+  ]);
+  return chunks.reduce((acc, chunk) => deepMerge(acc, chunk), {});
+}
+
+function deepMerge(base, patch) {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch)) return patch;
+  const out = { ...(base && typeof base === "object" && !Array.isArray(base) ? base : {}) };
+  Object.entries(patch).forEach(([key, value]) => {
+    if (value && typeof value === "object" && !Array.isArray(value) && out[key] && typeof out[key] === "object" && !Array.isArray(out[key])) {
+      out[key] = deepMerge(out[key], value);
+    } else {
+      out[key] = value;
+    }
+  });
+  return out;
 }
 
 function render() {

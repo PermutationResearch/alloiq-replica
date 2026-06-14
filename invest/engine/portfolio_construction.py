@@ -12,6 +12,7 @@ import cvxpy as cp
 import numpy as np
 
 from invest.config import DATA_DIR, bucket_for
+from invest.io import atomic_write_text
 
 LEDGER_PATH = DATA_DIR / "state" / "decision_ledger.json"
 HORIZONS = (21, 63, 126, 252)
@@ -66,9 +67,8 @@ def _load_ledger() -> dict[str, Any]:
 
 
 def _save_ledger(ledger: dict[str, Any]) -> None:
-    LEDGER_PATH.parent.mkdir(parents=True, exist_ok=True)
     ledger["updated_at"] = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
-    LEDGER_PATH.write_text(json.dumps(ledger, indent=2, allow_nan=False) + "\n")
+    atomic_write_text(LEDGER_PATH, json.dumps(ledger, indent=2, allow_nan=False) + "\n")
 
 
 def _quant_index(quant: dict[str, Any] | None) -> dict[str, dict[str, Any]]:

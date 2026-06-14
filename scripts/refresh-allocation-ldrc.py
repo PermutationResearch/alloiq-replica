@@ -17,6 +17,7 @@ from invest.portfolio_allocation import (
 )
 from invest.positions import load_portfolio_snapshot
 from invest.prices import fetch_prices
+from invest.io import atomic_write_json
 
 
 def main() -> None:
@@ -44,8 +45,7 @@ def main() -> None:
     data["portfolio_allocation"] = portfolio_allocation
 
     for path in (prior_path, DATA_DIR / "latest.json"):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(data, indent=2))
+        atomic_write_json(path, data, indent=2)
         print("wrote", path)
 
     for set_name in ("Set 3 (Low Risk)", "Set 5 (Fixed Income)"):

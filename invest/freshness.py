@@ -40,7 +40,7 @@ def build_freshness_contract(
     missing_inputs = _missing_inputs(source_rows) + _missing_block_inputs(payload)
     source_counts = _source_counts(source_rows)
 
-    status = _overall_status(payload, source_counts, built_at, max_age_hours)
+    status = _overall_status(payload, source_counts, built_at, max_age_hours, missing_inputs)
     confidence = {
         "ok": "high",
         "partial": "medium",
@@ -139,6 +139,7 @@ def _overall_status(
     source_counts: dict[str, int],
     built_at: str,
     max_age_hours: int,
+    missing_inputs: list[dict[str, str]] | None = None,
 ) -> str:
     if not built_at:
         return "failed"
@@ -158,6 +159,8 @@ def _overall_status(
     if source_counts["failed"] or source_counts["partial"] or source_counts["stale"]:
         return "partial"
     block_statuses = _block_statuses_for_overall(payload)
+    if missing_inputs:
+        return "partial"
     if "failed" in block_statuses or "partial" in block_statuses or "stale" in block_statuses:
         return "partial"
     return "ok"
@@ -217,7 +220,7 @@ def _block_statuses_for_overall(payload: dict[str, Any]) -> list[str]:
         "methodology",
         "engine",
     )
-    return [_block_status(payload.get(key)) for key in keys if key in payload]
+    return [_block_status(payload.get(key)) for key in keys]
 
 
 def _screen_freshness(payload: dict[str, Any], overall_status: str) -> dict[str, dict[str, Any]]:

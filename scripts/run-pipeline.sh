@@ -20,6 +20,13 @@ KIND="${1:-premarket}"
 SCOPE="${2:-all}"
 LOG_DIR="$ROOT/logs"
 mkdir -p "$LOG_DIR"
+LOCK_DIR="$ROOT/.cache/pipeline.lock"
+
+if ! mkdir "$LOCK_DIR" 2>/dev/null; then
+  echo "Pipeline already running — lock exists at $LOCK_DIR"
+  exit 0
+fi
+trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
 
 STAMP="$(date -u +"%Y%m%dT%H%M%SZ")"
 LOG_FILE="$LOG_DIR/pipeline-${KIND}-${STAMP}.log"

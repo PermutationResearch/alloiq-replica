@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1] / "public"
 
 ROUTES = {
     "/": "index.html",
-    "/portfolio": "dashboard.html",
+    "/portfolio": "portfolio.html",
     "/ai-thesis-core": "ai-thesis-core.html",
     "/trade-os": "dashboard.html",
     "/dashboard": "dashboard.html",

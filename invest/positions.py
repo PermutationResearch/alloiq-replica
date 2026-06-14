@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
+from urllib.parse import urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 import yaml
@@ -78,6 +79,36 @@ def _load_feed_config() -> dict[str, Any]:
     return {}
 
 
+def _redacted_url(url: str) -> str:
+    parts = urlsplit(url)
+    netloc = parts.hostname or ""
+    if parts.port:
+        netloc = f"{netloc}:{parts.port}"
+    return urlunsplit((parts.scheme, netloc, parts.path, "", ""))
+
+
+def _allowed_http_hosts(http_cfg: dict[str, Any]) -> set[str]:
+    hosts = http_cfg.get("allowed_hosts") or []
+    return {str(host).lower().strip() for host in hosts if str(host).strip()}
+
+
+def _validate_http_url(url: str, *, token: str | None, http_cfg: dict[str, Any]) -> None:
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower()
+    if parts.scheme not in {"https", "http"} or not host:
+        raise ValueError("HTTP position feed URL must be an absolute http(s) URL")
+    local_hosts = {"localhost", "127.0.0.1", "::1"}
+    if token and parts.scheme != "https":
+        raise ValueError("Refusing to send a bearer token to a non-HTTPS position feed")
+    if token and host in local_hosts:
+        raise ValueError("Refusing to send a bearer token to a local position feed")
+    if parts.scheme == "http" and host not in local_hosts:
+        raise ValueError("Plain HTTP position feeds are only allowed for localhost development")
+    allowed = _allowed_http_hosts(http_cfg)
+    if allowed and host not in allowed:
+        raise ValueError(f"Position feed host {host!r} is not in http.allowed_hosts")
+
+
 def _from_gw_yaml() -> PortfolioSnapshot:
     weights = gw_weights()
     return PortfolioSnapshot(
@@ -135,23 +166,28 @@ def _from_http(cfg: dict[str, Any], normalize: bool) -> PortfolioSnapshot:
     if token_env == "ALLOIQ_POSITIONS_TOKEN":
         token_env = "THELMA_POSITIONS_TOKEN"
     token = os.environ.get(token_env)
+    _validate_http_url(url, token=token, http_cfg=http_cfg)
     if token:
         headers["Authorization"] = f"Bearer {token}"
+    redacted = _redacted_url(url)
     req = Request(url, headers=headers)
     timeout = int(http_cfg.get("timeout_seconds") or 30)
-    with urlopen(req, timeout=timeout) as resp:
-        payload = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except Exception as exc:
+        raise RuntimeError(f"HTTP position feed failed for {redacted}: {exc.__class__.__name__}") from exc
     rows = _rows_from_payload(payload)
     weights = _weights_from_rows(rows, normalize)
     if not weights:
-        raise ValueError(f"No positions parsed from HTTP feed {url}")
+        raise ValueError(f"No positions parsed from HTTP feed {redacted}")
     as_of = payload.get("as_of") if isinstance(payload, dict) else None
     return PortfolioSnapshot(
         weights=weights,
         source="http",
         as_of=str(as_of or datetime.now(timezone.utc).replace(microsecond=0).isoformat()),
         row_count=len(weights),
-        detail=f"{len(weights)} rows from {url}",
+        detail=f"{len(weights)} rows from {redacted}",
     )
 
 

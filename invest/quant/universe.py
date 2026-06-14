@@ -163,17 +163,17 @@ def build_quant_universe(
 
     mandatory: list[str] = []
     optional: list[str] = []
-    seen: set[str] = set()
+    seen_collect: set[str] = set()
 
     def add(target: list[str], sym: str | None) -> None:
         if not sym:
             return
         s = normalize_quant_symbol(sym)
-        if not s or s in seen:
+        if not s or s in seen_collect:
             return
         if not is_quant_eligible_symbol(s):
             return
-        seen.add(s)
+        seen_collect.add(s)
         target.append(s)
 
     for sym in sorted(gw.keys()):
@@ -193,12 +193,13 @@ def build_quant_universe(
         add(optional, sym)
 
     result = list(mandatory)
+    result_seen = set(result)
     cap = max_tickers if max_tickers and max_tickers > 0 else None
     for sym in optional:
         if cap is not None and len(result) >= cap:
             break
-        if sym not in seen:
-            seen.add(sym)
+        if sym not in result_seen:
+            result_seen.add(sym)
             result.append(sym)
 
     if cap is not None:

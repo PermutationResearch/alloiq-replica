@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from invest.config import DATA_DIR
+from invest.io import atomic_write_text
 
 ARTIFACT_ROOT = DATA_DIR / "artifacts"
 ARTIFACT_SCHEMA_VERSION = "2026-06-lane-artifacts-v1"
@@ -46,8 +47,8 @@ def write_lane_artifacts(payload: dict[str, Any], *, run_kind: str | None = None
         version_path = lane_dir / f"{stamp}.json"
         latest_path = lane_dir / "latest.json"
         text = json.dumps(artifact, indent=2, allow_nan=False) + "\n"
-        version_path.write_text(text)
-        latest_path.write_text(text)
+        atomic_write_text(version_path, text)
+        atomic_write_text(latest_path, text)
         manifest["lanes"][lane] = {
             "status": artifact["status"],
             "as_of": artifact["as_of"],
@@ -62,8 +63,8 @@ def write_lane_artifacts(payload: dict[str, Any], *, run_kind: str | None = None
 
     manifest["status"] = _manifest_status(manifest)
     report = build_artifact_run_report(manifest)
-    (ARTIFACT_ROOT / "manifest.json").write_text(json.dumps(manifest, indent=2, allow_nan=False) + "\n")
-    (ARTIFACT_ROOT / "run-report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    atomic_write_text(ARTIFACT_ROOT / "manifest.json", json.dumps(manifest, indent=2, allow_nan=False) + "\n")
+    atomic_write_text(ARTIFACT_ROOT / "run-report.json", json.dumps(report, indent=2, allow_nan=False) + "\n")
     return manifest
 
 
@@ -92,8 +93,8 @@ def write_single_lane_artifact(
     version_path = lane_dir / f"{stamp}.json"
     latest_path = lane_dir / "latest.json"
     text = json.dumps(artifact, indent=2, allow_nan=False) + "\n"
-    version_path.write_text(text)
-    latest_path.write_text(text)
+    atomic_write_text(version_path, text)
+    atomic_write_text(latest_path, text)
 
     manifest = load_artifact_manifest()
     if manifest.get("status") == "missing":
@@ -121,8 +122,8 @@ def write_single_lane_artifact(
     manifest["run_kind"] = run_kind or payload.get("session") or manifest.get("run_kind")
     manifest["status"] = _manifest_status(manifest)
     report = build_artifact_run_report(manifest)
-    (ARTIFACT_ROOT / "manifest.json").write_text(json.dumps(manifest, indent=2, allow_nan=False) + "\n")
-    (ARTIFACT_ROOT / "run-report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    atomic_write_text(ARTIFACT_ROOT / "manifest.json", json.dumps(manifest, indent=2, allow_nan=False) + "\n")
+    atomic_write_text(ARTIFACT_ROOT / "run-report.json", json.dumps(report, indent=2, allow_nan=False) + "\n")
     return artifact
 
 

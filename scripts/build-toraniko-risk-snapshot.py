@@ -5,13 +5,16 @@ from __future__ import annotations
 
 import json
 import math
-import pickle
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from invest.io import atomic_write_json  # noqa: E402
+
 INPUT = ROOT / "data" / "risk_model" / "toraniko" / "input.json"
 OUTPUT = ROOT / "data" / "risk_model" / "toraniko" / "latest.json"
 ETF_HOLDINGS = ROOT / "data" / "risk_model" / "etf_issuer_holdings" / "latest.json"
@@ -30,11 +33,11 @@ def _finite(value: Any, default: float | None = None) -> float | None:
 
 
 def _fundamental_info(symbol: str) -> dict[str, Any]:
-    path = ROOT / "data" / "fundamentals" / f"{symbol}.pkl"
+    path = ROOT / "data" / "fundamentals" / f"{symbol.upper()}.json"
     if not path.exists():
         return {}
     try:
-        obj = pickle.loads(path.read_bytes())
+        obj = json.loads(path.read_text())
     except Exception:
         return {}
     return obj.get("info") if isinstance(obj, dict) and isinstance(obj.get("info"), dict) else {}
@@ -112,7 +115,7 @@ def main() -> None:
         raise SystemExit(f"Missing {RISK_PYTHON}; create it with `uv venv --python /opt/homebrew/bin/python3.12 .venv-risk`.")
     INPUT.parent.mkdir(parents=True, exist_ok=True)
     payload = build_input()
-    INPUT.write_text(json.dumps(payload, indent=2))
+    atomic_write_json(INPUT, payload, indent=2)
     print(f"Wrote Toraniko input: {len(payload['rows'])} rows")
     subprocess.run([str(RISK_PYTHON), str(RUNNER), str(INPUT), str(OUTPUT)], check=True)
 

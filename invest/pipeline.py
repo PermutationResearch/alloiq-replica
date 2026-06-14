@@ -18,6 +18,7 @@ from invest.pipeline_artifacts import (
     write_lane_artifacts,
 )
 from invest.pipeline_lanes import run_flow_lane, run_prices_lane
+from invest.gw_sync import sync_gw_portfolio
 
 
 def run_pipeline(
@@ -107,6 +108,13 @@ def main() -> None:
         help="Compose and publish latest.json from latest healthy lane artifacts after the lane finishes.",
     )
 
+    sync = sub.add_parser("sync-gw", help="Sync config/gw_portfolio.yaml from a vetted latest.json source")
+    sync_source = sync.add_mutually_exclusive_group()
+    sync_source.add_argument("--url", default=None, help="HTTPS source URL for a Thelma latest.json payload.")
+    sync_source.add_argument("--from-file", default=None, help="Repo-local source latest.json file.")
+    sync.add_argument("--target", default=None, help="Output YAML path; defaults to config/gw_portfolio.yaml.")
+    sync.add_argument("--dry-run", action="store_true", help="Print the proposed YAML without writing it.")
+
     args = parser.parse_args()
     if args.command in (None, "pipeline"):
         run_pipeline(
@@ -138,6 +146,19 @@ def main() -> None:
             run_flow_lane(kind=args.kind)
         if args.compose:
             compose_latest_from_artifacts()
+        return
+
+    if args.command == "sync-gw":
+        from pathlib import Path
+
+        sync_kwargs: dict[str, Any] = {
+            "url": args.url,
+            "source_path": Path(args.from_file) if args.from_file else None,
+            "dry_run": args.dry_run,
+        }
+        if args.target:
+            sync_kwargs["target_path"] = Path(args.target)
+        sync_gw_portfolio(**sync_kwargs)
         return
 
     parser.error("unknown command")
