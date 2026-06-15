@@ -212,6 +212,44 @@ function pick(keys) {
   return out;
 }
 
+function slimManagerPosition(position) {
+  return {
+    symbol: position?.symbol,
+    issuer: position?.issuer,
+    fund_weight: position?.fund_weight,
+    portfolio_weight: position?.portfolio_weight,
+  };
+}
+
+function slimFocusManager(manager) {
+  return {
+    ...manager,
+    positions: undefined,
+    top_positions: (manager?.top_positions || []).slice(0, 5).map(slimManagerPosition),
+  };
+}
+
+function slimFocusGroup(group) {
+  return {
+    ...group,
+    managers: (group?.managers || []).map(slimFocusManager),
+  };
+}
+
+function managerViewPayload() {
+  const payload = pick(["manager_radar", "portfolio_benchmark"]);
+  const radar = payload.manager_radar || {};
+  payload.manager_radar = {
+    ...radar,
+    by_symbol: undefined,
+    focus_managers: radar.focus_manager_groups
+      ? undefined
+      : (radar.focus_managers || []).map(slimFocusManager),
+    focus_manager_groups: (radar.focus_manager_groups || []).map(slimFocusGroup),
+  };
+  return payload;
+}
+
 async function existingChunk(name) {
   try {
     return JSON.parse(await readFile(`${dataDir}/${name}.json`, "utf8"));
@@ -221,16 +259,17 @@ async function existingChunk(name) {
 }
 
 const chunks = {
-  "model-targets": pick(["model_targets", "research_alpha", "risk_model"]),
-  "research-alpha": pick(["research_alpha", "model_targets", "quant"]),
+  "model-targets": pick(["model_targets"]),
+  "risk-model": pick(["risk_model", "model_targets", "portfolio_construction"]),
+  "research-alpha": pick(["research_alpha"]),
   market: pick(["market_overview", "portfolio", "portfolio_benchmark", "risk_model", "macro", "carver"]),
   macro: pick(["macro", "carver", "market_overview"]),
-  quant: pick(["quant", "risk_model", "research_alpha", "commodity_cycle"]),
+  quant: pick(["quant"]),
   "commodity-cycle": pick(["commodity_cycle", "quant", "macro"]),
   engine: pick(["engine", "data_health", "audit", "methodology"]),
   audit: pick(["audit", "data_health", "engine"]),
   method: pick(["methodology", "engine", "data_health"]),
-  managers: pick(["manager_radar", "portfolio_benchmark", "research_alpha"]),
+  managers: managerViewPayload(),
   insiders:
     latest.insider_trading !== undefined
       ? pick(["insider_trading", "transactions"])

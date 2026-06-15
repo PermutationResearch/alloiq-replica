@@ -47,6 +47,7 @@ const VIEW_DATA_PATHS = {
   macro: "/data/macro.json",
   quant: "/data/quant.json",
   "commodity-cycle": "/data/commodity-cycle.json",
+  "risk-model": "/data/risk-model.json",
   engine: "/data/engine.json",
   audit: "/data/audit.json",
   method: "/data/method.json",
