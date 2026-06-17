@@ -250,6 +250,32 @@ function managerViewPayload() {
   return payload;
 }
 
+function slimRiskModel(block) {
+  if (!block || typeof block !== "object") return block;
+  const {
+    symbols,
+    factor_returns: factorReturns,
+    provider_snapshots: providerSnapshots,
+    ...rest
+  } = block;
+  void symbols;
+  void factorReturns;
+  void providerSnapshots;
+  return rest;
+}
+
+function riskModelViewPayload() {
+  const payload = pick(["risk_model", "model_targets", "portfolio_construction"]);
+  payload.risk_model = slimRiskModel(payload.risk_model);
+  return payload;
+}
+
+function slimRiskPayload(keys) {
+  const payload = pick(keys);
+  payload.risk_model = slimRiskModel(payload.risk_model);
+  return payload;
+}
+
 async function existingChunk(name) {
   try {
     return JSON.parse(await readFile(`${dataDir}/${name}.json`, "utf8"));
@@ -260,9 +286,9 @@ async function existingChunk(name) {
 
 const chunks = {
   "model-targets": pick(["model_targets"]),
-  "risk-model": pick(["risk_model", "model_targets", "portfolio_construction"]),
+  "risk-model": riskModelViewPayload(),
   "research-alpha": pick(["research_alpha"]),
-  market: pick(["market_overview", "portfolio", "portfolio_benchmark", "risk_model", "macro", "carver"]),
+  market: slimRiskPayload(["market_overview", "portfolio", "portfolio_benchmark", "risk_model", "macro", "carver"]),
   macro: pick(["macro", "carver", "market_overview"]),
   quant: pick(["quant"]),
   "commodity-cycle": pick(["commodity_cycle", "quant", "macro"]),
@@ -274,7 +300,7 @@ const chunks = {
     latest.insider_trading !== undefined
       ? pick(["insider_trading", "transactions"])
       : (await existingChunk("insiders")) || pick(["insider_trading", "transactions"]),
-  moves: pick(["portfolio_benchmark", "portfolio", "model_targets", "risk_model", "carver", "macro"]),
+  moves: slimRiskPayload(["portfolio_benchmark", "portfolio", "model_targets", "risk_model", "carver", "macro"]),
   calendar: pick(["calendars", "earnings_events", "weekly_research"]),
   earnings: pick(["earnings_events", "calendars", "news"]),
   research: pick(["weekly_research", "ideas", "news"]),

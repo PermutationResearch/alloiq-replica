@@ -10,31 +10,23 @@ init().catch((error) => {
 });
 
 async function init() {
-  const response = await fetch(`/data/brief.json?ts=${Date.now()}`, { cache: "no-store" });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  brief = await response.json();
+  const briefRequest = loadJson("/data/brief.json");
+  const modelTargetsRequest = loadJson("/data/model-targets.json");
+  brief = await briefRequest;
   payload = payloadShellFromBrief(brief);
-  renderBriefHome();
   wireHomeFlowNavigation();
-  scheduleHomeDataLoad();
-}
-
-function scheduleHomeDataLoad() {
-  const run = () => loadModelTargetsData().catch((error) => {
+  try {
+    payload = deepMerge(payload || {}, await modelTargetsRequest);
+  } catch (error) {
     console.error("Homepage model-target payload failed", error);
-  });
-  if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(run, { timeout: 1800 });
-  } else {
-    window.setTimeout(run, 900);
   }
+  render();
 }
 
-async function loadModelTargetsData() {
-  const response = await fetch(`/data/model-targets.json?ts=${Date.now()}`, { cache: "no-store" });
+async function loadJson(path) {
+  const response = await fetch(`${path}?ts=${Date.now()}`, { cache: "no-store" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  payload = deepMerge(payload || {}, await response.json());
-  render();
+  return response.json();
 }
 
 function payloadShellFromBrief(data = {}) {
@@ -93,31 +85,6 @@ function render() {
   renderBucketMix();
 }
 
-function renderBriefHome() {
-  const asOf = brief?.as_of || "";
-  document.title = asOf ? `THELMA - AI Markets Portfolio ${asOf}` : "THELMA - AI Markets Portfolio";
-  document.getElementById("homeDate").textContent = asOf ? `Snapshot ${asOf}` : "Public snapshot";
-  const stack = brief?.decision_stack || {};
-  const lead = stack.lead_trade || {};
-  document.getElementById("homeSnapshot").textContent = stack.action_count == null ? "Brief" : `${stack.action_count} actions`;
-  const snapshot = document.querySelector("#homeSnapshot + small");
-  if (snapshot) {
-    snapshot.textContent = lead.symbol ? `Lead trade: ${lead.symbol} ${tradeLabel(lead)}` : "Current operating brief";
-  }
-  const performance = document.getElementById("homePerformance");
-  const performanceDetail = document.getElementById("homePerformanceDetail");
-  const threeMonth = horizonFor("3M") || (stack.horizon_returns || [])[0];
-  if (performance) performance.textContent = threeMonth ? formatPct(threeMonth.portfolio_return) : "Brief";
-  if (performanceDetail) performanceDetail.textContent = threeMonth ? `${threeMonth.label || "3M"} current-weight proxy` : "Model data loading";
-  const topTrade = document.getElementById("homeTopTrade");
-  const topTradeDetail = document.getElementById("homeTopTradeDetail");
-  if (topTrade) topTrade.textContent = lead.symbol ? lead.symbol : "Loading";
-  if (topTradeDetail) topTradeDetail.textContent = lead.symbol ? tradeLabel(lead) : "Model targets loading";
-  renderFreshness();
-  document.getElementById("homeTopWeights").innerHTML = empty("Model weights loading.");
-  document.getElementById("homeBucketMix").innerHTML = empty("Thesis mix loading.");
-}
-
 function renderSnapshot() {
   const symbols = sortedModelSymbols();
   const top = symbols[0];
@@ -134,9 +101,12 @@ function renderPerformance() {
   const title = document.getElementById("homePerformance");
   const detail = document.getElementById("homePerformanceDetail");
   if (!title || !detail) return;
+  const benchmarkReturn = horizonFor("3M") || horizonFor("YTD") || (payload.portfolio_benchmark?.horizon_returns || [])[0];
   if (attribution.actual_return_pct == null) {
-    title.textContent = "n/a";
-    detail.textContent = "No model-book attribution in this snapshot.";
+    title.textContent = benchmarkReturn ? formatPct(benchmarkReturn.portfolio_return) : "n/a";
+    detail.textContent = benchmarkReturn
+      ? `${benchmarkReturn.label || benchmarkReturn.key || "Latest"} current-weight proxy`
+      : "No return attribution in this snapshot.";
     return;
   }
   title.textContent = `${attribution.horizon_label || attribution.horizon || "Model"} ${formatPct(attribution.actual_return_pct)}`;
@@ -148,20 +118,17 @@ function renderPerformance() {
 }
 
 function renderTopTrade() {
-  const trade = sortedModelSymbols()[0];
+  const trade = (payload.portfolio_benchmark?.action_queue || [])[0];
   const title = document.getElementById("homeTopTrade");
   const detail = document.getElementById("homeTopTradeDetail");
   if (!trade) {
-    title.textContent = "No target";
-    detail.textContent = "No model weight in the current feed.";
+    const target = sortedModelSymbols()[0];
+    title.textContent = target ? `${target.symbol} ${formatWeight(target.weight)}` : "No target";
+    detail.textContent = target ? "Largest model weight" : "No model weight in the current feed.";
     return;
   }
-  title.textContent = `${trade.symbol} ${formatWeight(trade.weight)}`;
-  detail.textContent = [
-    "model target",
-    trade.optimized_weight == null ? "" : `risk-opt ${formatWeight(trade.optimized_weight)}`,
-    `${trade.signal_family_count || 0} signals`,
-  ].filter(Boolean).join(" | ");
+  title.textContent = trade.symbol || "Trade";
+  detail.textContent = tradeLabel(trade);
 }
 
 function renderFreshness() {
