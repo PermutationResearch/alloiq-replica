@@ -1038,23 +1038,44 @@ function renderPremiumLockedView(viewId) {
     <section class="premium-lock-shell" aria-labelledby="${escapeAttribute(viewId)}PremiumTitle">
       <div class="premium-lock-stage">
         <div class="premium-preview" aria-hidden="true">
-          <div class="premium-preview-head">
-            <span>${escapeHtml(feature.label)}</span>
-            <strong>Preview locked</strong>
+          <div class="premium-preview-toolbar">
+            <span>Preview locked</span>
+            <strong>${escapeHtml(feature.label)}</strong>
+            <em>Demo data</em>
           </div>
-          <div class="premium-preview-card wide">
-            <span></span>
-            <b></b>
-            <i></i>
+          <div class="premium-preview-hero">
+            <div>
+              <strong>${escapeHtml(feature.label)}</strong>
+              <span>Demo workspace / delayed public shell</span>
+              <div class="premium-preview-pills">
+                <i>12 symbols</i><i>4 signals</i><i>sample mode</i>
+              </div>
+            </div>
+            <b>73</b>
+          </div>
+          <div class="premium-preview-metrics">
+            <div><strong>17</strong><span>Signals</span><i></i></div>
+            <div><strong>100</strong><span>Coverage</span><i></i></div>
+            <div><strong>80</strong><span>Quality</span><i></i></div>
+            <div><strong>88</strong><span>Timing</span><i></i></div>
           </div>
           <div class="premium-preview-grid">
-            <div class="premium-preview-card"><b></b><span></span><i></i></div>
-            <div class="premium-preview-card"><b></b><span></span><i></i></div>
-            <div class="premium-preview-card"><b></b><span></span><i></i></div>
+            <div class="premium-preview-card">
+              <strong>Top priority</strong>
+              <span>Demo signal requires review before sizing.</span>
+              <i></i>
+            </div>
+            <div class="premium-preview-card">
+              <strong>Risk marker</strong>
+              <span>Sample catalyst window and exposure cap.</span>
+              <i></i>
+            </div>
           </div>
           <div class="premium-preview-table">
-            <span></span><span></span><span></span>
-            <span></span><span></span><span></span>
+            <div><b>Symbol</b><b>Signal</b><b>Status</b><b>Weight</b></div>
+            <div><span>AAAA</span><span>Demo flow</span><span>Locked</span><span>0.0%</span></div>
+            <div><span>BBBB</span><span>Demo filing</span><span>Locked</span><span>0.0%</span></div>
+            <div><span>CCCC</span><span>Demo catalyst</span><span>Locked</span><span>0.0%</span></div>
           </div>
         </div>
 

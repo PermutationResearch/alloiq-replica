@@ -54,23 +54,44 @@ function renderLockedCore() {
       <section class="premium-lock-shell" aria-labelledby="corePremiumTitle">
         <div class="premium-lock-stage">
           <div class="premium-preview" aria-hidden="true">
-            <div class="premium-preview-head">
-              <span>AI Thesis Core</span>
-              <strong>Preview locked</strong>
+            <div class="premium-preview-toolbar">
+              <span>Preview locked</span>
+              <strong>AI Thesis Core</strong>
+              <em>Demo data</em>
             </div>
-            <div class="premium-preview-card wide">
-              <span></span>
-              <b></b>
-              <i></i>
+            <div class="premium-preview-hero">
+              <div>
+                <strong>AI Thesis Core Positions</strong>
+                <span>Demo manager overlap / delayed public shell</span>
+                <div class="premium-preview-pills">
+                  <i>3 managers</i><i>sample rows</i><i>locked filings</i>
+                </div>
+              </div>
+              <b>73</b>
+            </div>
+            <div class="premium-preview-metrics">
+              <div><strong>17</strong><span>Positions</span><i></i></div>
+              <div><strong>100</strong><span>Coverage</span><i></i></div>
+              <div><strong>80</strong><span>Overlap</span><i></i></div>
+              <div><strong>88</strong><span>Quality</span><i></i></div>
             </div>
             <div class="premium-preview-grid">
-              <div class="premium-preview-card"><b></b><span></span><i></i></div>
-              <div class="premium-preview-card"><b></b><span></span><i></i></div>
-              <div class="premium-preview-card"><b></b><span></span><i></i></div>
+              <div class="premium-preview-card">
+                <strong>Shared position</strong>
+                <span>Sample manager overlap requires Pro access.</span>
+                <i></i>
+              </div>
+              <div class="premium-preview-card">
+                <strong>Portfolio context</strong>
+                <span>Demo weight and thesis bucket preview.</span>
+                <i></i>
+              </div>
             </div>
             <div class="premium-preview-table">
-              <span></span><span></span><span></span>
-              <span></span><span></span><span></span>
+              <div><b>Symbol</b><b>Manager</b><b>Status</b><b>Weight</b></div>
+              <div><span>AAAA</span><span>Demo Fund</span><span>Locked</span><span>0.0%</span></div>
+              <div><span>BBBB</span><span>Demo Fund</span><span>Locked</span><span>0.0%</span></div>
+              <div><span>CCCC</span><span>Demo Fund</span><span>Locked</span><span>0.0%</span></div>
             </div>
           </div>
 
@@ -93,18 +114,22 @@ function renderLockedCore() {
           </div>
         </div>
 
-        <aside class="premium-offer-card" aria-label="THELMA Pro offer">
-          <span class="premium-offer-kicker">THELMA PRO</span>
-          <p class="premium-offer-copy">Unlock full manager filings, thesis overlap, flow, earnings, quant, and commodity-cycle intelligence.</p>
-          <div class="premium-price-row">
-            <strong>$149</strong>
-            <span>/mo</span>
+        <aside class="premium-offer-card core-offer-band" aria-label="THELMA Pro offer">
+          <div class="core-offer-copyblock">
+            <span class="premium-offer-kicker">THELMA PRO</span>
+            <p class="premium-offer-copy">Unlock full manager filings, thesis overlap, flow, earnings, quant, and commodity-cycle intelligence.</p>
           </div>
-          <span class="premium-price-note">Early access pricing. Cancel anytime.</span>
-          <a class="premium-offer-button" href="mailto:hello@thelma.finance?subject=THELMA%20Pro%20access">
-            Unlock Pro Access
-            <span aria-hidden="true">-&gt;</span>
-          </a>
+          <div class="core-offer-priceblock">
+            <div class="premium-price-row">
+              <strong>$149</strong>
+              <span>/mo</span>
+            </div>
+            <span class="premium-price-note">Early access pricing. Cancel anytime.</span>
+            <a class="premium-offer-button" href="mailto:hello@thelma.finance?subject=THELMA%20Pro%20access">
+              Unlock Pro Access
+              <span aria-hidden="true">-&gt;</span>
+            </a>
+          </div>
           <div class="premium-benefits">
             <span>Full 13F manager filings</span>
             <span>AI Thesis Core overlap</span>
@@ -119,8 +144,12 @@ function renderLockedCore() {
   }
   const overlap = document.getElementById("coreOverlapList");
   if (overlap) overlap.innerHTML = "";
+  document.querySelector(".core-overlap-panel")?.setAttribute("hidden", "");
   const managerList = document.getElementById("coreManagerList");
-  if (managerList) managerList.innerHTML = "";
+  if (managerList) {
+    managerList.innerHTML = "";
+    managerList.hidden = true;
+  }
 }
 
 function render() {
