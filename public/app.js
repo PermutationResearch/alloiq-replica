@@ -989,6 +989,10 @@ function renderContent() {
   scheduleActiveViewRender(activeViewId());
 }
 
+function markAppReady() {
+  document.body.classList.remove("app-booting");
+}
+
 function activeViewId() {
   return document.querySelector(".view.active")?.id || viewFromHash() || "dashboard";
 }
@@ -998,6 +1002,7 @@ function renderActiveView(viewId = activeViewId()) {
   resetEvidenceRecords();
   if (isPremiumLockedView(viewId)) {
     renderPremiumLockedView(viewId);
+    markAppReady();
     return;
   }
   const renderers = {
@@ -1025,9 +1030,11 @@ function renderActiveView(viewId = activeViewId()) {
   if (viewId === "dashboard") {
     renderDashboard();
     renderPortfolioContext();
+    markAppReady();
     return;
   }
   (renderers[viewId] || renderDashboard)();
+  markAppReady();
 }
 
 function renderPremiumLockedView(viewId) {
@@ -7910,5 +7917,6 @@ function escapeAttribute(value) {
 }
 
 init().catch((error) => {
+  markAppReady();
   document.querySelector(".content").innerHTML = `<div class="empty">THELMA failed to load: ${escapeHtml(error.message)}</div>`;
 });

@@ -219,6 +219,26 @@ body {
   transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
+body.home-frontpage,
+body.home-frontpage button,
+body.home-frontpage input,
+body.home-frontpage textarea,
+body.home-frontpage select {
+  font-family:
+    "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+}
+
+body.home-frontpage h1,
+body.home-frontpage h2,
+body.home-frontpage h3,
+body.home-frontpage .home-hero h1,
+body.home-frontpage .home-section h2 {
+  font-family:
+    "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+}
+
 body.page-leaving {
   opacity: 0;
   transform: translateY(6px);
@@ -614,6 +634,13 @@ body.rail-collapsed .rail {
   grid-row: 1;
   min-width: 0;
   padding: clamp(18px, 3vw, 36px);
+}
+
+body.app-booting .content,
+body.app-booting #reportDate,
+body.app-booting #refreshStatus {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .command-bar {
