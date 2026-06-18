@@ -14,7 +14,20 @@ for (const file of required) {
   await access(file);
 }
 
-const latest = JSON.parse(await readFile("data/latest.json", "utf8"));
+async function readJsonFromFirstAvailable(paths) {
+  const misses = [];
+  for (const path of paths) {
+    try {
+      return JSON.parse(await readFile(path, "utf8"));
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+      misses.push(path);
+    }
+  }
+  throw new Error(`Missing required JSON file. Tried: ${misses.join(", ")}`);
+}
+
+const latest = await readJsonFromFirstAvailable(["data/latest.json", "public/data/latest.json"]);
 const dataDir = "public/data";
 const FLOW_PORTFOLIO_NAME = "Flow + Signals Portfolio";
 const BEST_PERFORMING_NAME = "Best Performing";
