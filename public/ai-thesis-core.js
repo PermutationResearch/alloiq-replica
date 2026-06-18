@@ -44,7 +44,7 @@ function renderLockedCore() {
   const actions = document.querySelector(".portfolio-hero-actions");
   if (actions) {
     actions.innerHTML = `
-      <a class="primary-button" href="mailto:hello@thelma.finance?subject=THELMA%20Pro%20access">Request Pro access</a>
+      <a class="primary-button" href="mailto:info@gestionvelora.com?subject=THELMA%20Pro%20access">Request Pro access</a>
       <a class="secondary-button" href="/portfolio">Portfolio</a>
     `;
   }
@@ -107,7 +107,7 @@ function renderLockedCore() {
               <span>Three-fund overlap map</span>
               <span>Current portfolio overlap context</span>
             </div>
-            <a class="premium-lock-button" href="mailto:hello@thelma.finance?subject=THELMA%20Pro%20access">
+            <a class="premium-lock-button" href="mailto:info@gestionvelora.com?subject=THELMA%20Pro%20access">
               Request Pro Access
               <span aria-hidden="true">-&gt;</span>
             </a>
@@ -125,7 +125,7 @@ function renderLockedCore() {
               <span>/mo</span>
             </div>
             <span class="premium-price-note">Early access pricing. Cancel anytime.</span>
-            <a class="premium-offer-button" href="mailto:hello@thelma.finance?subject=THELMA%20Pro%20access">
+            <a class="premium-offer-button" href="mailto:info@gestionvelora.com?subject=THELMA%20Pro%20access">
               Unlock Pro Access
               <span aria-hidden="true">-&gt;</span>
             </a>

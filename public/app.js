@@ -1089,7 +1089,7 @@ function renderPremiumLockedView(viewId) {
           <div class="premium-lock-list">
             ${feature.bullets.map((item) => `<span>${escapeHtml(item)}</span>`).join("")}
           </div>
-          <a class="premium-lock-button" href="mailto:hello@thelma.finance?subject=THELMA%20Pro%20access">
+          <a class="premium-lock-button" href="mailto:info@gestionvelora.com?subject=THELMA%20Pro%20access">
             Request Pro Access
             <span aria-hidden="true">-&gt;</span>
           </a>
@@ -1104,7 +1104,7 @@ function renderPremiumLockedView(viewId) {
           <span>/mo</span>
         </div>
         <span class="premium-price-note">Early access pricing. Cancel anytime.</span>
-        <a class="premium-offer-button" href="mailto:hello@thelma.finance?subject=THELMA%20Pro%20access">
+        <a class="premium-offer-button" href="mailto:info@gestionvelora.com?subject=THELMA%20Pro%20access">
           Unlock Pro Access
           <span aria-hidden="true">-&gt;</span>
         </a>

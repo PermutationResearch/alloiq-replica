@@ -1,6 +1,6 @@
 (function () {
   const endpoint = "/api/pro-access";
-  const fallbackEmail = "hello@thelma.finance";
+  const fallbackEmail = "info@gestionvelora.com";
   const subject = "THELMA Pro access";
   const storageKey = "thelma-pro-access-lead";
 
@@ -102,6 +102,7 @@
     const data = Object.fromEntries(new FormData(form).entries());
     data.path = window.location.pathname + window.location.hash;
     data.source = "public-paywall";
+    data.to = fallbackEmail;
     status.textContent = "Sending request...";
     button.disabled = true;
     try {
@@ -112,7 +113,7 @@
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       window.localStorage.setItem(storageKey, JSON.stringify({ email: data.email, createdAt: new Date().toISOString() }));
-      status.textContent = "Request sent. We will follow up with access details.";
+      status.textContent = `Request sent to ${fallbackEmail}. We will follow up with access details.`;
       form.reset();
     } catch (error) {
       const emailHref = `mailto:${fallbackEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
@@ -120,7 +121,9 @@
       )}`;
       const emailLink = form.querySelector(".pro-access-email");
       emailLink.href = emailHref;
-      status.textContent = "Online intake is not connected yet. Use the email link below for now.";
+      emailLink.textContent = `Open email to ${fallbackEmail}`;
+      status.textContent = `Opening an email draft to ${fallbackEmail}. Send it from your email app to finish the request.`;
+      window.location.href = emailHref;
     } finally {
       button.disabled = false;
     }
