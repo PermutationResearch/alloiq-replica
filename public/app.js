@@ -33,6 +33,57 @@ const state = {
   resizeRenderToken: 0,
 };
 
+const ACCESS_TIERS = {
+  FREE: "free",
+  PRO: "pro",
+  INTERNAL: "internal",
+};
+const PREMIUM_VIEWS = {
+  flow: {
+    label: "Flow Intelligence",
+    requiredTier: ACCESS_TIERS.PRO,
+    deck: "FINRA TRF/DPI flow, buy/sell pressure, and thematic off-exchange signals.",
+    bullets: ["Market-wide pressure tape", "Symbol-level buy/sell diagnostics", "Theme and watchlist flow reads"],
+  },
+  "flow-portfolio": {
+    label: "Flow Portfolio",
+    requiredTier: ACCESS_TIERS.PRO,
+    deck: "Flow-built allocation, pressure horizons, and comparison versus the current book.",
+    bullets: ["Flow-selected position stack", "Current book comparison", "Pressure horizon attribution"],
+  },
+  managers: {
+    label: "13F Manager Radar",
+    requiredTier: ACCESS_TIERS.PRO,
+    deck: "Full focus-manager filings, consensus ownership, and 13F filing calendar.",
+    bullets: ["Focus-manager holdings", "Consensus ownership ranks", "Filing status and deadlines"],
+  },
+  earnings: {
+    label: "Earnings Intelligence",
+    requiredTier: ACCESS_TIERS.PRO,
+    deck: "Upcoming earnings markers and portfolio-specific event context.",
+    bullets: ["Portfolio earnings queue", "Confirmed/estimated event tags", "Catalyst context"],
+  },
+  quant: {
+    label: "Quant Analysis",
+    requiredTier: ACCESS_TIERS.PRO,
+    deck: "Portfolio factor quality, residual return diagnostics, and quantitative signal attribution.",
+    bullets: ["Factor quality diagnostics", "Residual return attribution", "Carver sizing context"],
+  },
+  "commodity-cycle": {
+    label: "Commodity Cycle",
+    requiredTier: ACCESS_TIERS.PRO,
+    deck: "Commodity cycle regime, energy/materials screens, and macro-linked portfolio timing context.",
+    bullets: ["Cycle regime dashboard", "Energy and materials screens", "Macro timing overlays"],
+  },
+  calendar: {
+    label: "Filing & Earnings Calendar",
+    requiredTier: ACCESS_TIERS.PRO,
+    deck: "13F filing deadlines and earnings markers in one operating calendar.",
+    bullets: ["13F manager filing status", "Upcoming earnings dates", "Research calendar overlays"],
+  },
+};
+const PAID_TIERS = new Set([ACCESS_TIERS.PRO, ACCESS_TIERS.INTERNAL]);
+
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 const FLOW_PENNY_MAX_PRICE = 5;
 const FLOW_MAJOR_MIN_VOLUME = 10_000_000;
@@ -412,8 +463,26 @@ function isFlowView(viewId) {
   return viewId === "flow" || viewId === "flow-portfolio";
 }
 
+function accessTier() {
+  return String(
+    state.manifest?.access?.tier
+    || state.payload?.access?.tier
+    || state.flowPayload?.access?.tier
+    || ACCESS_TIERS.FREE
+  ).toLowerCase();
+}
+
+function hasPremiumAccess(viewId) {
+  if (!PREMIUM_VIEWS[viewId]) return true;
+  return PAID_TIERS.has(accessTier());
+}
+
+function isPremiumLockedView(viewId) {
+  return Boolean(PREMIUM_VIEWS[viewId] && !hasPremiumAccess(viewId));
+}
+
 function canRenderView(viewId) {
-  return Boolean(state.payload || (isFlowView(viewId) && state.flowPayload));
+  return Boolean(isPremiumLockedView(viewId) || state.payload || (isFlowView(viewId) && state.flowPayload));
 }
 
 function flowPayloadSource() {
@@ -560,6 +629,7 @@ function viewDataPath(viewId) {
 }
 
 async function ensureViewData(viewId, { silent = false } = {}) {
+  if (isPremiumLockedView(viewId)) return Promise.resolve(state.payload || payloadShellFromBrief());
   if (state.fullPayloadLoaded) return state.payload;
   if (isFlowView(viewId)) return ensureFlowData({ silent });
   const path = viewDataPath(viewId);
@@ -633,6 +703,10 @@ function activateView(viewId, { updateHash = false } = {}) {
   if (updateHash) {
     const query = window.location.search || "";
     window.history.replaceState(null, "", `${window.location.pathname}${query}#${viewId}`);
+  }
+  if (isPremiumLockedView(viewId)) {
+    scheduleActiveViewRender(viewId);
+    return;
   }
   if (!state.payload) {
     if (isFlowView(viewId)) {
@@ -922,6 +996,10 @@ function activeViewId() {
 function renderActiveView(viewId = activeViewId()) {
   if (!canRenderView(viewId)) return;
   resetEvidenceRecords();
+  if (isPremiumLockedView(viewId)) {
+    renderPremiumLockedView(viewId);
+    return;
+  }
   const renderers = {
     dashboard: renderDashboard,
     moves: renderMoves,
@@ -950,6 +1028,76 @@ function renderActiveView(viewId = activeViewId()) {
     return;
   }
   (renderers[viewId] || renderDashboard)();
+}
+
+function renderPremiumLockedView(viewId) {
+  const view = document.getElementById(viewId);
+  const feature = PREMIUM_VIEWS[viewId];
+  if (!view || !feature) return;
+  view.innerHTML = `
+    <section class="premium-lock-shell" aria-labelledby="${escapeAttribute(viewId)}PremiumTitle">
+      <div class="premium-lock-stage">
+        <div class="premium-preview" aria-hidden="true">
+          <div class="premium-preview-head">
+            <span>${escapeHtml(feature.label)}</span>
+            <strong>Preview locked</strong>
+          </div>
+          <div class="premium-preview-card wide">
+            <span></span>
+            <b></b>
+            <i></i>
+          </div>
+          <div class="premium-preview-grid">
+            <div class="premium-preview-card"><b></b><span></span><i></i></div>
+            <div class="premium-preview-card"><b></b><span></span><i></i></div>
+            <div class="premium-preview-card"><b></b><span></span><i></i></div>
+          </div>
+          <div class="premium-preview-table">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="premium-lock-modal">
+          <div class="premium-lock-label">
+            <span class="premium-lock-icon" aria-hidden="true"></span>
+            <span>PRO ACCESS REQUIRED</span>
+          </div>
+          <h2 id="${escapeAttribute(viewId)}PremiumTitle">${escapeHtml(feature.label)} is behind THELMA Pro.</h2>
+          <p>DUE TO DATA LICENSING AND SIGNAL-ABUSE PREVENTION, FULL ${escapeHtml(feature.label).toUpperCase()} CONTEXT IS FOR PRO USERS ONLY.</p>
+          <div class="premium-lock-list">
+            ${feature.bullets.map((item) => `<span>${escapeHtml(item)}</span>`).join("")}
+          </div>
+          <a class="premium-lock-button" href="mailto:hello@thelma.finance?subject=THELMA%20Pro%20access">
+            Request Pro Access
+            <span aria-hidden="true">-&gt;</span>
+          </a>
+        </div>
+      </div>
+
+      <aside class="premium-offer-card" aria-label="THELMA Pro offer">
+        <span class="premium-offer-kicker">THELMA PRO</span>
+        <p class="premium-offer-copy">Unlock live premium intelligence across flow, managers, earnings, quant, and commodity cycle workspaces.</p>
+        <div class="premium-price-row">
+          <strong>$149</strong>
+          <span>/mo</span>
+        </div>
+        <span class="premium-price-note">Early access pricing. Cancel anytime.</span>
+        <a class="premium-offer-button" href="mailto:hello@thelma.finance?subject=THELMA%20Pro%20access">
+          Unlock Pro Access
+          <span aria-hidden="true">-&gt;</span>
+        </a>
+        <div class="premium-benefits">
+          <span>Live Flow Intelligence</span>
+          <span>Flow Portfolio comparison</span>
+          <span>13F manager filings</span>
+          <span>Earnings intelligence</span>
+          <span>Quant Analysis</span>
+          <span>Commodity Cycle</span>
+        </div>
+      </aside>
+    </section>
+  `;
 }
 
 function updateRefreshStatus() {

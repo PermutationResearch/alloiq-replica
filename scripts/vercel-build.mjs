@@ -14,11 +14,52 @@ for (const file of required) {
   await access(file);
 }
 
-const latest = JSON.parse(await readFile("public/data/latest.json", "utf8"));
+const latest = JSON.parse(await readFile("data/latest.json", "utf8"));
 const dataDir = "public/data";
 const FLOW_PORTFOLIO_NAME = "Flow + Signals Portfolio";
 const BEST_PERFORMING_NAME = "Best Performing";
 const MAX_VIEW_CHUNK_BYTES = Number(process.env.THELMA_MAX_VIEW_CHUNK_BYTES || 2_000_000);
+const ACCESS_TIER = (process.env.THELMA_PUBLIC_ACCESS_TIER || "free").toLowerCase();
+const PAID_ACCESS_TIERS = new Set(["pro", "internal"]);
+const HAS_PAID_ACCESS = PAID_ACCESS_TIERS.has(ACCESS_TIER);
+const PREMIUM_FEATURES = {
+  flow: {
+    key: "flow",
+    label: "Flow Intelligence",
+    tier: "pro",
+    teaser: "FINRA TRF/DPI flow dashboard, buy/sell pressure, and thematic off-exchange signals.",
+  },
+  flowPortfolio: {
+    key: "flow-portfolio",
+    label: "Flow Portfolio",
+    tier: "pro",
+    teaser: "Flow-built allocation, pressure horizons, and comparison versus the current book.",
+  },
+  managers: {
+    key: "managers",
+    label: "13F Manager Radar",
+    tier: "pro",
+    teaser: "Full manager filing status, focus-manager holdings, consensus ownership, and 13F filing calendar.",
+  },
+  earnings: {
+    key: "earnings",
+    label: "Earnings Intelligence",
+    tier: "pro",
+    teaser: "Upcoming earnings markers, filing-derived events, and analysis context for portfolio names.",
+  },
+  quant: {
+    key: "quant",
+    label: "Quant Analysis",
+    tier: "pro",
+    teaser: "Portfolio factor quality, residual return diagnostics, and quantitative signal attribution.",
+  },
+  commodityCycle: {
+    key: "commodity-cycle",
+    label: "Commodity Cycle",
+    tier: "pro",
+    teaser: "Commodity cycle regime, energy/materials screens, and macro-linked portfolio timing context.",
+  },
+};
 const REQUIRED_BLOCKS = [
   "portfolio",
   "portfolio_benchmark",
@@ -194,7 +235,173 @@ function enrichMarketOverviewWithFlow(payload) {
   };
 }
 
-enrichMarketOverviewWithFlow(latest);
+if (HAS_PAID_ACCESS) {
+  enrichMarketOverviewWithFlow(latest);
+}
+
+function cloneJson(value) {
+  return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+}
+
+function lockedFeature(feature, meta = {}) {
+  return {
+    status: "locked",
+    access_tier: ACCESS_TIER,
+    required_tier: feature.tier,
+    feature: feature.key,
+    label: feature.label,
+    teaser: feature.teaser,
+    ...meta,
+  };
+}
+
+function stripFlowStrategy(market) {
+  if (!market || typeof market !== "object") return market;
+  const out = scrubFlowStrategyRows(cloneJson(market));
+  if (out.strategies) delete out.strategies[FLOW_PORTFOLIO_NAME];
+  if (out.risk_by_strategy) delete out.risk_by_strategy[FLOW_PORTFOLIO_NAME];
+  if (Array.isArray(out.portfolio_names)) {
+    out.portfolio_names = out.portfolio_names.filter((name) => name !== FLOW_PORTFOLIO_NAME);
+  }
+  if (out.highlighted_strategy === FLOW_PORTFOLIO_NAME) {
+    out.highlighted_strategy = out.portfolio_names?.[0] || BEST_PERFORMING_NAME;
+  }
+  return out;
+}
+
+function scrubFlowStrategyRows(value) {
+  if (Array.isArray(value)) {
+    return value
+      .filter((item) => item?.name !== FLOW_PORTFOLIO_NAME && item?.strategy !== FLOW_PORTFOLIO_NAME)
+      .map(scrubFlowStrategyRows);
+  }
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([key, row]) => (
+        key !== FLOW_PORTFOLIO_NAME
+        && row?.name !== FLOW_PORTFOLIO_NAME
+        && row?.strategy !== FLOW_PORTFOLIO_NAME
+      ))
+      .map(([key, row]) => [key, scrubFlowStrategyRows(row)])
+  );
+}
+
+function publicMarketOverview() {
+  return HAS_PAID_ACCESS ? latest.market_overview : stripFlowStrategy(latest.market_overview);
+}
+
+function flowTeaserPayload() {
+  if (HAS_PAID_ACCESS) return pick(["institutional_flow", "flow_signal_portfolio"]);
+  const flow = latest.institutional_flow || {};
+  const portfolio = latest.flow_signal_portfolio || {};
+  return {
+    ...pick([]),
+    access: {
+      tier: ACCESS_TIER,
+      premium_features: [PREMIUM_FEATURES.flow, PREMIUM_FEATURES.flowPortfolio],
+    },
+    institutional_flow: lockedFeature(PREMIUM_FEATURES.flow, {
+      as_of: flow.as_of || latest.as_of,
+      period_start: flow.period_start,
+      period_end: flow.period_end,
+      period_days: flow.period_days,
+    }),
+    flow_signal_portfolio: lockedFeature(PREMIUM_FEATURES.flowPortfolio, {
+      as_of: portfolio.as_of || latest.as_of,
+      candidate_count: portfolio.candidate_count,
+      position_count: portfolio.position_count,
+      selection_note: portfolio.selection_note,
+    }),
+  };
+}
+
+function managersTeaserPayload() {
+  if (HAS_PAID_ACCESS) return managerViewPayload();
+  const radar = latest.manager_radar || {};
+  const filings = latest.calendars?.filings_13f || {};
+  return {
+    ...pick(["portfolio_benchmark"]),
+    manager_radar: lockedFeature(PREMIUM_FEATURES.managers, {
+      manager_count: radar.manager_count,
+      stored_latest_count: radar.stored_latest_count,
+      consensus_preview_count: (radar.top_consensus || []).length,
+    }),
+    calendars: {
+      filings_13f: lockedFeature(PREMIUM_FEATURES.managers, {
+        manager_count: filings.manager_count,
+        filed_count: filings.filed_count,
+        next_deadline: filings.next_deadline,
+      }),
+    },
+  };
+}
+
+function earningsTeaserPayload() {
+  if (HAS_PAID_ACCESS) return pick(["earnings_events", "calendars", "news"]);
+  const events = latest.earnings_events || [];
+  return {
+    ...pick(["news"]),
+    earnings_events: lockedFeature(PREMIUM_FEATURES.earnings, {
+      event_count: events.length,
+      next_event_date: events[0]?.event_date || null,
+      next_symbol: events[0]?.symbol || null,
+    }),
+    calendars: {
+      earnings: lockedFeature(PREMIUM_FEATURES.earnings, {
+        event_count: latest.calendars?.earnings?.length || events.length,
+      }),
+    },
+  };
+}
+
+function quantTeaserPayload() {
+  if (HAS_PAID_ACCESS) return pick(["quant"]);
+  const factors = latest.quant?.factor_quality || latest.quant?.factors || [];
+  return {
+    ...pick([]),
+    quant: lockedFeature(PREMIUM_FEATURES.quant, {
+      factor_count: Array.isArray(factors) ? factors.length : 0,
+      has_risk_model: Boolean(latest.risk_model),
+      has_carver_context: Boolean(latest.carver),
+    }),
+  };
+}
+
+function commodityCycleTeaserPayload() {
+  if (HAS_PAID_ACCESS) return pick(["commodity_cycle", "quant", "macro"]);
+  const cycle = latest.commodity_cycle || {};
+  return {
+    ...pick([]),
+    commodity_cycle: lockedFeature(PREMIUM_FEATURES.commodityCycle, {
+      regime: cycle.regime || cycle.current_regime || null,
+      screen_count: Array.isArray(cycle.screens) ? cycle.screens.length : 0,
+      has_macro_context: Boolean(latest.macro),
+    }),
+  };
+}
+
+function publicLatestPayload() {
+  if (HAS_PAID_ACCESS) return latest;
+  const payload = cloneJson(latest);
+  delete payload.institutional_flow;
+  delete payload.flow_signal_portfolio;
+  delete payload.manager_radar;
+  delete payload.earnings_events;
+  delete payload.quant;
+  delete payload.commodity_cycle;
+  delete payload.carver;
+  if (payload.calendars) {
+    delete payload.calendars.earnings;
+    delete payload.calendars.filings_13f;
+  }
+  payload.market_overview = stripFlowStrategy(payload.market_overview);
+  payload.access = {
+    tier: ACCESS_TIER,
+    premium_features: Object.values(PREMIUM_FEATURES),
+  };
+  return payload;
+}
 
 function pick(keys) {
   const out = {
@@ -288,31 +495,52 @@ const chunks = {
   "model-targets": pick(["model_targets"]),
   "risk-model": riskModelViewPayload(),
   "research-alpha": pick(["research_alpha"]),
-  market: slimRiskPayload(["market_overview", "portfolio", "portfolio_benchmark", "risk_model", "macro", "carver"]),
-  macro: pick(["macro", "carver", "market_overview"]),
-  quant: pick(["quant"]),
-  "commodity-cycle": pick(["commodity_cycle", "quant", "macro"]),
+  market: {
+    ...slimRiskPayload(["portfolio", "portfolio_benchmark", "risk_model", "macro", "carver"]),
+    market_overview: publicMarketOverview(),
+  },
+  macro: {
+    ...pick(["macro", "carver"]),
+    market_overview: publicMarketOverview(),
+  },
+  quant: quantTeaserPayload(),
+  "commodity-cycle": commodityCycleTeaserPayload(),
   engine: pick(["engine", "data_health", "audit", "methodology"]),
   audit: pick(["audit", "data_health", "engine"]),
   method: pick(["methodology", "engine", "data_health"]),
-  managers: managerViewPayload(),
+  managers: managersTeaserPayload(),
   insiders:
     latest.insider_trading !== undefined
       ? pick(["insider_trading", "transactions"])
       : (await existingChunk("insiders")) || pick(["insider_trading", "transactions"]),
   moves: slimRiskPayload(["portfolio_benchmark", "portfolio", "model_targets", "risk_model", "carver", "macro"]),
-  calendar: pick(["calendars", "earnings_events", "weekly_research"]),
-  earnings: pick(["earnings_events", "calendars", "news"]),
+  calendar: HAS_PAID_ACCESS
+    ? pick(["calendars", "earnings_events", "weekly_research"])
+    : {
+        ...pick(["weekly_research"]),
+        calendars: {
+          earnings: lockedFeature(PREMIUM_FEATURES.earnings),
+          filings_13f: lockedFeature(PREMIUM_FEATURES.managers),
+        },
+        earnings_events: lockedFeature(PREMIUM_FEATURES.earnings),
+      },
+  earnings: earningsTeaserPayload(),
   research: pick(["weekly_research", "ideas", "news"]),
-  news: pick(["news", "earnings_events"]),
+  news: pick(["news"]),
+  flow: flowTeaserPayload(),
 };
 
 await mkdir(dataDir, { recursive: true });
+await atomicWriteJson(`${dataDir}/latest.json`, publicLatestPayload());
 const manifest = {
   status: "ok",
   as_of: latest.as_of,
   built_at: latest.site?.built_at || null,
   freshness: latest.freshness || null,
+  access: {
+    tier: ACCESS_TIER,
+    premium_features: Object.values(PREMIUM_FEATURES),
+  },
   files: {
     brief: "/data/brief.json",
     latest: "/data/latest.json",

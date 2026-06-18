@@ -25,8 +25,102 @@ async function init() {
   const response = await fetch(`/data/managers.json?ts=${Date.now()}`, { cache: "no-store" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   payload = await response.json();
+  if (isLockedManagerPayload()) {
+    renderLockedCore();
+    return;
+  }
   render();
   document.getElementById("copyCoreButton")?.addEventListener("click", copyCoreCsv);
+}
+
+function isLockedManagerPayload() {
+  return payload?.manager_radar?.status === "locked";
+}
+
+function renderLockedCore() {
+  const asOf = payload.as_of || "";
+  document.title = `AI Thesis Core - Pro access${asOf ? ` ${asOf}` : ""}`;
+  document.getElementById("coreDate").textContent = asOf ? `Snapshot ${asOf}` : "Public snapshot";
+  const actions = document.querySelector(".portfolio-hero-actions");
+  if (actions) {
+    actions.innerHTML = `
+      <a class="primary-button" href="mailto:hello@thelma.finance?subject=THELMA%20Pro%20access">Request Pro access</a>
+      <a class="secondary-button" href="/portfolio">Portfolio</a>
+    `;
+  }
+  const summary = document.getElementById("coreSummary");
+  if (summary) {
+    summary.innerHTML = `
+      <section class="premium-lock-shell" aria-labelledby="corePremiumTitle">
+        <div class="premium-lock-stage">
+          <div class="premium-preview" aria-hidden="true">
+            <div class="premium-preview-head">
+              <span>AI Thesis Core</span>
+              <strong>Preview locked</strong>
+            </div>
+            <div class="premium-preview-card wide">
+              <span></span>
+              <b></b>
+              <i></i>
+            </div>
+            <div class="premium-preview-grid">
+              <div class="premium-preview-card"><b></b><span></span><i></i></div>
+              <div class="premium-preview-card"><b></b><span></span><i></i></div>
+              <div class="premium-preview-card"><b></b><span></span><i></i></div>
+            </div>
+            <div class="premium-preview-table">
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="premium-lock-modal">
+            <div class="premium-lock-label">
+              <span class="premium-lock-icon" aria-hidden="true"></span>
+              <span>PRO ACCESS REQUIRED</span>
+            </div>
+            <h2 id="corePremiumTitle">AI Thesis Core 13F positions are behind THELMA Pro.</h2>
+            <p>DUE TO DATA LICENSING AND SIGNAL-ABUSE PREVENTION, FULL MANAGER FILINGS AND OVERLAP CONTEXT ARE FOR PRO USERS ONLY.</p>
+            <div class="premium-lock-list">
+              <span>Full manager position tables</span>
+              <span>Three-fund overlap map</span>
+              <span>Current portfolio overlap context</span>
+            </div>
+            <a class="premium-lock-button" href="mailto:hello@thelma.finance?subject=THELMA%20Pro%20access">
+              Request Pro Access
+              <span aria-hidden="true">-&gt;</span>
+            </a>
+          </div>
+        </div>
+
+        <aside class="premium-offer-card" aria-label="THELMA Pro offer">
+          <span class="premium-offer-kicker">THELMA PRO</span>
+          <p class="premium-offer-copy">Unlock full manager filings, thesis overlap, flow, earnings, quant, and commodity-cycle intelligence.</p>
+          <div class="premium-price-row">
+            <strong>$149</strong>
+            <span>/mo</span>
+          </div>
+          <span class="premium-price-note">Early access pricing. Cancel anytime.</span>
+          <a class="premium-offer-button" href="mailto:hello@thelma.finance?subject=THELMA%20Pro%20access">
+            Unlock Pro Access
+            <span aria-hidden="true">-&gt;</span>
+          </a>
+          <div class="premium-benefits">
+            <span>Full 13F manager filings</span>
+            <span>AI Thesis Core overlap</span>
+            <span>Live Flow Intelligence</span>
+            <span>Earnings intelligence</span>
+            <span>Quant Analysis</span>
+            <span>Commodity Cycle</span>
+          </div>
+        </aside>
+      </section>
+    `;
+  }
+  const overlap = document.getElementById("coreOverlapList");
+  if (overlap) overlap.innerHTML = "";
+  const managerList = document.getElementById("coreManagerList");
+  if (managerList) managerList.innerHTML = "";
 }
 
 function render() {
