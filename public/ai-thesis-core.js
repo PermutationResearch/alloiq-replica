@@ -34,6 +34,7 @@ async function init() {
 }
 
 function isLockedManagerPayload() {
+  if (window.ThelmaAuth?.hasPremiumAccess?.()) return false;
   return payload?.manager_radar?.status === "locked";
 }
 
@@ -150,6 +151,7 @@ function renderLockedCore() {
     managerList.innerHTML = "";
     managerList.hidden = true;
   }
+  window.ThelmaAuth?.decorate?.();
 }
 
 function render() {

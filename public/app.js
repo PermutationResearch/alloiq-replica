@@ -464,6 +464,7 @@ function isFlowView(viewId) {
 }
 
 function accessTier() {
+  if (window.ThelmaAuth?.hasPremiumAccess?.()) return ACCESS_TIERS.PRO;
   return String(
     state.manifest?.access?.tier
     || state.payload?.access?.tier
@@ -1126,6 +1127,7 @@ function renderPremiumLockedView(viewId) {
       </aside>
     </section>
   `;
+  window.ThelmaAuth?.decorate?.();
 }
 
 function updateRefreshStatus() {

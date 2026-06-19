@@ -251,7 +251,7 @@ body.home-frontpage .home-process-section h2 {
 
 body.home-frontpage .home-hero h1 {
   color: #f4f4ef;
-  font-size: clamp(4.4rem, 8.6vw, 10.3rem);
+  font-size: clamp(4.2rem, 7vw, 8.8rem);
   font-weight: 700;
   line-height: 0.88;
   max-width: 10.4ch;
@@ -264,15 +264,15 @@ body.home-frontpage .home-hero h1 {
 body.home-frontpage .home-hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(300px, 0.62fr) minmax(680px, 1.12fr);
-  column-gap: clamp(16px, 2.4vw, 44px);
+  grid-template-columns: minmax(640px, 0.9fr) minmax(520px, 1fr);
+  column-gap: clamp(22px, 3vw, 64px);
   max-width: none;
   min-height: max(760px, calc(100svh - 72px));
   align-content: center;
   justify-items: stretch;
   margin-inline: calc(-1 * clamp(16px, 5vw, 72px));
   margin-top: calc(-1 * clamp(20px, 4vw, 52px));
-  padding: clamp(72px, 9vw, 128px) clamp(28px, 6vw, 96px);
+  padding: clamp(64px, 7vw, 112px) clamp(28px, 6vw, 96px);
   overflow: hidden;
   background: #000;
   text-align: center;
@@ -281,9 +281,10 @@ body.home-frontpage .home-hero {
 body.home-frontpage .home-hero > :not(.home-hero-animation) {
   position: relative;
   z-index: 2;
-  grid-column: 2;
-  justify-self: start;
-  width: min(100%, 980px);
+  grid-column: 1;
+  justify-self: end;
+  width: min(100%, 960px);
+  transform: translateX(clamp(26px, 4vw, 86px));
 }
 
 body.home-frontpage .home-hero-animation {
@@ -300,33 +301,23 @@ body.home-frontpage .home-hero-animation::after {
   inset: 0;
   z-index: 2;
   background:
-    radial-gradient(circle at 32% 48%, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.12) 28%, rgba(0, 0, 0, 0.5) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.34));
+    linear-gradient(90deg, rgba(0, 0, 0, 0.76) 0%, rgba(0, 0, 0, 0.58) 34%, rgba(0, 0, 0, 0.16) 62%, rgba(0, 0, 0, 0.36) 100%),
+    radial-gradient(circle at 68% 50%, rgba(58, 145, 255, 0.1), rgba(0, 0, 0, 0.2) 34%, rgba(0, 0, 0, 0.62) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.4));
 }
 
-body.home-frontpage .home-hero-unicorn,
-body.home-frontpage .home-hero-dots {
+body.home-frontpage .home-hero-matter {
   position: absolute;
   inset: -8% 0 -10%;
   width: 100%;
   min-height: 100%;
 }
 
-body.home-frontpage .home-hero-unicorn {
-  z-index: 1;
-  opacity: 0.9;
-  filter: contrast(1.18) brightness(1.28);
-}
-
-body.home-frontpage .home-hero-unicorn canvas {
-  width: 100% !important;
-  height: 100% !important;
-}
-
-body.home-frontpage .home-hero-dots {
+body.home-frontpage .home-hero-matter {
   z-index: 0;
   display: block;
-  opacity: 0.72;
+  opacity: 0.94;
+  filter: drop-shadow(0 0 34px rgba(64, 150, 255, 0.32));
 }
 
 body.home-frontpage .home-hero .eyebrow {
@@ -10811,4 +10802,121 @@ body.pro-access-open {
   .pro-access-copy h2 {
     max-width: none;
   }
+}
+.demo-login-button {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font: 800 0.78rem/1 "Manrope", sans-serif;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.demo-login-button:hover,
+.demo-login-button:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.demo-access-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 5, 5, 0.64);
+  backdrop-filter: blur(16px);
+}
+
+.demo-access-dialog[hidden] {
+  display: none;
+}
+
+.demo-access-card {
+  width: min(100%, 440px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: #050505;
+  color: #fff;
+  padding: 24px;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.42);
+}
+
+.demo-access-close {
+  float: right;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.demo-access-kicker {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: rgba(255, 255, 255, 0.58);
+  font: 800 0.72rem/1 "Geist Mono", monospace;
+  letter-spacing: 0.08em;
+}
+
+.demo-access-card h2 {
+  margin: 0;
+  font-size: 1.55rem;
+  line-height: 1.1;
+}
+
+.demo-access-card p {
+  margin: 10px 0 18px;
+  color: rgba(255, 255, 255, 0.68);
+  line-height: 1.5;
+}
+
+.demo-access-form {
+  display: grid;
+  gap: 12px;
+}
+
+.demo-access-form label {
+  display: grid;
+  gap: 7px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.demo-access-form input {
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  padding: 0 12px;
+  font: inherit;
+}
+
+.demo-access-submit {
+  min-height: 44px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: #050505;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.demo-access-status {
+  min-height: 18px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+}
+
+.demo-logout-button {
+  cursor: pointer;
 }
