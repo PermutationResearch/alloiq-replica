@@ -10,6 +10,8 @@ init().catch((error) => {
 });
 
 async function init() {
+  initHeroAnimation();
+  initHeroDots();
   const briefRequest = loadJson("/data/brief.json");
   const modelTargetsRequest = loadJson("/data/model-targets.json");
   brief = await briefRequest;
@@ -21,6 +23,198 @@ async function init() {
     console.error("Homepage model-target payload failed", error);
   }
   render();
+}
+
+async function initHeroDots() {
+  const canvas = document.querySelector(".home-hero-dots");
+  const hero = canvas?.closest(".home-hero");
+  if (!canvas || !hero) return;
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const threeUrl = "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js";
+
+  try {
+    const THREE = await import(threeUrl);
+    renderThreeDottedSurface(THREE, canvas, hero, reduceMotion);
+  } catch (error) {
+    console.error("Hero dotted surface failed", error);
+    renderFallbackDottedSurface(canvas, hero);
+  }
+}
+
+function renderThreeDottedSurface(THREE, canvas, hero, reduceMotion) {
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xffffff, 2000, 10000);
+
+  const camera = new THREE.PerspectiveCamera(60, 1, 1, 10000);
+  camera.position.set(0, 355, 1220);
+
+  const renderer = new THREE.WebGLRenderer({
+    alpha: true,
+    antialias: true,
+    canvas,
+  });
+  renderer.setClearColor(scene.fog.color, 0);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+  const separation = 150;
+  const amountX = 40;
+  const amountY = 60;
+  const positions = [];
+  const colors = [];
+  const geometry = new THREE.BufferGeometry();
+
+  for (let ix = 0; ix < amountX; ix += 1) {
+    for (let iy = 0; iy < amountY; iy += 1) {
+      positions.push(
+        ix * separation - (amountX * separation) / 2,
+        0,
+        iy * separation - (amountY * separation) / 2,
+      );
+      colors.push(0.78, 0.78, 0.76);
+    }
+  }
+
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+
+  const material = new THREE.PointsMaterial({
+    size: 8,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.78,
+    sizeAttenuation: true,
+    depthWrite: false,
+  });
+
+  const points = new THREE.Points(geometry, material);
+  points.position.set(0, -120, -420);
+  points.rotation.x = -0.06;
+  scene.add(points);
+
+  let animationId = 0;
+  let count = 0;
+
+  const resize = () => {
+    const rect = hero.getBoundingClientRect();
+    const width = Math.max(320, Math.round(rect.width));
+    const height = Math.max(420, Math.round(rect.height));
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+  };
+
+  const animate = () => {
+    const positionAttribute = geometry.attributes.position;
+    const positionArray = positionAttribute.array;
+    let index = 0;
+
+    for (let ix = 0; ix < amountX; ix += 1) {
+      for (let iy = 0; iy < amountY; iy += 1) {
+        const offset = index * 3;
+        positionArray[offset + 1] =
+          Math.sin((ix + count) * 0.3) * 50 +
+          Math.sin((iy + count) * 0.5) * 50;
+        index += 1;
+      }
+    }
+
+    positionAttribute.needsUpdate = true;
+    renderer.render(scene, camera);
+    count += reduceMotion ? 0 : 0.1;
+    if (!reduceMotion) animationId = window.requestAnimationFrame(animate);
+  };
+
+  resize();
+  animate();
+  window.addEventListener("resize", resize, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      window.cancelAnimationFrame(animationId);
+    } else if (!reduceMotion) {
+      animationId = window.requestAnimationFrame(animate);
+    }
+  });
+}
+
+function renderFallbackDottedSurface(canvas, hero) {
+  const context = canvas.getContext("2d", { alpha: true });
+  if (!context) return;
+
+  let animationId = 0;
+  let width = 0;
+  let height = 0;
+  let ratio = 1;
+
+  const resize = () => {
+    const rect = hero.getBoundingClientRect();
+    ratio = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(320, Math.round(rect.width));
+    height = Math.max(420, Math.round(rect.height));
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  };
+
+  const draw = () => {
+    context.clearRect(0, 0, width, height);
+    context.save();
+    context.globalCompositeOperation = "screen";
+
+    const gap = 34;
+    for (let y = -gap; y < height + gap; y += gap) {
+      for (let x = -gap; x < width + gap; x += gap) {
+        const alpha = 0.12 + Math.max(0, 1 - Math.abs(x / width - 0.52) * 1.3) * 0.28;
+        context.fillStyle = `rgba(238, 240, 235, ${alpha})`;
+        context.beginPath();
+        context.arc(x, y, 1.05, 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+
+    context.restore();
+    animationId = window.requestAnimationFrame(draw);
+  };
+
+  resize();
+  draw();
+  window.addEventListener("resize", resize, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      window.cancelAnimationFrame(animationId);
+    } else {
+      animationId = window.requestAnimationFrame(draw);
+    }
+  });
+}
+
+function initHeroAnimation() {
+  if (!document.querySelector("[data-us-project]")) return;
+
+  const existing = document.querySelector("script[data-home-unicorn]");
+  if (existing) {
+    if (window.UnicornStudio) {
+      initializeUnicornStudio();
+    } else {
+      existing.addEventListener("load", initializeUnicornStudio, { once: true });
+    }
+    return;
+  }
+
+  const script = document.createElement("script");
+  script.src = "https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v1.4.33/dist/unicornStudio.umd.js";
+  script.async = true;
+  script.dataset.homeUnicorn = "true";
+  script.addEventListener("load", initializeUnicornStudio, { once: true });
+  document.head.appendChild(script);
+}
+
+function initializeUnicornStudio() {
+  if (!window.UnicornStudio || window.UnicornStudio.isInitialized) return;
+  window.UnicornStudio.init();
+  window.UnicornStudio.isInitialized = true;
 }
 
 async function loadJson(path) {

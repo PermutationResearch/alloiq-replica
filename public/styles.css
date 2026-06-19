@@ -239,6 +239,208 @@ body.home-frontpage .home-section h2 {
     "Segoe UI", sans-serif;
 }
 
+body.home-frontpage .home-hero h1,
+body.home-frontpage .home-process-section h2 {
+  font-family:
+    Didot, "Linotype Didot", "Bodoni 72", "Bodoni 72 Display",
+    "Bodoni 72 Smallcaps", "Bodoni 72 Oldstyle", Bodoni, "Bodoni Book",
+    "Modern No. 20", "Bodoni Moda", "Times New Roman", serif;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+body.home-frontpage .home-hero h1 {
+  color: #f4f4ef;
+  font-size: clamp(4.4rem, 8.6vw, 10.3rem);
+  font-weight: 700;
+  line-height: 0.88;
+  max-width: 10.4ch;
+  margin-inline: auto;
+  text-shadow:
+    0 0.014em 0 rgba(125, 126, 120, 0.8),
+    0 0.032em 0 rgba(0, 0, 0, 0.9);
+}
+
+body.home-frontpage .home-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(300px, 0.62fr) minmax(680px, 1.12fr);
+  column-gap: clamp(16px, 2.4vw, 44px);
+  max-width: none;
+  min-height: max(760px, calc(100svh - 72px));
+  align-content: center;
+  justify-items: stretch;
+  margin-inline: calc(-1 * clamp(16px, 5vw, 72px));
+  margin-top: calc(-1 * clamp(20px, 4vw, 52px));
+  padding: clamp(72px, 9vw, 128px) clamp(28px, 6vw, 96px);
+  overflow: hidden;
+  background: #000;
+  text-align: center;
+}
+
+body.home-frontpage .home-hero > :not(.home-hero-animation) {
+  position: relative;
+  z-index: 2;
+  grid-column: 2;
+  justify-self: start;
+  width: min(100%, 980px);
+}
+
+body.home-frontpage .home-hero-animation {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+body.home-frontpage .home-hero-animation::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(circle at 32% 48%, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.12) 28%, rgba(0, 0, 0, 0.5) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.34));
+}
+
+body.home-frontpage .home-hero-unicorn,
+body.home-frontpage .home-hero-dots {
+  position: absolute;
+  inset: -8% 0 -10%;
+  width: 100%;
+  min-height: 100%;
+}
+
+body.home-frontpage .home-hero-unicorn {
+  z-index: 1;
+  opacity: 0.9;
+  filter: contrast(1.18) brightness(1.28);
+}
+
+body.home-frontpage .home-hero-unicorn canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+body.home-frontpage .home-hero-dots {
+  z-index: 0;
+  display: block;
+  opacity: 0.72;
+}
+
+body.home-frontpage .home-hero .eyebrow {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+body.home-frontpage .home-hero p:not(.eyebrow) {
+  max-width: 900px;
+  margin-inline: auto;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+body.home-frontpage .home-actions {
+  width: min(100%, 900px);
+  margin-inline: auto;
+  justify-content: center;
+}
+
+body.home-frontpage .home-hero .primary-button,
+body.home-frontpage .home-hero .secondary-button {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+body.home-frontpage .home-hero .primary-button:hover,
+body.home-frontpage .home-hero .primary-button:focus-visible,
+body.home-frontpage .home-hero .secondary-button:hover,
+body.home-frontpage .home-hero .secondary-button:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  body.home-frontpage .home-hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding-inline: clamp(18px, 5vw, 44px);
+  }
+
+  body.home-frontpage .home-hero > :not(.home-hero-animation) {
+    grid-column: 1;
+    width: min(100%, 720px);
+  }
+
+  body.home-frontpage .home-hero h1 {
+    max-width: 10.5ch;
+    font-size: clamp(4.2rem, 10vw, 9.8rem);
+  }
+}
+
+body.home-frontpage .home-process-section {
+  align-items: start;
+  grid-template-columns: minmax(320px, 0.68fr) minmax(420px, 1fr);
+  gap: clamp(28px, 4vw, 56px);
+  padding-block: clamp(28px, 4vw, 54px);
+}
+
+body.home-frontpage .home-process-section h2 {
+  max-width: 680px;
+  margin: 0;
+  font-size: clamp(2rem, 2.7vw, 3.8rem);
+  font-weight: 560;
+  line-height: 1.08;
+  letter-spacing: 0;
+}
+
+body.home-frontpage .home-process-section .eyebrow {
+  margin-bottom: 14px;
+}
+
+body.home-frontpage .home-process-section .home-flow {
+  align-self: start;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 6px;
+}
+
+body.home-frontpage .home-process-section .home-flow a {
+  min-height: 86px;
+  padding: 16px 42px 16px 16px;
+  border-radius: 8px;
+  font-size: clamp(0.95rem, 1.05vw, 1.12rem);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+body.home-frontpage .home-process-section .home-flow a::after {
+  right: 16px;
+  bottom: 14px;
+}
+
+@media (max-width: 1040px) {
+  body.home-frontpage .home-process-section {
+    grid-template-columns: 1fr;
+  }
+
+  body.home-frontpage .home-process-section .home-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  body.home-frontpage .home-process-section h2 {
+    font-size: clamp(2rem, 12vw, 3.6rem);
+  }
+
+  body.home-frontpage .home-process-section .home-flow {
+    grid-template-columns: 1fr;
+  }
+}
+
 body.page-leaving {
   opacity: 0;
   transform: translateY(6px);
