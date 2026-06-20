@@ -37,6 +37,7 @@ async function initAnomalousMatterHero() {
     renderAnomalousMatterScene(THREE, canvas, hero, reduceMotion);
   } catch (error) {
     console.error("Hero anomalous matter failed", error);
+    renderFallbackDottedSurface(canvas, hero);
   }
 }
 
@@ -58,8 +59,8 @@ function renderAnomalousMatterScene(THREE, canvas, hero, reduceMotion) {
   const material = new THREE.ShaderMaterial({
     uniforms: {
       time: { value: 0 },
-      pointLightPosition: { value: new THREE.Vector3(1.4, 0.55, 4.8) },
-      color: { value: new THREE.Color(0x62aaff) },
+      pointLightPosition: { value: new THREE.Vector3(1.95, 0.42, 5.2) },
+      color: { value: new THREE.Color(0x4fb8d8) },
     },
     vertexShader: `
       uniform float time;
@@ -136,8 +137,8 @@ function renderAnomalousMatterScene(THREE, canvas, hero, reduceMotion) {
         float diffuse = max(dot(normal, lightDir), 0.0);
         float fresnel = 1.0 - dot(normal, vec3(0.0, 0.0, 1.0));
         fresnel = pow(fresnel, 2.0);
-        vec3 finalColor = color * (diffuse * 0.48) + color * fresnel * 0.88;
-        gl_FragColor = vec4(finalColor, 0.94);
+        vec3 finalColor = color * (diffuse * 0.38) + color * fresnel * 0.72;
+        gl_FragColor = vec4(finalColor, 0.82);
       }
     `,
     wireframe: true,
@@ -145,12 +146,12 @@ function renderAnomalousMatterScene(THREE, canvas, hero, reduceMotion) {
   });
 
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(1.05, -0.28, 0);
-  mesh.scale.setScalar(1.12);
+  mesh.position.set(1.1, -0.55, 0);
+  mesh.scale.setScalar(1.55);
   scene.add(mesh);
 
-  const pointLight = new THREE.PointLight(0xd8ecff, 0.82, 100);
-  pointLight.position.set(1.4, 0.55, 4.8);
+  const pointLight = new THREE.PointLight(0xd8f7ff, 0.68, 100);
+  pointLight.position.set(1.95, 0.42, 5.2);
   scene.add(pointLight);
 
   let frameId = 0;
@@ -182,9 +183,9 @@ function renderAnomalousMatterScene(THREE, canvas, hero, reduceMotion) {
     const direction = vector.sub(camera.position).normalize();
     const distance = -camera.position.z / direction.z;
     const position = camera.position.clone().add(direction.multiplyScalar(distance));
-    position.x = Math.max(0.55, position.x + 0.75);
-    position.y = position.y * 0.55 + 0.18;
-    position.z = 4.8;
+    position.x = Math.max(1.1, position.x + 1.05);
+    position.y = position.y * 0.45 + 0.12;
+    position.z = 5.2;
     pointLight.position.copy(position);
     material.uniforms.pointLightPosition.value = position;
   };
