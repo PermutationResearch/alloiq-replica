@@ -10,6 +10,7 @@
   function shouldHandle(trigger) {
     if (!trigger) return false;
     if (trigger.closest("[data-demo-login]")) return false;
+    if (trigger.closest("#demoAccessDialog")) return false;
     const href = trigger.getAttribute("href") || "";
     const text = (trigger.textContent || "").trim();
     return (
