@@ -52,7 +52,7 @@
             </label>
             <label>
               Password
-              <input name="password" type="password" autocomplete="current-password" value="${demoPassword}" required>
+              <input name="password" type="password" autocomplete="current-password" required>
             </label>
             <button class="demo-access-submit" type="submit">Unlock Pro</button>
             <span class="demo-access-status" role="status"></span>

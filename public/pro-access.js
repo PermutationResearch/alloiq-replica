@@ -62,7 +62,7 @@
               <div class="pro-access-member-login">
                 <span>Already a Pro member?</span>
                 <button class="pro-access-login-btn" type="button" data-demo-login="true">Log in with email and password</button>
-                <small>Demo: demo@thelmafinance.com / Password123!</small>
+                <small>Use the email and password from your Pro access invite.</small>
               </div>
               <a class="pro-access-email" href="mailto:${fallbackEmail}?subject=${encodeURIComponent(subject)}">Open email instead</a>
             </form>
