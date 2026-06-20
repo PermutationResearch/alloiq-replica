@@ -473,7 +473,8 @@ function pick(keys) {
     thesis_buckets: latest.thesis_buckets || {},
   };
   for (const key of keys) {
-    if (latest[key] !== undefined) out[key] = latest[key];
+    const value = latest[key] !== undefined ? latest[key] : latest.payload?.[key];
+    if (value !== undefined) out[key] = value;
   }
   return out;
 }
