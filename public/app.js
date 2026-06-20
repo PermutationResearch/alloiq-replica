@@ -12,6 +12,8 @@ const state = {
   flowPayload: null,
   flowLoadPromise: null,
   latestLoadPromise: null,
+  demoProPayloads: {},
+  demoProLoadPromises: {},
   manifestLoadPromise: null,
   viewLoadPromises: {},
   loadedViewPayloads: new Set(),
@@ -74,6 +76,12 @@ const PREMIUM_VIEWS = {
     requiredTier: ACCESS_TIERS.PRO,
     deck: "Commodity cycle regime, energy/materials screens, and macro-linked portfolio timing context.",
     bullets: ["Cycle regime dashboard", "Energy and materials screens", "Macro timing overlays"],
+  },
+  "research-alpha": {
+    label: "Research Alpha",
+    requiredTier: ACCESS_TIERS.PRO,
+    deck: "3-12m company-first scenarios from live prices, quant, 13F, and macro.",
+    bullets: ["Company-first scenario ranks", "Sizing targets and flow overlay", "Deep dive scenarios and risk adjustment"],
   },
   calendar: {
     label: "Filing & Earnings Calendar",
@@ -232,6 +240,10 @@ async function init() {
     loadManifestData({ silent: true }),
     loadBriefData({ silent: true }),
   ]);
+  if (window.ThelmaAuth?.hasPremiumAccess?.()) {
+    const proViews = Object.keys(DEMO_PRO_DATA_FILES);
+    await Promise.all(proViews.map((viewId) => ensureDemoProData(viewId, { silent: true })));
+  }
   wireNavigation();
   document.documentElement.dataset.flowSignalMode = state.flowSignalMode;
   syncFlowPennyButton();
@@ -478,6 +490,37 @@ function hasPremiumAccess(viewId) {
   return PAID_TIERS.has(accessTier());
 }
 
+const PREMIUM_VIEW_DATA_KEYS = {
+  flow: ["institutional_flow"],
+  "flow-portfolio": ["flow_signal_portfolio"],
+  managers: ["manager_radar"],
+  earnings: ["earnings_events"],
+  quant: ["quant"],
+  "commodity-cycle": ["commodity_cycle"],
+  "research-alpha": ["research_alpha"],
+};
+
+const DEMO_PRO_DATA_FILES = {
+  flow: "demo-pro-flow.json",
+  "flow-portfolio": "demo-pro-flow.json",
+  managers: "demo-pro-managers.json",
+  earnings: "demo-pro-earnings.json",
+  quant: "demo-pro-quant.json",
+  "commodity-cycle": "demo-pro-commodity-cycle.json",
+  "research-alpha": "demo-pro-research-alpha.json",
+};
+
+function isLockedPremiumBlock(block) {
+  return Boolean(block && typeof block === "object" && block.status === "locked");
+}
+
+function hasHydratedPremiumData(viewId) {
+  const keys = PREMIUM_VIEW_DATA_KEYS[viewId];
+  if (!keys) return true;
+  const source = viewId === "flow" || viewId === "flow-portfolio" ? flowPayloadSource() : state.payload || {};
+  return keys.every((key) => source[key] && !isLockedPremiumBlock(source[key]));
+}
+
 function isPremiumLockedView(viewId) {
   return Boolean(PREMIUM_VIEWS[viewId] && !hasPremiumAccess(viewId));
 }
@@ -487,12 +530,20 @@ function canRenderView(viewId) {
 }
 
 function flowPayloadSource() {
-  if (state.payload?.institutional_flow) return state.payload;
+  if (state.flowPayload?.institutional_flow && !isLockedPremiumBlock(state.flowPayload.institutional_flow)) return state.flowPayload;
+  if (state.payload?.institutional_flow && !isLockedPremiumBlock(state.payload.institutional_flow)) return state.payload;
   if (state.flowPayload?.institutional_flow) return state.flowPayload;
+  if (state.payload?.institutional_flow) return state.payload;
   return state.payload || state.flowPayload || {};
 }
 
 function ensureFlowData({ silent = false } = {}) {
+  if (
+    window.ThelmaAuth?.hasPremiumAccess?.() &&
+    (!state.flowPayload?.institutional_flow || isLockedPremiumBlock(state.flowPayload.institutional_flow))
+  ) {
+    return ensureDemoProData("flow", { silent }).then(() => flowPayloadSource());
+  }
   if (state.payload?.institutional_flow || state.flowPayload) {
     return Promise.resolve(flowPayloadSource());
   }
@@ -503,6 +554,51 @@ function ensureFlowData({ silent = false } = {}) {
       state.flowLoadPromise = null;
     });
   return state.flowLoadPromise;
+}
+
+function mergeDemoProPayload(payload, key) {
+  if (!payload || typeof payload !== "object") return;
+  const normalized = normalizePayloadColors(payload);
+  if (key) state.demoProPayloads[key] = normalized;
+  state.payload = normalizePayloadColors({
+    ...(state.payload || {}),
+    ...normalized,
+    access: normalized.access || state.payload?.access || { tier: ACCESS_TIERS.PRO },
+  });
+  state.flowPayload = normalizePayloadColors({
+    ...(state.flowPayload || {}),
+    ...normalized,
+  });
+  state.fullPayloadLoaded = true;
+  state.loadedAt = new Date();
+  state.refreshError = "";
+}
+
+function ensureDemoProData(viewId, { silent = false } = {}) {
+  const file = DEMO_PRO_DATA_FILES[viewId];
+  if (!file) return Promise.resolve(null);
+  const key = file.replace(/\.json$/, "");
+  if (state.demoProPayloads[key]) return Promise.resolve(state.demoProPayloads[key]);
+  if (state.demoProLoadPromises[key]) return state.demoProLoadPromises[key];
+  state.demoProLoadPromises[key] = fetch(`/data/${file}?ts=${Date.now()}`, { cache: "no-store" })
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then((payload) => {
+      mergeDemoProPayload(payload, key);
+      return state.demoProPayloads[key];
+    })
+    .catch((error) => {
+      state.refreshError = error.message || "demo Pro data failed";
+      updateRefreshStatus();
+      if (!silent) throw error;
+      return null;
+    })
+    .finally(() => {
+      state.demoProLoadPromises[key] = null;
+    });
+  return state.demoProLoadPromises[key];
 }
 
 async function loadFlowData({ silent = false } = {}) {
@@ -1006,6 +1102,14 @@ function renderActiveView(viewId = activeViewId()) {
     markAppReady();
     return;
   }
+  if (PREMIUM_VIEWS[viewId] && window.ThelmaAuth?.hasPremiumAccess?.() && !hasHydratedPremiumData(viewId)) {
+    renderPremiumDataLoading(viewId);
+    ensureDemoProData(viewId, { silent: true }).then(() => {
+      scheduleActiveViewRender(activeViewId());
+    });
+    markAppReady();
+    return;
+  }
   const renderers = {
     dashboard: renderDashboard,
     moves: renderMoves,
@@ -1036,6 +1140,18 @@ function renderActiveView(viewId = activeViewId()) {
   }
   (renderers[viewId] || renderDashboard)();
   markAppReady();
+}
+
+function renderPremiumDataLoading(viewId) {
+  const view = document.getElementById(viewId);
+  const feature = PREMIUM_VIEWS[viewId];
+  if (!view) return;
+  view.innerHTML = `
+    <section class="empty-state premium-data-loading">
+      <strong>Loading ${escapeHtml(feature?.label || "Pro data")}...</strong>
+      <span>Demo Pro access is active. Pulling the latest premium data for this section.</span>
+    </section>
+  `;
 }
 
 function renderPremiumLockedView(viewId) {
@@ -1101,6 +1217,9 @@ function renderPremiumLockedView(viewId) {
             Request Pro Access
             <span aria-hidden="true">-&gt;</span>
           </a>
+          <button class="premium-demo-login-button demo-login-button" type="button" data-demo-login="true">
+            I already have Pro access
+          </button>
         </div>
       </div>
 
@@ -1116,6 +1235,9 @@ function renderPremiumLockedView(viewId) {
           Unlock Pro Access
           <span aria-hidden="true">-&gt;</span>
         </a>
+        <button class="premium-demo-login-button demo-login-button" type="button" data-demo-login="true">
+          I already have Pro access
+        </button>
         <div class="premium-benefits">
           <span>Live Flow Intelligence</span>
           <span>Flow Portfolio comparison</span>

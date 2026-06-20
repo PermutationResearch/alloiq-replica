@@ -416,6 +416,52 @@ function publicLatestPayload() {
   return payload;
 }
 
+function demoProPayload(keys) {
+  const payload = pick([
+    "site",
+    "freshness",
+    "product",
+    "thesis_buckets",
+    ...keys,
+  ]);
+  payload.status = "ok";
+  payload.access = {
+    tier: "pro",
+    demo: true,
+    premium_features: Object.values(PREMIUM_FEATURES),
+  };
+  return payload;
+}
+
+function slimDemoFlowBlock(block, portfolio) {
+  if (!block) return block;
+  const flow = cloneJson(block);
+  const keepSymbols = new Set();
+  const addSymbol = (row) => {
+    const symbol = row?.symbol || row?.ticker;
+    if (symbol) keepSymbols.add(String(symbol).toUpperCase());
+  };
+  [
+    ...(flow.watchlist?.most_bought || []),
+    ...(flow.watchlist?.most_sold || []),
+    ...(flow.market_wide?.most_bought || []),
+    ...(flow.market_wide?.most_sold || []),
+    ...(flow.market_wide?.top_dpi || []),
+    ...(flow.market_wide?.top_avg_buy_ratio || []),
+    ...(portfolio?.positions || []),
+  ].forEach(addSymbol);
+  const slimBySymbol = (rows) => {
+    if (!rows || typeof rows !== "object") return rows;
+    const entries = Object.entries(rows);
+    return Object.fromEntries(entries.filter(([symbol]) => keepSymbols.has(String(symbol).toUpperCase())).slice(0, 220));
+  };
+  flow.by_symbol = slimBySymbol(flow.by_symbol);
+  if (flow.watchlist?.by_symbol) {
+    flow.watchlist.by_symbol = slimBySymbol(flow.watchlist.by_symbol);
+  }
+  return flow;
+}
+
 function pick(keys) {
   const out = {
     status: "ok",
@@ -545,6 +591,31 @@ const chunks = {
 
 await mkdir(dataDir, { recursive: true });
 await atomicWriteJson(`${dataDir}/latest.json`, publicLatestPayload());
+const demoProFlow = demoProPayload([
+  "institutional_flow",
+  "flow_signal_portfolio",
+  "portfolio_benchmark",
+  "market_overview",
+  "portfolio_allocation",
+]);
+demoProFlow.institutional_flow = slimDemoFlowBlock(demoProFlow.institutional_flow, demoProFlow.flow_signal_portfolio);
+await atomicWriteJson(`${dataDir}/demo-pro-flow.json`, demoProFlow);
+await atomicWriteJson(`${dataDir}/demo-pro-managers.json`, demoProPayload([
+  "manager_radar",
+  "calendars",
+  "portfolio_benchmark",
+]));
+await atomicWriteJson(`${dataDir}/demo-pro-earnings.json`, demoProPayload([
+  "earnings_events",
+  "calendars",
+  "news",
+]));
+await atomicWriteJson(`${dataDir}/demo-pro-quant.json`, demoProPayload([
+  "quant",
+]));
+await atomicWriteJson(`${dataDir}/demo-pro-commodity-cycle.json`, demoProPayload([
+  "commodity_cycle",
+]));
 const manifest = {
   status: "ok",
   as_of: latest.as_of,
