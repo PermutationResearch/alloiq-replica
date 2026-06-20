@@ -292,21 +292,6 @@ body.home-frontpage .home-hero > :not(.home-hero-animation) {
   width: min(100%, 520px);
 }
 
-body.home-frontpage .home-hero::before {
-  content: "";
-  position: absolute;
-  inset: -18% -8% -10% 34%;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(116deg, rgba(197, 238, 255, 0.14) 0 1px, transparent 1px 28px),
-    repeating-linear-gradient(32deg, rgba(148, 213, 242, 0.1) 0 1px, transparent 1px 36px),
-    radial-gradient(circle at 56% 45%, rgba(87, 209, 247, 0.3), rgba(16, 83, 124, 0.12) 36%, transparent 62%);
-  opacity: 0.9;
-  transform: perspective(920px) rotateX(58deg) rotateZ(-3deg) translateY(16%);
-  transform-origin: 62% 48%;
-}
-
 body.home-frontpage .home-hero-animation {
   position: absolute;
   inset: 0;
@@ -314,20 +299,6 @@ body.home-frontpage .home-hero-animation {
   isolation: isolate;
   overflow: hidden;
   pointer-events: none;
-}
-
-body.home-frontpage .home-hero-animation::before {
-  content: "";
-  position: absolute;
-  inset: -12% -6%;
-  z-index: 0;
-  background:
-    repeating-linear-gradient(112deg, rgba(177, 230, 255, 0.12) 0 1px, transparent 1px 30px),
-    repeating-linear-gradient(28deg, rgba(177, 230, 255, 0.08) 0 1px, transparent 1px 38px),
-    radial-gradient(circle at 72% 44%, rgba(107, 206, 246, 0.26), rgba(23, 95, 139, 0.12) 32%, transparent 58%);
-  opacity: 0.72;
-  transform: perspective(900px) rotateX(58deg) translateY(20%);
-  transform-origin: 78% 52%;
 }
 
 body.home-frontpage .home-hero-animation::after {
@@ -357,31 +328,6 @@ body.home-frontpage .home-hero-matter {
     drop-shadow(0 0 86px rgba(80, 210, 255, 0.18));
   transform: translateX(1vw) translateY(2vh) scale(1.12);
   transform-origin: 78% 54%;
-}
-
-body.home-frontpage .home-hero::before {
-  display: none;
-}
-
-body.home-frontpage .home-hero-animation::before {
-  inset: auto;
-  top: 13%;
-  right: clamp(40px, 9vw, 180px);
-  width: min(48vw, 680px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 28%, rgba(247, 252, 255, 0.28), transparent 13%),
-    repeating-radial-gradient(circle at 50% 50%, rgba(199, 241, 255, 0.16) 0 1px, transparent 1px 22px),
-    linear-gradient(128deg, rgba(83, 201, 239, 0.38), rgba(20, 79, 118, 0.08) 52%, transparent 74%);
-  opacity: 0.72;
-  filter: blur(0.2px) drop-shadow(0 0 42px rgba(62, 188, 235, 0.24));
-  transform: none;
-}
-
-body.home-frontpage .home-hero::before,
-body.home-frontpage .home-hero-animation::before {
-  display: none;
 }
 
 body.home-frontpage .home-hero .eyebrow {

@@ -31,14 +31,12 @@ async function initAnomalousMatterHero() {
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const threeUrl = "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js";
-  const stopFallback = renderFallbackDottedSurface(canvas, hero, reduceMotion);
-
   try {
     const THREE = await import(threeUrl);
-    stopFallback?.();
     renderAnomalousMatterScene(THREE, canvas, hero, reduceMotion);
   } catch (error) {
     console.error("Hero anomalous matter failed", error);
+    canvas.dataset.engine = "webgl-unavailable";
   }
 }
 
@@ -56,12 +54,12 @@ function renderAnomalousMatterScene(THREE, canvas, hero, reduceMotion) {
   renderer.setClearColor(0x000000, 0);
   canvas.dataset.engine = "three-anomalous-matter";
 
-  const geometry = new THREE.IcosahedronGeometry(1.28, 64);
+  const geometry = new THREE.IcosahedronGeometry(1.28, 72);
   const material = new THREE.ShaderMaterial({
     uniforms: {
       time: { value: 0 },
       pointLightPosition: { value: new THREE.Vector3(1.95, 0.42, 5.2) },
-      color: { value: new THREE.Color(0x4fb8d8) },
+      color: { value: new THREE.Color(0x7ddcff) },
     },
     vertexShader: `
       uniform float time;
@@ -138,8 +136,8 @@ function renderAnomalousMatterScene(THREE, canvas, hero, reduceMotion) {
         float diffuse = max(dot(normal, lightDir), 0.0);
         float fresnel = 1.0 - dot(normal, vec3(0.0, 0.0, 1.0));
         fresnel = pow(fresnel, 2.0);
-        vec3 finalColor = color * (diffuse * 0.38) + color * fresnel * 0.72;
-        gl_FragColor = vec4(finalColor, 0.82);
+        vec3 finalColor = color * (diffuse * 0.52) + color * fresnel * 0.95;
+        gl_FragColor = vec4(finalColor, 0.94);
       }
     `,
     wireframe: true,
@@ -147,11 +145,11 @@ function renderAnomalousMatterScene(THREE, canvas, hero, reduceMotion) {
   });
 
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(1.1, -0.55, 0);
-  mesh.scale.setScalar(1.55);
+  mesh.position.set(1.45, -0.1, 0);
+  mesh.scale.setScalar(1.92);
   scene.add(mesh);
 
-  const pointLight = new THREE.PointLight(0xd8f7ff, 0.68, 100);
+  const pointLight = new THREE.PointLight(0xd8f7ff, 1.1, 100);
   pointLight.position.set(1.95, 0.42, 5.2);
   scene.add(pointLight);
 
