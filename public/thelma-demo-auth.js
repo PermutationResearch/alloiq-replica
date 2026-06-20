@@ -17,11 +17,14 @@
   }
 
   function setSession(email) {
-    window.localStorage.setItem(sessionKey, JSON.stringify({
-      email,
-      tier: "pro",
-      createdAt: new Date().toISOString(),
-    }));
+    window.localStorage.setItem(
+      sessionKey,
+      JSON.stringify({
+        email,
+        tier: "pro",
+        createdAt: new Date().toISOString(),
+      }),
+    );
   }
 
   function logout() {
@@ -41,10 +44,14 @@
     document.body.insertAdjacentHTML("beforeend", `
       <div id="demoAccessDialog" class="demo-access-dialog" hidden>
         <div class="demo-access-card" role="dialog" aria-modal="true" aria-labelledby="demoAccessTitle">
-          <button class="demo-access-close" type="button" aria-label="Close">x</button>
+          <button class="demo-access-close" type="button" aria-label="Close">&times;</button>
           <span class="demo-access-kicker">THELMA PRO</span>
-          <h2 id="demoAccessTitle">Sign in to Pro access</h2>
-          <p>Use the approved demo account to unlock premium dashboards on this browser.</p>
+          <h2 id="demoAccessTitle">Unlock Pro Access</h2>
+          <div class="demo-access-price-row">
+            <strong>$149</strong>
+            <span>/mo</span>
+          </div>
+          <span class="demo-access-price-note">Early access pricing. Cancel anytime.</span>
           <form class="demo-access-form">
             <label>
               Email
@@ -54,9 +61,17 @@
               Password
               <input name="password" type="password" autocomplete="current-password" required>
             </label>
-            <button class="demo-access-submit" type="submit">Unlock Pro</button>
+            <button class="demo-access-submit" type="submit">Unlock Pro Access <span aria-hidden="true">-&gt;</span></button>
             <span class="demo-access-status" role="status"></span>
           </form>
+          <div class="demo-access-benefits">
+            <span>Live Flow Intelligence</span>
+            <span>Flow Portfolio comparison</span>
+            <span>13F manager filings</span>
+            <span>Earnings intelligence</span>
+            <span>Quant Analysis</span>
+            <span>Commodity Cycle</span>
+          </div>
         </div>
       </div>
     `);
@@ -65,9 +80,9 @@
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) closeLogin();
     });
-    dialog.querySelector("form")?.addEventListener("submit", (event) => {
+    const submitLogin = (event) => {
       event.preventDefault();
-      const form = event.currentTarget;
+      const form = dialog.querySelector("form");
       const email = String(new FormData(form).get("email") || "").trim().toLowerCase();
       const password = String(new FormData(form).get("password") || "");
       const status = form.querySelector(".demo-access-status");
@@ -78,7 +93,8 @@
       setSession(email);
       status.textContent = "Pro access unlocked. Reloading...";
       window.setTimeout(() => window.location.reload(), 300);
-    });
+    };
+    dialog.querySelector("form")?.addEventListener("submit", submitLogin);
     return dialog;
   }
 
