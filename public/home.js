@@ -31,13 +31,14 @@ async function initAnomalousMatterHero() {
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const threeUrl = "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js";
+  const stopFallback = renderFallbackDottedSurface(canvas, hero, reduceMotion);
 
   try {
     const THREE = await import(threeUrl);
+    stopFallback?.();
     renderAnomalousMatterScene(THREE, canvas, hero, reduceMotion);
   } catch (error) {
     console.error("Hero anomalous matter failed", error);
-    renderFallbackDottedSurface(canvas, hero);
   }
 }
 
@@ -315,14 +316,17 @@ function renderThreeDottedSurface(THREE, canvas, hero, reduceMotion) {
   });
 }
 
-function renderFallbackDottedSurface(canvas, hero) {
+function renderFallbackDottedSurface(canvas, hero, reduceMotion = false) {
   const context = canvas.getContext("2d", { alpha: true });
   if (!context) return;
+  canvas.dataset.engine = "canvas-anomalous-matter";
 
   let animationId = 0;
   let width = 0;
   let height = 0;
   let ratio = 1;
+  let stopped = false;
+  const startedAt = performance.now();
 
   const resize = () => {
     const rect = hero.getBoundingClientRect();
@@ -337,23 +341,65 @@ function renderFallbackDottedSurface(canvas, hero) {
   };
 
   const draw = () => {
+    if (stopped) return;
+    const elapsed = reduceMotion ? 0 : (performance.now() - startedAt) / 1000;
     context.clearRect(0, 0, width, height);
+    const bg = context.createLinearGradient(0, 0, width, height);
+    bg.addColorStop(0, "rgba(0, 0, 0, 0)");
+    bg.addColorStop(0.36, "rgba(6, 14, 26, 0.18)");
+    bg.addColorStop(1, "rgba(13, 38, 58, 0.4)");
+    context.fillStyle = bg;
+    context.fillRect(0, 0, width, height);
+
     context.save();
     context.globalCompositeOperation = "screen";
+
+    const cx = width * 0.72 + Math.sin(elapsed * 0.32) * width * 0.018;
+    const cy = height * 0.42 + Math.cos(elapsed * 0.27) * height * 0.018;
+    const radius = Math.min(width, height) * 0.36;
+    const orb = context.createRadialGradient(cx, cy, radius * 0.08, cx, cy, radius);
+    orb.addColorStop(0, "rgba(126, 220, 255, 0.42)");
+    orb.addColorStop(0.34, "rgba(64, 150, 255, 0.2)");
+    orb.addColorStop(0.68, "rgba(20, 80, 120, 0.08)");
+    orb.addColorStop(1, "rgba(0, 0, 0, 0)");
+    context.fillStyle = orb;
+    context.beginPath();
+    context.arc(cx, cy, radius, 0, Math.PI * 2);
+    context.fill();
+
+    context.strokeStyle = "rgba(209, 246, 255, 0.34)";
+    context.lineWidth = Math.max(0.8, width / 1200);
+    for (let i = 0; i < 9; i += 1) {
+      const wobble = Math.sin(elapsed * 0.42 + i) * 0.08;
+      context.beginPath();
+      context.ellipse(
+        cx,
+        cy,
+        radius * (0.48 + i * 0.05),
+        radius * (0.16 + i * 0.018),
+        -0.42 + wobble,
+        0,
+        Math.PI * 2,
+      );
+      context.stroke();
+    }
 
     const gap = 34;
     for (let y = -gap; y < height + gap; y += gap) {
       for (let x = -gap; x < width + gap; x += gap) {
-        const alpha = 0.12 + Math.max(0, 1 - Math.abs(x / width - 0.52) * 1.3) * 0.28;
+        const dx = (x - cx) / Math.max(radius, 1);
+        const dy = (y - cy) / Math.max(radius, 1);
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        const alpha = 0.04 + Math.max(0, 1 - distance) * 0.24;
         context.fillStyle = `rgba(238, 240, 235, ${alpha})`;
         context.beginPath();
-        context.arc(x, y, 1.05, 0, Math.PI * 2);
+        context.arc(x, y, 0.9 + Math.max(0, 1 - distance) * 1.2, 0, Math.PI * 2);
         context.fill();
       }
     }
 
     context.restore();
-    animationId = window.requestAnimationFrame(draw);
+    if (!reduceMotion) animationId = window.requestAnimationFrame(draw);
   };
 
   resize();
@@ -362,10 +408,16 @@ function renderFallbackDottedSurface(canvas, hero) {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       window.cancelAnimationFrame(animationId);
-    } else {
+    } else if (!reduceMotion && !stopped) {
       animationId = window.requestAnimationFrame(draw);
     }
   });
+
+  return () => {
+    stopped = true;
+    window.cancelAnimationFrame(animationId);
+    context.clearRect(0, 0, width, height);
+  };
 }
 
 function initHeroAnimation() {
