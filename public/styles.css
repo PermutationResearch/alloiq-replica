@@ -279,23 +279,39 @@ body.home-frontpage .home-hero {
   padding: clamp(64px, 7vw, 112px) clamp(28px, 6vw, 96px);
   overflow: hidden;
   background:
-    radial-gradient(circle at 76% 42%, rgba(73, 185, 225, 0.2) 0 12%, rgba(27, 86, 120, 0.11) 30%, rgba(0, 0, 0, 0) 58%),
-    radial-gradient(ellipse at 90% 12%, rgba(188, 219, 90, 0.13), rgba(0, 0, 0, 0) 34%),
+    radial-gradient(circle at 76% 42%, rgba(73, 185, 225, 0.34) 0 12%, rgba(27, 86, 120, 0.2) 30%, rgba(0, 0, 0, 0) 58%),
+    radial-gradient(ellipse at 90% 12%, rgba(188, 219, 90, 0.17), rgba(0, 0, 0, 0) 34%),
     linear-gradient(115deg, #000 0%, #02060c 38%, #061520 72%, #000 100%);
 }
 
 body.home-frontpage .home-hero > :not(.home-hero-animation) {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   grid-column: 1;
   justify-self: start;
   width: min(100%, 520px);
 }
 
+body.home-frontpage .home-hero::before {
+  content: "";
+  position: absolute;
+  inset: -18% -8% -10% 34%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(116deg, rgba(197, 238, 255, 0.14) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(32deg, rgba(148, 213, 242, 0.1) 0 1px, transparent 1px 36px),
+    radial-gradient(circle at 56% 45%, rgba(87, 209, 247, 0.3), rgba(16, 83, 124, 0.12) 36%, transparent 62%);
+  opacity: 0.9;
+  transform: perspective(920px) rotateX(58deg) rotateZ(-3deg) translateY(16%);
+  transform-origin: 62% 48%;
+}
+
 body.home-frontpage .home-hero-animation {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
+  isolation: isolate;
   overflow: hidden;
   pointer-events: none;
 }
