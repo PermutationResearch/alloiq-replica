@@ -482,6 +482,27 @@ input {
   backdrop-filter: blur(18px) saturate(1.08);
 }
 
+body.home-frontpage .topbar {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+  background: rgba(14, 21, 27, 0.96);
+  color: rgba(255, 253, 246, 0.92);
+}
+
+body.home-frontpage .topbar .brand small,
+body.home-frontpage .topbar .brand-system,
+body.home-frontpage .topbar .topbar-meta {
+  color: rgba(255, 253, 246, 0.68);
+}
+
+body.home-frontpage .topbar .topbar-link {
+  color: rgba(255, 253, 246, 0.94);
+}
+
+body.home-frontpage .topbar .topbar-link:hover,
+body.home-frontpage .topbar .topbar-link:focus-visible {
+  color: var(--electric);
+}
+
 .sidebar-toggle {
   position: relative;
   display: inline-flex;
@@ -10919,4 +10940,27 @@ body.pro-access-open {
 
 .demo-logout-button {
   cursor: pointer;
+}
+
+body.biasafe-theme .topbar .topbar-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 9px;
+  border: 1px solid #111827;
+  border-radius: 7px;
+  background: #111827;
+  color: #f8fafc;
+  font-size: 0.74rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+body.biasafe-theme .topbar .topbar-link:hover,
+body.biasafe-theme .topbar .topbar-link:focus-visible {
+  border-color: #030712;
+  background: #030712;
+  color: #fff;
+  text-decoration: none;
 }
