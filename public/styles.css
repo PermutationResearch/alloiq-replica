@@ -359,6 +359,26 @@ body.home-frontpage .home-hero-matter {
   transform-origin: 78% 54%;
 }
 
+body.home-frontpage .home-hero::before {
+  display: none;
+}
+
+body.home-frontpage .home-hero-animation::before {
+  inset: auto;
+  top: 13%;
+  right: clamp(40px, 9vw, 180px);
+  width: min(48vw, 680px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 28%, rgba(247, 252, 255, 0.28), transparent 13%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(199, 241, 255, 0.16) 0 1px, transparent 1px 22px),
+    linear-gradient(128deg, rgba(83, 201, 239, 0.38), rgba(20, 79, 118, 0.08) 52%, transparent 74%);
+  opacity: 0.72;
+  filter: blur(0.2px) drop-shadow(0 0 42px rgba(62, 188, 235, 0.24));
+  transform: none;
+}
+
 body.home-frontpage .home-hero .eyebrow {
   color: rgba(255, 255, 255, 0.72);
 }

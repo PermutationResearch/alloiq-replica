@@ -384,16 +384,23 @@ function renderFallbackDottedSurface(canvas, hero, reduceMotion = false) {
       context.stroke();
     }
 
-    const gap = 34;
-    for (let y = -gap; y < height + gap; y += gap) {
-      for (let x = -gap; x < width + gap; x += gap) {
-        const dx = (x - cx) / Math.max(radius, 1);
-        const dy = (y - cy) / Math.max(radius, 1);
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        const alpha = 0.04 + Math.max(0, 1 - distance) * 0.24;
-        context.fillStyle = `rgba(238, 240, 235, ${alpha})`;
+    const latitudeCount = 15;
+    const longitudeCount = 28;
+    context.fillStyle = "rgba(238, 248, 252, 0.42)";
+    for (let lat = 1; lat < latitudeCount; lat += 1) {
+      const theta = (lat / latitudeCount) * Math.PI;
+      const ringY = Math.cos(theta) * radius * 0.56;
+      const ringRadius = Math.sin(theta) * radius * 0.72;
+      for (let lon = 0; lon < longitudeCount; lon += 1) {
+        const phi = (lon / longitudeCount) * Math.PI * 2 + elapsed * 0.12;
+        const depth = Math.sin(phi);
+        if (depth < -0.68) continue;
+        const pointX = cx + Math.cos(phi) * ringRadius;
+        const pointY = cy + ringY + depth * radius * 0.08;
+        const alpha = 0.12 + Math.max(0, depth) * 0.3 + Math.sin(theta) * 0.08;
+        context.fillStyle = `rgba(238, 248, 252, ${alpha})`;
         context.beginPath();
-        context.arc(x, y, 0.9 + Math.max(0, 1 - distance) * 1.2, 0, Math.PI * 2);
+        context.arc(pointX, pointY, 0.75 + Math.max(0, depth) * 1.25, 0, Math.PI * 2);
         context.fill();
       }
     }
