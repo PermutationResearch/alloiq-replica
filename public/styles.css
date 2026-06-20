@@ -10784,6 +10784,7 @@ body.pro-access-open {
 .pro-access-form textarea:focus,
 .pro-access-close:focus,
 .pro-access-submit:focus,
+.pro-access-login-btn:focus,
 .pro-access-email:focus {
   outline: 2px solid rgba(37, 99, 235, 0.34);
   outline-offset: 2px;
@@ -10824,6 +10825,51 @@ body.pro-access-open {
 
 .pro-access-email:hover {
   text-decoration: underline;
+}
+
+.pro-access-member-login {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 14px;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  border-radius: 8px;
+  background: #f8fbff;
+  color: #334155;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.pro-access-member-login span {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.pro-access-member-login small {
+  color: #64748b;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.pro-access-login-btn {
+  display: block;
+  width: fit-content;
+  border: 1px solid rgba(37, 99, 235, 0.24);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #2563eb;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 10px 12px;
+  margin-top: 0;
+  cursor: pointer;
+}
+
+.pro-access-login-btn:hover {
+  border-color: rgba(37, 99, 235, 0.42);
+  background: #eef5ff;
+  text-decoration: none;
 }
 
 @media (max-width: 720px) {

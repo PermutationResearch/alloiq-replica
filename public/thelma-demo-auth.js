@@ -29,6 +29,12 @@
     window.location.reload();
   }
 
+  function closeProAccessModal() {
+    const modal = document.querySelector("[data-pro-access-modal]");
+    if (modal) modal.hidden = true;
+    document.body.classList.remove("pro-access-open");
+  }
+
   function ensureLoginDialog() {
     let dialog = document.getElementById("demoAccessDialog");
     if (dialog) return dialog;
@@ -46,7 +52,7 @@
             </label>
             <label>
               Password
-              <input name="password" type="password" autocomplete="current-password" required>
+              <input name="password" type="password" autocomplete="current-password" value="${demoPassword}" required>
             </label>
             <button class="demo-access-submit" type="submit">Unlock Pro</button>
             <span class="demo-access-status" role="status"></span>
@@ -78,6 +84,7 @@
 
   function openLogin() {
     const dialog = ensureLoginDialog();
+    closeProAccessModal();
     dialog.hidden = false;
     document.body.classList.add("demo-access-open");
     dialog.querySelector("input[name='password']")?.focus();

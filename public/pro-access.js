@@ -9,6 +9,7 @@
 
   function shouldHandle(trigger) {
     if (!trigger) return false;
+    if (trigger.closest("[data-demo-login]")) return false;
     const href = trigger.getAttribute("href") || "";
     const text = (trigger.textContent || "").trim();
     return (
@@ -58,6 +59,11 @@
               </label>
               <button class="pro-access-submit" type="submit">Send request</button>
               <p class="pro-access-status" role="status"></p>
+              <div class="pro-access-member-login">
+                <span>Already a Pro member?</span>
+                <button class="pro-access-login-btn" type="button" data-demo-login="true">Log in with email and password</button>
+                <small>Demo: demo@thelmafinance.com / Password123!</small>
+              </div>
               <a class="pro-access-email" href="mailto:${fallbackEmail}?subject=${encodeURIComponent(subject)}">Open email instead</a>
             </form>
           </section>
