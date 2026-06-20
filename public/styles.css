@@ -278,7 +278,10 @@ body.home-frontpage .home-hero {
   margin-top: calc(-1 * clamp(20px, 4vw, 52px));
   padding: clamp(64px, 7vw, 112px) clamp(28px, 6vw, 96px);
   overflow: hidden;
-  background: #000;
+  background:
+    radial-gradient(circle at 76% 42%, rgba(73, 185, 225, 0.2) 0 12%, rgba(27, 86, 120, 0.11) 30%, rgba(0, 0, 0, 0) 58%),
+    radial-gradient(ellipse at 90% 12%, rgba(188, 219, 90, 0.13), rgba(0, 0, 0, 0) 34%),
+    linear-gradient(115deg, #000 0%, #02060c 38%, #061520 72%, #000 100%);
 }
 
 body.home-frontpage .home-hero > :not(.home-hero-animation) {
@@ -297,15 +300,29 @@ body.home-frontpage .home-hero-animation {
   pointer-events: none;
 }
 
+body.home-frontpage .home-hero-animation::before {
+  content: "";
+  position: absolute;
+  inset: -12% -6%;
+  z-index: 0;
+  background:
+    repeating-linear-gradient(112deg, rgba(177, 230, 255, 0.12) 0 1px, transparent 1px 30px),
+    repeating-linear-gradient(28deg, rgba(177, 230, 255, 0.08) 0 1px, transparent 1px 38px),
+    radial-gradient(circle at 72% 44%, rgba(107, 206, 246, 0.26), rgba(23, 95, 139, 0.12) 32%, transparent 58%);
+  opacity: 0.72;
+  transform: perspective(900px) rotateX(58deg) translateY(20%);
+  transform-origin: 78% 52%;
+}
+
 body.home-frontpage .home-hero-animation::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 2;
   background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.42) 38%, rgba(0, 0, 0, 0.08) 62%, rgba(0, 0, 0, 0.12) 100%),
-    radial-gradient(circle at 80% 50%, rgba(30, 170, 190, 0.14), rgba(0, 0, 0, 0.2) 40%, rgba(0, 0, 0, 0.44) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.22));
+    linear-gradient(90deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.5) 35%, rgba(0, 0, 0, 0.1) 62%, rgba(0, 0, 0, 0.08) 100%),
+    radial-gradient(circle at 77% 45%, rgba(57, 184, 224, 0.1), rgba(0, 0, 0, 0.08) 44%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.2));
 }
 
 body.home-frontpage .home-hero-matter {
@@ -316,11 +333,13 @@ body.home-frontpage .home-hero-matter {
 }
 
 body.home-frontpage .home-hero-matter {
-  z-index: 0;
+  z-index: 1;
   display: block;
-  opacity: 0.86;
-  filter: drop-shadow(0 0 42px rgba(64, 150, 255, 0.28));
-  transform: translateX(2vw) translateY(4vh) scale(1.08);
+  opacity: 1;
+  filter:
+    drop-shadow(0 0 38px rgba(64, 180, 255, 0.42))
+    drop-shadow(0 0 86px rgba(80, 210, 255, 0.18));
+  transform: translateX(1vw) translateY(2vh) scale(1.12);
   transform-origin: 78% 54%;
 }
 
