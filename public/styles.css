@@ -379,6 +379,11 @@ body.home-frontpage .home-hero-animation::before {
   transform: none;
 }
 
+body.home-frontpage .home-hero::before,
+body.home-frontpage .home-hero-animation::before {
+  display: none;
+}
+
 body.home-frontpage .home-hero .eyebrow {
   color: rgba(255, 255, 255, 0.72);
 }
