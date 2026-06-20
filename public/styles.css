@@ -507,7 +507,7 @@ input {
 }
 
 body.home-frontpage .topbar {
-  border-bottom-color: rgba(255, 255, 255, 0.12);
+  border-bottom-color: rgba(21, 55, 65, 0.9);
   background: rgba(14, 21, 27, 0.96);
   color: rgba(255, 253, 246, 0.92);
 }
@@ -6084,6 +6084,16 @@ h3 {
   .home-page {
     gap: 26px;
     padding: 26px 20px 32px;
+  }
+
+  body.home-frontpage .home-page {
+    padding-top: 0;
+    background: #000;
+  }
+
+  body.home-frontpage .topbar {
+    border-bottom-color: rgba(21, 55, 65, 0.9);
+    box-shadow: none;
   }
 
   .home-hero {
