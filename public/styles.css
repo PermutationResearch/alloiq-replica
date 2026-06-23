@@ -11771,3 +11771,61 @@ body.biasafe-theme .info-button {
     padding: 24px 22px;
   }
 }
+
+/* Trade OS v2: override the older dark command-bar rules that still win by specificity. */
+body.biasafe-theme .dashboard-command-bar .eyebrow {
+  color: var(--war-room-muted);
+  text-shadow: none;
+}
+
+body.biasafe-theme .dashboard-command-bar .hero-deck {
+  color: var(--war-room-muted);
+  text-shadow: none;
+}
+
+body.biasafe-theme .dashboard-command-bar .hero-meta,
+body.biasafe-theme .dashboard-command-bar .hero-pill {
+  color: var(--war-room-muted);
+  text-shadow: none;
+}
+
+body.biasafe-theme .dashboard-command-bar .hero-pill {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body.biasafe-theme .dashboard-command-bar .hero-pill strong {
+  color: var(--war-room-muted);
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+
+body.biasafe-theme .dashboard-command-bar .search {
+  min-width: min(320px, 100%);
+  color: var(--war-room-muted);
+  text-shadow: none;
+}
+
+body.biasafe-theme .dashboard-command-bar .search input {
+  border-color: var(--war-room-line);
+  background: var(--war-room-surface);
+  color: var(--war-room-ink);
+  box-shadow: none;
+  text-shadow: none;
+}
+
+body.biasafe-theme .dashboard-command-bar .search input::placeholder {
+  color: var(--war-room-soft);
+}
+
+body.biasafe-theme .dashboard-command-bar .search input:focus {
+  border-color: var(--war-room-teal);
+  outline: 3px solid color-mix(in srgb, var(--war-room-teal) 18%, transparent);
+  box-shadow: none;
+}
