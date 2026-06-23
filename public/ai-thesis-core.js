@@ -112,6 +112,9 @@ function renderLockedCore() {
               Request Pro Access
               <span aria-hidden="true">-&gt;</span>
             </a>
+            <button class="premium-demo-login-button demo-login-button" type="button" data-demo-login="true">
+              I already have Pro access
+            </button>
           </div>
         </div>
 
@@ -130,6 +133,9 @@ function renderLockedCore() {
               Unlock Pro Access
               <span aria-hidden="true">-&gt;</span>
             </a>
+            <button class="premium-demo-login-button demo-login-button" type="button" data-demo-login="true">
+              I already have Pro access
+            </button>
           </div>
           <div class="premium-benefits">
             <span>Full 13F manager filings</span>
