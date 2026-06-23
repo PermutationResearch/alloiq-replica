@@ -248,9 +248,7 @@ function enrichMarketOverviewWithFlow(payload) {
   };
 }
 
-if (HAS_PAID_ACCESS) {
-  enrichMarketOverviewWithFlow(latest);
-}
+enrichMarketOverviewWithFlow(latest);
 
 function cloneJson(value) {
   return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
@@ -301,7 +299,7 @@ function scrubFlowStrategyRows(value) {
 }
 
 function publicMarketOverview() {
-  return HAS_PAID_ACCESS ? latest.market_overview : stripFlowStrategy(latest.market_overview);
+  return latest.market_overview;
 }
 
 function flowTeaserPayload() {
@@ -408,7 +406,7 @@ function publicLatestPayload() {
     delete payload.calendars.earnings;
     delete payload.calendars.filings_13f;
   }
-  payload.market_overview = stripFlowStrategy(payload.market_overview);
+  payload.market_overview = cloneJson(payload.market_overview);
   payload.access = {
     tier: ACCESS_TIER,
     premium_features: Object.values(PREMIUM_FEATURES),

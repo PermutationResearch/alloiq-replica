@@ -1340,6 +1340,24 @@ function displayStrategyName(name) {
   return name === MARKET_GW_STRATEGY ? CURRENT_PORTFOLIO_LABEL : (name || "");
 }
 
+function marketOverviewPortfolioNames(block) {
+  const rawNames = block.portfolio_names || Object.keys(block.strategies || {});
+  const names = [];
+  const seen = new Set();
+  const hasStrategy = (name) =>
+    name === "Best Performing" ? Boolean(block.best_performing_strategy) : Boolean(block.strategies?.[name]);
+  const add = (name) => {
+    if (!name || seen.has(name) || !hasStrategy(name)) return;
+    seen.add(name);
+    names.push(name);
+  };
+  add(MARKET_GW_STRATEGY);
+  add(MARKET_FLOW_STRATEGY);
+  rawNames.forEach(add);
+  add("Best Performing");
+  return names;
+}
+
 function cleanGwCopy(value = "") {
   return String(value || "")
     .replaceAll("Geoffrey Woo Portfolio", CURRENT_PORTFOLIO_LABEL)
@@ -4616,12 +4634,11 @@ function flowPortfolioCardTemplate(row) {
 
 
 function resolveMarketSelection(block) {
-  const names = (block.portfolio_names || Object.keys(block.strategies || {}))
-    .filter((name) => name !== MARKET_GW_STRATEGY);
+  const names = marketOverviewPortfolioNames(block);
   const best = block.best_performing_strategy;
   let selected = state.marketSelectedPortfolio || block.highlighted_strategy;
   if (selected === "Best Performing" && best) return "Best Performing";
-  if (!names.includes(selected)) selected = block.highlighted_strategy || names[0];
+  if (!names.includes(selected)) selected = names.includes(MARKET_GW_STRATEGY) ? MARKET_GW_STRATEGY : block.highlighted_strategy || names[0];
   state.marketSelectedPortfolio = selected;
   return selected;
 }
@@ -4655,13 +4672,12 @@ function renderMarketOverview() {
   const calcDate = block.calculation_end_date || block.as_of || "";
   if (summary) {
     summary.textContent = calcDate
-      ? `Allocation as of ${calcDate} · Varadi model portfolios and 6-month backtests`
-      : "Model portfolios, backtests, and strategy risks";
+      ? `Allocation as of ${calcDate} · current portfolio, flow portfolio, and model backtests`
+      : "Current portfolio, flow portfolio, model backtests, and strategy risks";
   }
 
   const select = document.getElementById("marketPortfolioSelect");
-  const names = (block.portfolio_names || Object.keys(block.strategies || {}))
-    .filter((name) => name !== MARKET_GW_STRATEGY);
+  const names = marketOverviewPortfolioNames(block);
   const selected = block.status === "ok" && names.length ? resolveMarketSelection(block) : "";
   if (select) {
   const prev = select.value;
@@ -4730,7 +4746,7 @@ function renderMarketOverview() {
 
   const summaryTable = document.getElementById("marketSummaryTable");
   const backtestMeta = document.getElementById("marketBacktestMeta");
-  const summaryRows = (block.backtest?.summary || []).filter((row) => row.strategy !== MARKET_GW_STRATEGY);
+  const summaryRows = (block.backtest?.summary || []);
   if (backtestMeta) {
     backtestMeta.textContent = block.backtest?.period_months
       ? `${block.backtest.period_months}-month window · sorted by Sharpe ratio`
@@ -4795,7 +4811,8 @@ function drawMarketPerformanceChart(block, highlighted) {
   const legend = document.getElementById("marketChartLegend");
   if (!chart) return;
   const seriesMap = block.backtest?.series || {};
-  const keys = Object.keys(seriesMap);
+  const keys = marketOverviewPortfolioNames({ ...block, portfolio_names: Object.keys(seriesMap) })
+    .filter((name) => name !== "Best Performing");
   if (!keys.length) {
     if (legend) legend.innerHTML = "";
     chart.innerHTML = `<div class="market-chart-empty">Backtest series unavailable.</div>`;
@@ -4811,7 +4828,7 @@ function drawMarketPerformanceChart(block, highlighted) {
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
-  const parsed = keys.filter((name) => name !== MARKET_GW_STRATEGY).map((name) => ({
+  const parsed = keys.map((name) => ({
     name,
     points: (seriesMap[name] || [])
       .map((p) => ({ date: new Date(p.date), value: Number(p.value) }))
