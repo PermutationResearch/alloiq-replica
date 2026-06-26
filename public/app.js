@@ -541,7 +541,14 @@ function ensureFlowData({ silent = false } = {}) {
     window.ThelmaAuth?.hasPremiumAccess?.() &&
     (!state.flowPayload?.institutional_flow || isLockedPremiumBlock(state.flowPayload.institutional_flow))
   ) {
-    return ensureDemoProData("flow", { silent }).then(() => flowPayloadSource());
+    return ensureDemoProData("flow", { silent }).then(() => {
+      const cached = state.demoProPayloads["demo-pro-flow"];
+      if (cached && (!state.flowPayload?.institutional_flow || isLockedPremiumBlock(state.flowPayload.institutional_flow))) {
+        state.flowPayload = normalizePayloadColors({ ...(state.flowPayload || {}), ...cached });
+        state.payload = normalizePayloadColors({ ...(state.payload || {}), ...cached, access: cached.access || state.payload?.access || { tier: "pro" } });
+      }
+      return flowPayloadSource();
+    });
   }
   if (state.payload?.institutional_flow || state.flowPayload) {
     return Promise.resolve(flowPayloadSource());
@@ -758,8 +765,8 @@ function viewDataPath(viewId) {
 
 async function ensureViewData(viewId, { silent = false } = {}) {
   if (isPremiumLockedView(viewId)) return Promise.resolve(state.payload || payloadShellFromBrief());
-  if (state.fullPayloadLoaded) return state.payload;
   if (isFlowView(viewId)) return ensureFlowData({ silent });
+  if (state.fullPayloadLoaded) return state.payload;
   const path = viewDataPath(viewId);
   if (!path) return ensureLatestData({ silent });
   if (state.loadedViewPayloads.has(viewId) && state.payload) return state.payload;
@@ -1150,7 +1157,10 @@ function renderActiveView(viewId = activeViewId()) {
   }
   if (PREMIUM_VIEWS[viewId] && window.ThelmaAuth?.hasPremiumAccess?.() && !hasHydratedPremiumData(viewId)) {
     renderPremiumDataLoading(viewId);
-    ensureDemoProData(viewId, { silent: false }).then(() => {
+    const premiumLoad$ = isFlowView(viewId)
+      ? ensureFlowData({ silent: false })
+      : ensureDemoProData(viewId, { silent: false }).then(() => ensureViewData(viewId, { silent: false }));
+    premiumLoad$.then(() => {
       if (hasHydratedPremiumData(viewId)) {
         scheduleActiveViewRender(viewId);
         return;
