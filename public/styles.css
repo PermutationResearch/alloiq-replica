@@ -11829,3 +11829,420 @@ body.biasafe-theme .dashboard-command-bar .search input:focus {
   outline: 3px solid color-mix(in srgb, var(--war-room-teal) 18%, transparent);
   box-shadow: none;
 }
+/* Alva-inspired Trade OS shell refresh */
+body.biasafe-theme {
+  --alva-ink: #17191c;
+  --alva-muted: #7d7f84;
+  --alva-soft: #f7f7f6;
+  --alva-card: #ffffff;
+  --alva-line: #d9d9d6;
+  --alva-teal: #4ea6a7;
+  --alva-teal-dark: #2d8e90;
+  --alva-shadow: 0 18px 50px rgba(23, 25, 28, 0.06);
+  background: #ffffff;
+  color: var(--alva-ink);
+  font-family: Inter, Geist, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body.biasafe-theme .shell {
+  min-height: 100svh;
+  background: #ffffff;
+}
+
+body.biasafe-theme .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 18px clamp(24px, 4vw, 54px) 18px clamp(84px, 7vw, 112px);
+  border-bottom: 0;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--alva-ink);
+  backdrop-filter: blur(20px) saturate(1.1);
+}
+
+body.biasafe-theme .topbar::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: 6px;
+  background: var(--alva-teal);
+  pointer-events: none;
+}
+
+body.biasafe-theme .brand {
+  gap: 12px;
+  color: var(--alva-ink);
+  text-decoration: none;
+}
+
+body.biasafe-theme .brand-logo {
+  width: 118px;
+  height: auto;
+  object-fit: contain;
+  filter: none;
+}
+
+body.biasafe-theme .brand-system {
+  display: none;
+}
+
+body.biasafe-theme .topbar-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--alva-muted);
+  font-size: 0.94rem;
+}
+
+body.biasafe-theme .topbar-link,
+body.biasafe-theme .demo-logout-button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border: 1px solid var(--alva-line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--alva-ink);
+  font-weight: 560;
+  text-decoration: none;
+}
+
+body.biasafe-theme .demo-logout-button {
+  border-color: color-mix(in srgb, var(--alva-teal) 46%, white);
+  background: color-mix(in srgb, var(--alva-teal) 16%, white);
+}
+
+body.biasafe-theme .layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 44px);
+  width: min(1480px, calc(100% - 56px));
+  margin: 0 auto;
+  padding: 26px 0 72px;
+}
+
+body.biasafe-theme.rail-collapsed .layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body.biasafe-theme.rail-collapsed .rail {
+  display: none;
+}
+
+body.biasafe-theme .rail {
+  position: sticky;
+  top: 110px;
+  align-self: start;
+  height: calc(100svh - 132px);
+  display: block;
+  padding: 18px 14px;
+  border: 1px solid var(--alva-line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--alva-shadow);
+  overflow-y: auto;
+}
+
+body.biasafe-theme .rail-group {
+  display: block;
+  padding: 10px 0 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--alva-line) 72%, transparent);
+}
+
+body.biasafe-theme .rail-group:last-child {
+  border-bottom: 0;
+}
+
+body.biasafe-theme .rail-group-label {
+  display: block;
+  padding: 0 10px 8px;
+  color: var(--alva-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body.biasafe-theme .rail-button {
+  min-height: 42px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #4c4f55;
+  font-weight: 560;
+  text-align: left;
+  text-decoration: none;
+}
+
+body.biasafe-theme .rail-button:hover,
+body.biasafe-theme .rail-button:focus-visible {
+  background: var(--alva-soft);
+  color: var(--alva-ink);
+  outline: none;
+}
+
+body.biasafe-theme .rail-button.active,
+body.biasafe-theme .rail-button[aria-current="page"] {
+  background: color-mix(in srgb, var(--alva-teal) 18%, white);
+  color: var(--alva-ink);
+  box-shadow: inset 3px 0 0 var(--alva-teal);
+}
+
+body.biasafe-theme .sidebar-toggle {
+  position: fixed;
+  top: 30px;
+  left: 28px;
+  z-index: 70;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--alva-ink);
+  box-shadow: none;
+}
+
+body.biasafe-theme .sidebar-toggle span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+body.biasafe-theme .sidebar-toggle span + span {
+  margin-top: 6px;
+}
+
+body.biasafe-theme .sidebar-toggle::before,
+body.biasafe-theme .sidebar-toggle::after {
+  display: none;
+}
+
+body.biasafe-theme .content {
+  min-width: 0;
+  padding: 0;
+}
+
+body.biasafe-theme .command-bar,
+body.biasafe-theme .dashboard-command-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 380px);
+  gap: 24px;
+  align-items: end;
+  min-height: auto;
+  margin: 0 0 28px;
+  padding: 22px 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+body.biasafe-theme .overview-shader-bg {
+  display: none;
+}
+
+body.biasafe-theme .eyebrow {
+  margin: 0 0 16px;
+  color: var(--alva-teal-dark);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+body.biasafe-theme .dashboard-logo-title {
+  margin: 0;
+  color: var(--alva-ink);
+  font-size: clamp(2.45rem, 6vw, 5.8rem);
+  line-height: 0.95;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+
+body.biasafe-theme .hero-deck,
+body.biasafe-theme .notice,
+body.biasafe-theme .stale-banner {
+  max-width: 860px;
+  color: var(--alva-muted);
+  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+  line-height: 1.38;
+}
+
+body.biasafe-theme .hero-meta,
+body.biasafe-theme .hero-pill {
+  color: var(--alva-muted);
+}
+
+body.biasafe-theme .search {
+  color: var(--alva-muted);
+}
+
+body.biasafe-theme .search input {
+  min-height: 52px;
+  border: 1px solid var(--alva-line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--alva-ink);
+  box-shadow: none;
+}
+
+body.biasafe-theme .search input:focus {
+  border-color: var(--alva-teal);
+  outline: 3px solid color-mix(in srgb, var(--alva-teal) 18%, transparent);
+}
+
+body.biasafe-theme .panel,
+body.biasafe-theme .investor-brief,
+body.biasafe-theme .brief-hero,
+body.biasafe-theme .flow-band-pressure-card,
+body.biasafe-theme .kpi,
+body.biasafe-theme .premium-lock-shell,
+body.biasafe-theme .premium-offer-card {
+  border: 1px solid var(--alva-line);
+  border-radius: 8px;
+  background: var(--alva-card);
+  color: var(--alva-ink);
+  box-shadow: none;
+}
+
+body.biasafe-theme .kpi strong,
+body.biasafe-theme .metric-value,
+body.biasafe-theme .brief-hero h2,
+body.biasafe-theme .section-head h2 {
+  color: var(--alva-ink);
+  letter-spacing: 0;
+}
+
+body.biasafe-theme .tag.positive,
+body.biasafe-theme .positive {
+  color: var(--alva-teal-dark);
+}
+
+body.biasafe-theme .badge,
+body.biasafe-theme .regime-badge,
+body.biasafe-theme .flow-signal-pill,
+body.biasafe-theme .hero-pill {
+  border-radius: 999px;
+  border-color: var(--alva-line);
+  background: var(--alva-soft);
+  color: var(--alva-ink);
+}
+
+body.biasafe-theme .data-table,
+body.biasafe-theme .core-position-table {
+  border: 1px solid var(--alva-line);
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+body.biasafe-theme .data-table th,
+body.biasafe-theme .core-position-table th {
+  background: var(--alva-soft);
+  color: var(--alva-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+}
+
+@media (max-width: 860px) {
+  body.biasafe-theme .topbar {
+    min-height: 104px;
+    padding: 42px 34px 18px 82px;
+  }
+
+  body.biasafe-theme .topbar-meta {
+    display: none;
+  }
+
+  body.biasafe-theme .brand-logo {
+    width: 104px;
+  }
+
+  body.biasafe-theme .sidebar-toggle {
+    display: flex;
+  }
+
+  body.biasafe-theme .layout {
+    display: block;
+    width: 100%;
+    padding: 28px 34px 86px;
+  }
+
+  body.biasafe-theme .rail {
+    position: fixed;
+    inset: 104px 18px auto;
+    z-index: 60;
+    height: min(72svh, 620px);
+    padding: 18px;
+    background: #ffffff;
+    color: var(--alva-ink);
+    box-shadow: 0 22px 80px rgba(23, 25, 28, 0.16);
+    display: block;
+    transform: translateY(-10px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+
+  body.biasafe-theme:not(.rail-collapsed) .rail {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  body.biasafe-theme .rail-button {
+    width: 100%;
+    min-height: 46px;
+    color: var(--alva-ink);
+    font-size: 1rem;
+  }
+
+  body.biasafe-theme .rail-group-label {
+    color: var(--alva-muted);
+  }
+
+  body.biasafe-theme.rail-collapsed .rail {
+    display: block;
+  }
+
+  body.biasafe-theme .command-bar,
+  body.biasafe-theme .dashboard-command-bar {
+    display: block;
+    margin-top: 22px;
+    padding-top: 0;
+  }
+
+  body.biasafe-theme .dashboard-logo-title {
+    font-size: clamp(2.7rem, 12vw, 4.2rem);
+  }
+
+  body.biasafe-theme .hero-deck,
+  body.biasafe-theme .notice {
+    font-size: 1.08rem;
+  }
+
+  body.biasafe-theme .command-bar-tools {
+    margin-top: 24px;
+  }
+}
