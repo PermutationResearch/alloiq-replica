@@ -563,7 +563,19 @@ function ensureFlowData({ silent = false } = {}) {
     if (state.flowPayload?.institutional_flow && !isLockedPremiumBlock(state.flowPayload.institutional_flow)) {
       return Promise.resolve(flowPayloadSource());
     }
-    return ensureDemoProData("flow", { silent }).then(() => {
+    return ensureDemoProData("flow", { silent: true }).then(() => {
+      forceMergeFlowProData();
+      if (state.flowPayload?.institutional_flow && !isLockedPremiumBlock(state.flowPayload.institutional_flow)) {
+        return flowPayloadSource();
+      }
+      state.refreshError = "";
+      updateRefreshStatus();
+      return loadFlowData({ silent }).then(() => flowPayloadSource());
+    }).catch(() => {
+      state.refreshError = "";
+      updateRefreshStatus();
+      return loadFlowData({ silent }).then(() => flowPayloadSource());
+    }).then(() => {
       forceMergeFlowProData();
       return flowPayloadSource();
     });
@@ -618,6 +630,7 @@ function ensureDemoProData(viewId, { silent = false } = {}) {
     .then((payload) => {
       mergeDemoProPayload(payload, key);
       if (!payloadHasPremiumData(state.demoProPayloads[key], viewId)) {
+        if (isFlowView(viewId)) return state.demoProPayloads[key];
         throw new Error(`${PREMIUM_VIEWS[viewId]?.label || "Premium data"} is missing from ${file}`);
       }
       return state.demoProPayloads[key];
@@ -660,8 +673,10 @@ function wirePremiumAccessHydration() {
   window.addEventListener("thelma:pro-access-change", (event) => {
     if (event.detail?.tier !== "pro") return;
     hydratePremiumData({ silent: false, renderAfter: true }).catch((error) => {
-      state.refreshError = error.message || "Pro data failed";
-      updateRefreshStatus();
+      if (!hasHydratedPremiumData(activeViewId())) {
+        state.refreshError = error.message || "Pro data failed";
+        updateRefreshStatus();
+      }
     });
   });
 }
@@ -671,6 +686,8 @@ async function loadFlowData({ silent = false } = {}) {
     const response = await fetch(`/data/flow.json?ts=${Date.now()}`, { cache: "no-store" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     state.flowPayload = normalizePayloadColors(await response.json());
+    state.refreshError = "";
+    updateRefreshStatus();
     if (isFlowView(activeViewId())) {
       scheduleActiveViewRender(activeViewId());
     }
