@@ -536,17 +536,28 @@ function flowPayloadSource() {
   return state.payload || state.flowPayload || {};
 }
 
+function forceMergeFlowProData() {
+  if (!window.ThelmaAuth?.hasPremiumAccess?.()) return;
+  const cached = state.demoProPayloads["demo-pro-flow"];
+  if (!cached) return;
+  const needsFlowMerge = !state.flowPayload?.institutional_flow || isLockedPremiumBlock(state.flowPayload.institutional_flow);
+  const needsPayloadMerge = !state.payload?.institutional_flow || isLockedPremiumBlock(state.payload.institutional_flow);
+  if (needsFlowMerge) {
+    state.flowPayload = normalizePayloadColors({ ...(state.flowPayload || {}), ...cached });
+  }
+  if (needsPayloadMerge) {
+    state.payload = normalizePayloadColors({ ...(state.payload || {}), ...cached, access: cached.access || state.payload?.access || { tier: "pro" } });
+  }
+}
+
 function ensureFlowData({ silent = false } = {}) {
-  if (
-    window.ThelmaAuth?.hasPremiumAccess?.() &&
-    (!state.flowPayload?.institutional_flow || isLockedPremiumBlock(state.flowPayload.institutional_flow))
-  ) {
+  if (window.ThelmaAuth?.hasPremiumAccess?.()) {
+    forceMergeFlowProData();
+    if (state.flowPayload?.institutional_flow && !isLockedPremiumBlock(state.flowPayload.institutional_flow)) {
+      return Promise.resolve(flowPayloadSource());
+    }
     return ensureDemoProData("flow", { silent }).then(() => {
-      const cached = state.demoProPayloads["demo-pro-flow"];
-      if (cached && (!state.flowPayload?.institutional_flow || isLockedPremiumBlock(state.flowPayload.institutional_flow))) {
-        state.flowPayload = normalizePayloadColors({ ...(state.flowPayload || {}), ...cached });
-        state.payload = normalizePayloadColors({ ...(state.payload || {}), ...cached, access: cached.access || state.payload?.access || { tier: "pro" } });
-      }
+      forceMergeFlowProData();
       return flowPayloadSource();
     });
   }
@@ -4271,6 +4282,7 @@ function wireFlowPennyFilter() {
 }
 
 function renderFlow() {
+  forceMergeFlowProData();
   const source = flowPayloadSource();
   const flow = source.institutional_flow || {};
   const summary = document.getElementById("flowSummary");
