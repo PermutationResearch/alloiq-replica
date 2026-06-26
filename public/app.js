@@ -1142,25 +1142,19 @@ function wirePremiumDataRetry() {
     if (!trigger) return;
     event.preventDefault();
     const viewId = trigger.getAttribute("data-retry-premium-view") || activeViewId();
+    if (isFlowView(viewId)) {
+      ensureFlowData({ silent: false }).then(() => {
+        scheduleActiveViewRender(viewId);
+      }).catch((error) => {
+        renderPremiumDataError(viewId, error.message || "Flow data failed to load.");
+      });
+      return;
+    }
     renderPremiumDataLoading(viewId);
-    const retry$ = isFlowView(viewId)
-      ? ensureFlowData({ silent: false })
-      : ensureDemoProData(viewId, { silent: false }).then(() => ensureViewData(viewId, { silent: false }));
+    const retry$ = ensureDemoProData(viewId, { silent: false }).then(() => ensureViewData(viewId, { silent: false }));
     retry$.then(() => {
       if (hasHydratedPremiumData(viewId)) {
         scheduleActiveViewRender(viewId);
-        return;
-      }
-      if (isFlowView(viewId)) {
-        loadFlowData({ silent: false }).then(() => {
-          if (hasHydratedPremiumData(viewId)) {
-            scheduleActiveViewRender(viewId);
-            return;
-          }
-          renderPremiumDataError(viewId, "Flow data is temporarily unavailable. Retry.");
-        }).catch((error) => {
-          renderPremiumDataError(viewId, error.message || "Flow data failed to load.");
-        });
         return;
       }
       renderPremiumDataError(viewId, `${PREMIUM_VIEWS[viewId]?.label || "Premium data"} is temporarily unavailable. Retry.`);
@@ -1218,26 +1212,21 @@ function renderActiveView(viewId = activeViewId()) {
     markAppReady();
     return;
   }
+  if (isFlowView(viewId) && window.ThelmaAuth?.hasPremiumAccess?.() && !hasHydratedPremiumData(viewId)) {
+    ensureFlowData({ silent: false }).then(() => {
+      scheduleActiveViewRender(viewId);
+    }).catch((error) => {
+      renderPremiumDataError(viewId, error.message || "Flow data failed to load.");
+    });
+    markAppReady();
+    return;
+  }
   if (PREMIUM_VIEWS[viewId] && window.ThelmaAuth?.hasPremiumAccess?.() && !hasHydratedPremiumData(viewId)) {
     renderPremiumDataLoading(viewId);
-    const premiumLoad$ = isFlowView(viewId)
-      ? ensureFlowData({ silent: false })
-      : ensureDemoProData(viewId, { silent: false }).then(() => ensureViewData(viewId, { silent: false }));
+    const premiumLoad$ = ensureDemoProData(viewId, { silent: false }).then(() => ensureViewData(viewId, { silent: false }));
     premiumLoad$.then(() => {
       if (hasHydratedPremiumData(viewId)) {
         scheduleActiveViewRender(viewId);
-        return;
-      }
-      if (isFlowView(viewId)) {
-        loadFlowData({ silent: false }).then(() => {
-          if (hasHydratedPremiumData(viewId)) {
-            scheduleActiveViewRender(viewId);
-            return;
-          }
-          renderPremiumDataError(viewId, "Flow data is temporarily unavailable. Retry.");
-        }).catch((error) => {
-          renderPremiumDataError(viewId, error.message || "Flow data failed to load.");
-        });
         return;
       }
       renderPremiumDataError(viewId, `${PREMIUM_VIEWS[viewId]?.label || "Premium data"} is temporarily unavailable. Retry.`);
