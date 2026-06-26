@@ -240,10 +240,8 @@ async function init() {
     loadManifestData({ silent: true }),
     loadBriefData({ silent: true }),
   ]);
-  if (window.ThelmaAuth?.hasPremiumAccess?.()) {
-    const proViews = Object.keys(DEMO_PRO_DATA_FILES);
-    await Promise.all(proViews.map((viewId) => ensureDemoProData(viewId, { silent: true })));
-  }
+  await hydratePremiumData({ silent: true });
+  wirePremiumAccessHydration();
   wireNavigation();
   document.documentElement.dataset.flowSignalMode = state.flowSignalMode;
   syncFlowPennyButton();
@@ -599,6 +597,34 @@ function ensureDemoProData(viewId, { silent = false } = {}) {
       state.demoProLoadPromises[key] = null;
     });
   return state.demoProLoadPromises[key];
+}
+
+async function hydratePremiumData({ silent = false, renderAfter = false } = {}) {
+  if (!window.ThelmaAuth?.hasPremiumAccess?.()) return null;
+  const viewIds = Object.keys(DEMO_PRO_DATA_FILES);
+  const payloads = await Promise.all(viewIds.map((viewId) => ensureDemoProData(viewId, { silent })));
+  state.fullPayloadLoaded = true;
+  state.loadedAt = new Date();
+  state.refreshError = "";
+  updateRefreshStatus();
+  if (renderAfter) {
+    const viewId = activeViewId();
+    render();
+    await ensureViewData(viewId, { silent: true });
+    scheduleActiveViewRender(viewId);
+    window.ThelmaAuth?.decorate?.();
+  }
+  return payloads;
+}
+
+function wirePremiumAccessHydration() {
+  window.addEventListener("thelma:pro-access-change", (event) => {
+    if (event.detail?.tier !== "pro") return;
+    hydratePremiumData({ silent: false, renderAfter: true }).catch((error) => {
+      state.refreshError = error.message || "Pro data failed";
+      updateRefreshStatus();
+    });
+  });
 }
 
 async function loadFlowData({ silent = false } = {}) {

@@ -1,7 +1,7 @@
 (function () {
   const sessionKey = "thelma.demo.pro.session";
   const demoEmail = "demo@thelmafinance.com";
-  const demoPassword = "Password123!";
+  const demoPasswordHash = "a109e36947ad56de1dca1cc49f0ef8ac9ad9a7b1aa0df41fb3c4cb73c1ff01ea";
 
   function readSession() {
     try {
@@ -16,6 +16,12 @@
     return Boolean(session?.email === demoEmail && session?.tier === "pro");
   }
 
+  function dispatchAccessChange() {
+    window.dispatchEvent(new CustomEvent("thelma:pro-access-change", {
+      detail: { tier: hasPremiumAccess() ? "pro" : "free" },
+    }));
+  }
+
   function setSession(email) {
     window.localStorage.setItem(
       sessionKey,
@@ -25,11 +31,26 @@
         createdAt: new Date().toISOString(),
       }),
     );
+    dispatchAccessChange();
   }
 
   function logout() {
     window.localStorage.removeItem(sessionKey);
+    dispatchAccessChange();
     window.location.reload();
+  }
+
+  async function sha256Hex(value) {
+    const bytes = new TextEncoder().encode(value);
+    const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest))
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  async function passwordMatches(value) {
+    if (!window.crypto?.subtle) return false;
+    return (await sha256Hex(value)) === demoPasswordHash;
   }
 
   function closeProAccessModal() {
@@ -38,41 +59,41 @@
     document.body.classList.remove("pro-access-open");
   }
 
+  function closeLogin() {
+    const dialog = document.getElementById("demoAccessDialog");
+    if (dialog) dialog.hidden = true;
+    document.body.classList.remove("demo-access-open");
+  }
+
   function ensureLoginDialog() {
     let dialog = document.getElementById("demoAccessDialog");
     if (dialog) return dialog;
     document.body.insertAdjacentHTML("beforeend", `
       <div id="demoAccessDialog" class="demo-access-dialog" hidden>
-        <div class="demo-access-card" role="dialog" aria-modal="true" aria-labelledby="demoAccessTitle">
-          <button class="demo-access-close" type="button" aria-label="Close">&times;</button>
+        <section class="demo-access-card" role="dialog" aria-modal="true" aria-labelledby="demoAccessTitle">
+          <button class="demo-access-close" type="button" aria-label="Close login">&times;</button>
           <span class="demo-access-kicker">THELMA PRO</span>
-          <h2 id="demoAccessTitle">Unlock Pro Access</h2>
-          <div class="demo-access-price-row">
-            <strong>$149</strong>
-            <span>/mo</span>
-          </div>
-          <span class="demo-access-price-note">Early access pricing. Cancel anytime.</span>
+          <h2 id="demoAccessTitle">Log in to Pro</h2>
+          <p>Use your Pro account email and password to unlock the live premium workspaces.</p>
           <form class="demo-access-form">
             <label>
               Email
-              <input name="email" type="email" autocomplete="email" value="${demoEmail}" required>
+              <input name="email" type="email" autocomplete="email" required>
             </label>
             <label>
               Password
               <input name="password" type="password" autocomplete="current-password" required>
             </label>
-            <button class="demo-access-submit" type="submit">Unlock Pro Access <span aria-hidden="true">-&gt;</span></button>
-            <span class="demo-access-status" role="status"></span>
+            <button class="demo-access-submit" type="submit">Log in</button>
+            <span class="demo-access-status" role="status" aria-live="polite"></span>
           </form>
-          <div class="demo-access-benefits">
-            <span>Live Flow Intelligence</span>
-            <span>Flow Portfolio comparison</span>
-            <span>13F manager filings</span>
-            <span>Earnings intelligence</span>
-            <span>Quant Analysis</span>
-            <span>Commodity Cycle</span>
+          <div class="demo-access-benefits" aria-label="Included Pro workspaces">
+            <span>Flow Intelligence</span>
+            <span>Flow Portfolio</span>
+            <span>Managers</span>
+            <span>Quant</span>
           </div>
-        </div>
+        </section>
       </div>
     `);
     dialog = document.getElementById("demoAccessDialog");
@@ -80,22 +101,27 @@
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) closeLogin();
     });
-    const submitLogin = (event) => {
-      event.preventDefault();
-      const form = dialog.querySelector("form");
-      const email = String(new FormData(form).get("email") || "").trim().toLowerCase();
-      const password = String(new FormData(form).get("password") || "");
-      const status = form.querySelector(".demo-access-status");
-      if (email !== demoEmail || password !== demoPassword) {
-        status.textContent = "Email or password is incorrect.";
-        return;
-      }
-      setSession(email);
-      status.textContent = "Pro access unlocked. Reloading...";
-      window.setTimeout(() => window.location.reload(), 300);
-    };
     dialog.querySelector("form")?.addEventListener("submit", submitLogin);
     return dialog;
+  }
+
+  async function submitLogin(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const status = form.querySelector(".demo-access-status");
+    const email = String(new FormData(form).get("email") || "").trim().toLowerCase();
+    const password = String(new FormData(form).get("password") || "");
+    status.textContent = "Checking access...";
+    const ok = email === demoEmail && await passwordMatches(password);
+    if (!ok) {
+      status.textContent = "Email or password did not match a Pro account.";
+      return;
+    }
+    setSession(email);
+    status.textContent = "Pro access unlocked. Loading data...";
+    closeLogin();
+    closeProAccessModal();
+    decorate();
   }
 
   function openLogin() {
@@ -103,13 +129,7 @@
     closeProAccessModal();
     dialog.hidden = false;
     document.body.classList.add("demo-access-open");
-    dialog.querySelector("input[name='password']")?.focus();
-  }
-
-  function closeLogin() {
-    const dialog = document.getElementById("demoAccessDialog");
-    if (dialog) dialog.hidden = true;
-    document.body.classList.remove("demo-access-open");
+    dialog.querySelector("input[name='email']")?.focus();
   }
 
   function decorate() {
@@ -123,19 +143,18 @@
       container.appendChild(button);
     });
 
-    if (hasPremiumAccess()) {
-      document.body.classList.add("demo-pro-active");
-      document.querySelectorAll(".topbar-meta").forEach((container) => {
-        if (container.querySelector("[data-demo-logout]")) return;
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "topbar-link demo-logout-button";
-        button.dataset.demoLogout = "true";
-        button.textContent = "Pro active";
-        button.title = "Click to log out of demo Pro access";
-        container.prepend(button);
-      });
-    }
+    document.body.classList.toggle("demo-pro-active", hasPremiumAccess());
+    if (!hasPremiumAccess()) return;
+    document.querySelectorAll(".topbar-meta").forEach((container) => {
+      if (container.querySelector("[data-demo-logout]")) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "topbar-link demo-logout-button";
+      button.dataset.demoLogout = "true";
+      button.textContent = "Pro active";
+      button.title = "Click to log out of demo Pro access";
+      container.prepend(button);
+    });
   }
 
   document.addEventListener("click", (event) => {
@@ -145,6 +164,7 @@
       openLogin();
       return;
     }
+
     const logoutTrigger = event.target.closest("[data-demo-logout]");
     if (logoutTrigger) {
       event.preventDefault();
