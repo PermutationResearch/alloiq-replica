@@ -1175,17 +1175,28 @@ function renderActiveView(viewId = activeViewId()) {
     return;
   }
   if (PREMIUM_VIEWS[viewId] && window.ThelmaAuth?.hasPremiumAccess?.() && !hasHydratedPremiumData(viewId)) {
+    console.log("[THELMA] premium data not hydrated for", viewId, {
+      flowPayload: state.flowPayload?.institutional_flow ? "present" : "MISSING",
+      payload: state.payload?.institutional_flow ? "present" : "MISSING",
+      cached: state.demoProPayloads?.["demo-pro-flow"] ? "present" : "MISSING",
+    });
     renderPremiumDataLoading(viewId);
     const premiumLoad$ = isFlowView(viewId)
       ? ensureFlowData({ silent: false })
       : ensureDemoProData(viewId, { silent: false }).then(() => ensureViewData(viewId, { silent: false }));
     premiumLoad$.then(() => {
+      console.log("[THELMA] after premium load for", viewId, {
+        hydrated: hasHydratedPremiumData(viewId),
+        flowPayload: state.flowPayload?.institutional_flow ? "present" : "MISSING",
+        cached: state.demoProPayloads?.["demo-pro-flow"] ? "present" : "MISSING",
+      });
       if (hasHydratedPremiumData(viewId)) {
         scheduleActiveViewRender(viewId);
         return;
       }
       renderPremiumDataError(viewId, "Premium data loaded, but this section did not contain the expected dataset.");
     }).catch((error) => {
+      console.error("[THELMA] premium load failed", error);
       renderPremiumDataError(viewId, error.message || "Premium data failed to load.");
     });
     markAppReady();
