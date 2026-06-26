@@ -514,6 +514,7 @@ function isLockedPremiumBlock(block) {
 }
 
 function hasHydratedPremiumData(viewId) {
+  if (isFlowView(viewId) || viewId === "flow-portfolio") forceMergeFlowProData();
   const keys = PREMIUM_VIEW_DATA_KEYS[viewId];
   if (!keys) return true;
   const source = viewId === "flow" || viewId === "flow-portfolio" ? flowPayloadSource() : state.payload || {};
@@ -1110,8 +1111,15 @@ function wirePremiumDataRetry() {
     event.preventDefault();
     const viewId = trigger.getAttribute("data-retry-premium-view") || activeViewId();
     renderPremiumDataLoading(viewId);
-    ensureDemoProData(viewId, { silent: false }).then(() => {
-      scheduleActiveViewRender(viewId);
+    const retry$ = isFlowView(viewId)
+      ? ensureFlowData({ silent: false })
+      : ensureDemoProData(viewId, { silent: false }).then(() => ensureViewData(viewId, { silent: false }));
+    retry$.then(() => {
+      if (hasHydratedPremiumData(viewId)) {
+        scheduleActiveViewRender(viewId);
+      } else {
+        renderPremiumDataError(viewId, "Premium data loaded, but this section did not contain the expected dataset.");
+      }
     }).catch((error) => {
       renderPremiumDataError(viewId, error.message || "Premium data failed to load.");
     });
