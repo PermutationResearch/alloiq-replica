@@ -12074,8 +12074,8 @@ body.biasafe-theme .eyebrow {
 body.biasafe-theme .dashboard-logo-title {
   margin: 0;
   color: var(--alva-ink);
-  font-size: clamp(2.45rem, 6vw, 5.8rem);
-  line-height: 0.95;
+  font-size: clamp(1.9rem, 3.8vw, 3.6rem);
+  line-height: 1;
   letter-spacing: 0;
   font-weight: 600;
 }
@@ -12085,8 +12085,8 @@ body.biasafe-theme .notice,
 body.biasafe-theme .stale-banner {
   max-width: 860px;
   color: var(--alva-muted);
-  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
-  line-height: 1.38;
+  font-size: clamp(0.92rem, 1.08vw, 1.08rem);
+  line-height: 1.42;
 }
 
 body.biasafe-theme .hero-meta,
@@ -12234,12 +12234,12 @@ body.biasafe-theme .core-position-table th {
   }
 
   body.biasafe-theme .dashboard-logo-title {
-    font-size: clamp(2.7rem, 12vw, 4.2rem);
+    font-size: clamp(2rem, 9vw, 3.1rem);
   }
 
   body.biasafe-theme .hero-deck,
   body.biasafe-theme .notice {
-    font-size: 1.08rem;
+    font-size: 0.98rem;
   }
 
   body.biasafe-theme .command-bar-tools {

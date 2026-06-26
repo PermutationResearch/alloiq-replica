@@ -637,8 +637,7 @@ function ensureDemoProData(viewId, { silent = false } = {}) {
     .then((payload) => {
       mergeDemoProPayload(payload, key);
       if (!payloadHasPremiumData(state.demoProPayloads[key], viewId)) {
-        if (isFlowView(viewId)) return state.demoProPayloads[key];
-        throw new Error(`${PREMIUM_VIEWS[viewId]?.label || "Premium data"} is missing from ${file}`);
+        return state.demoProPayloads[key];
       }
       return state.demoProPayloads[key];
     })
