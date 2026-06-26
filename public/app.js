@@ -521,6 +521,12 @@ function hasHydratedPremiumData(viewId) {
   return keys.every((key) => source[key] && !isLockedPremiumBlock(source[key]));
 }
 
+function payloadHasPremiumData(payload, viewId) {
+  const keys = PREMIUM_VIEW_DATA_KEYS[viewId];
+  if (!keys) return true;
+  return keys.every((key) => payload?.[key] && !isLockedPremiumBlock(payload[key]));
+}
+
 function isPremiumLockedView(viewId) {
   return Boolean(PREMIUM_VIEWS[viewId] && !hasPremiumAccess(viewId));
 }
@@ -596,7 +602,13 @@ function ensureDemoProData(viewId, { silent = false } = {}) {
   const file = DEMO_PRO_DATA_FILES[viewId];
   if (!file) return Promise.resolve(null);
   const key = file.replace(/\.json$/, "");
-  if (state.demoProPayloads[key]) return Promise.resolve(state.demoProPayloads[key]);
+  if (state.demoProPayloads[key] && payloadHasPremiumData(state.demoProPayloads[key], viewId)) {
+    mergeDemoProPayload(state.demoProPayloads[key], key);
+    return Promise.resolve(state.demoProPayloads[key]);
+  }
+  if (state.demoProPayloads[key]) {
+    state.demoProPayloads[key] = null;
+  }
   if (state.demoProLoadPromises[key]) return state.demoProLoadPromises[key];
   state.demoProLoadPromises[key] = fetch(`/data/${file}?ts=${Date.now()}`, { cache: "no-store" })
     .then((response) => {
@@ -605,6 +617,9 @@ function ensureDemoProData(viewId, { silent = false } = {}) {
     })
     .then((payload) => {
       mergeDemoProPayload(payload, key);
+      if (!payloadHasPremiumData(state.demoProPayloads[key], viewId)) {
+        throw new Error(`${PREMIUM_VIEWS[viewId]?.label || "Premium data"} is missing from ${file}`);
+      }
       return state.demoProPayloads[key];
     })
     .catch((error) => {
@@ -1117,9 +1132,21 @@ function wirePremiumDataRetry() {
     retry$.then(() => {
       if (hasHydratedPremiumData(viewId)) {
         scheduleActiveViewRender(viewId);
-      } else {
-        renderPremiumDataError(viewId, "Premium data loaded, but this section did not contain the expected dataset.");
+        return;
       }
+      if (isFlowView(viewId)) {
+        loadFlowData({ silent: false }).then(() => {
+          if (hasHydratedPremiumData(viewId)) {
+            scheduleActiveViewRender(viewId);
+            return;
+          }
+          renderPremiumDataError(viewId, "Flow data is temporarily unavailable. Retry.");
+        }).catch((error) => {
+          renderPremiumDataError(viewId, error.message || "Flow data failed to load.");
+        });
+        return;
+      }
+      renderPremiumDataError(viewId, `${PREMIUM_VIEWS[viewId]?.label || "Premium data"} is temporarily unavailable. Retry.`);
     }).catch((error) => {
       renderPremiumDataError(viewId, error.message || "Premium data failed to load.");
     });
@@ -1175,28 +1202,29 @@ function renderActiveView(viewId = activeViewId()) {
     return;
   }
   if (PREMIUM_VIEWS[viewId] && window.ThelmaAuth?.hasPremiumAccess?.() && !hasHydratedPremiumData(viewId)) {
-    console.log("[THELMA] premium data not hydrated for", viewId, {
-      flowPayload: state.flowPayload?.institutional_flow ? "present" : "MISSING",
-      payload: state.payload?.institutional_flow ? "present" : "MISSING",
-      cached: state.demoProPayloads?.["demo-pro-flow"] ? "present" : "MISSING",
-    });
     renderPremiumDataLoading(viewId);
     const premiumLoad$ = isFlowView(viewId)
       ? ensureFlowData({ silent: false })
       : ensureDemoProData(viewId, { silent: false }).then(() => ensureViewData(viewId, { silent: false }));
     premiumLoad$.then(() => {
-      console.log("[THELMA] after premium load for", viewId, {
-        hydrated: hasHydratedPremiumData(viewId),
-        flowPayload: state.flowPayload?.institutional_flow ? "present" : "MISSING",
-        cached: state.demoProPayloads?.["demo-pro-flow"] ? "present" : "MISSING",
-      });
       if (hasHydratedPremiumData(viewId)) {
         scheduleActiveViewRender(viewId);
         return;
       }
-      renderPremiumDataError(viewId, "Premium data loaded, but this section did not contain the expected dataset.");
+      if (isFlowView(viewId)) {
+        loadFlowData({ silent: false }).then(() => {
+          if (hasHydratedPremiumData(viewId)) {
+            scheduleActiveViewRender(viewId);
+            return;
+          }
+          renderPremiumDataError(viewId, "Flow data is temporarily unavailable. Retry.");
+        }).catch((error) => {
+          renderPremiumDataError(viewId, error.message || "Flow data failed to load.");
+        });
+        return;
+      }
+      renderPremiumDataError(viewId, `${PREMIUM_VIEWS[viewId]?.label || "Premium data"} is temporarily unavailable. Retry.`);
     }).catch((error) => {
-      console.error("[THELMA] premium load failed", error);
       renderPremiumDataError(viewId, error.message || "Premium data failed to load.");
     });
     markAppReady();
