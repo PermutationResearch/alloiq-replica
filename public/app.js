@@ -232,6 +232,7 @@ async function init() {
   wireSignalCanvas();
   wireOverviewGradientBackground();
   wireEvidenceDrawer();
+  wirePremiumDataRetry();
   hydrateFlowStateFromUrl();
   wireFlowPennyFilter();
   wireFlowSignalModeToggle();
@@ -601,20 +602,24 @@ function ensureDemoProData(viewId, { silent = false } = {}) {
 
 async function hydratePremiumData({ silent = false, renderAfter = false } = {}) {
   if (!window.ThelmaAuth?.hasPremiumAccess?.()) return null;
-  const viewIds = Object.keys(DEMO_PRO_DATA_FILES);
-  const payloads = await Promise.all(viewIds.map((viewId) => ensureDemoProData(viewId, { silent })));
+  const activePremiumView = PREMIUM_VIEWS[activeViewId()] ? activeViewId() : "";
+  let activePayload = null;
+  if (activePremiumView) {
+    activePayload = await ensureDemoProData(activePremiumView, { silent });
+  }
+  const viewIds = Object.keys(DEMO_PRO_DATA_FILES).filter((viewId) => viewId !== activePremiumView);
+  const payloads = await Promise.allSettled(viewIds.map((viewId) => ensureDemoProData(viewId, { silent: true })));
   state.fullPayloadLoaded = true;
   state.loadedAt = new Date();
   state.refreshError = "";
   updateRefreshStatus();
   if (renderAfter) {
     const viewId = activeViewId();
-    render();
     await ensureViewData(viewId, { silent: true });
     scheduleActiveViewRender(viewId);
     window.ThelmaAuth?.decorate?.();
   }
-  return payloads;
+  return [activePayload, ...payloads.map((result) => result.value || null)];
 }
 
 function wirePremiumAccessHydration() {
@@ -1080,6 +1085,21 @@ function wireEvidenceDrawer() {
   });
 }
 
+function wirePremiumDataRetry() {
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-retry-premium-view]");
+    if (!trigger) return;
+    event.preventDefault();
+    const viewId = trigger.getAttribute("data-retry-premium-view") || activeViewId();
+    renderPremiumDataLoading(viewId);
+    ensureDemoProData(viewId, { silent: false }).then(() => {
+      scheduleActiveViewRender(viewId);
+    }).catch((error) => {
+      renderPremiumDataError(viewId, error.message || "Premium data failed to load.");
+    });
+  });
+}
+
 function nearestSignalPoint(x, y) {
   let best = null;
   let bestDistance = Infinity;
@@ -1130,8 +1150,14 @@ function renderActiveView(viewId = activeViewId()) {
   }
   if (PREMIUM_VIEWS[viewId] && window.ThelmaAuth?.hasPremiumAccess?.() && !hasHydratedPremiumData(viewId)) {
     renderPremiumDataLoading(viewId);
-    ensureDemoProData(viewId, { silent: true }).then(() => {
-      scheduleActiveViewRender(activeViewId());
+    ensureDemoProData(viewId, { silent: false }).then(() => {
+      if (hasHydratedPremiumData(viewId)) {
+        scheduleActiveViewRender(viewId);
+        return;
+      }
+      renderPremiumDataError(viewId, "Premium data loaded, but this section did not contain the expected dataset.");
+    }).catch((error) => {
+      renderPremiumDataError(viewId, error.message || "Premium data failed to load.");
     });
     markAppReady();
     return;
@@ -1176,6 +1202,19 @@ function renderPremiumDataLoading(viewId) {
     <section class="empty-state premium-data-loading">
       <strong>Loading ${escapeHtml(feature?.label || "Pro data")}...</strong>
       <span>Demo Pro access is active. Pulling the latest premium data for this section.</span>
+    </section>
+  `;
+}
+
+function renderPremiumDataError(viewId, message) {
+  const view = document.getElementById(viewId);
+  const feature = PREMIUM_VIEWS[viewId];
+  if (!view) return;
+  view.innerHTML = `
+    <section class="empty-state premium-data-loading">
+      <strong>${escapeHtml(feature?.label || "Pro data")} could not load.</strong>
+      <span>${escapeHtml(message)}</span>
+      <button type="button" class="premium-demo-login-button" data-retry-premium-view="${escapeAttribute(viewId)}">Retry</button>
     </section>
   `;
 }
