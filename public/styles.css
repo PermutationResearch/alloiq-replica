@@ -549,9 +549,10 @@ body.home-frontpage .topbar .topbar-link:focus-visible {
 .rail-toggle {
   position: fixed;
   z-index: 6;
-  top: 86px;
-  left: 160px;
+  top: 76px;
+  left: 212px;
   margin: 0;
+  transition: left 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .sidebar-toggle::before,
@@ -600,7 +601,7 @@ body.home-frontpage .topbar .topbar-link:focus-visible {
 }
 
 body.rail-collapsed .rail-toggle {
-  left: 14px;
+  left: 72px;
 }
 
 body.rail-collapsed .sidebar-toggle::before {
@@ -10134,11 +10135,10 @@ body.biasafe-theme #coreManagerList[hidden] {
   }
 }
 
-/* Final rail toggle placement: small control, anchored to the sidebar edge. */
+/* Rail toggle: single source of truth for positioning. */
 body.biasafe-theme .rail-toggle {
   position: fixed;
-  top: 100px;
-  left: 162px;
+  top: 62px;
   z-index: 18;
   display: grid;
   place-items: center;
@@ -10153,6 +10153,17 @@ body.biasafe-theme .rail-toggle {
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  transition: left 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.biasafe-theme:not(.rail-collapsed) .rail-toggle,
+body:not(.rail-collapsed).biasafe-theme .rail-toggle {
+  left: 210px;
+}
+
+body.biasafe-theme.rail-collapsed .rail-toggle,
+body.rail-collapsed.biasafe-theme .rail-toggle {
+  left: 52px;
 }
 
 body.biasafe-theme .rail-toggle::before {
@@ -10169,28 +10180,18 @@ body.biasafe-theme .rail-toggle::after {
 }
 
 body.biasafe-theme .rail {
-  padding-top: 22px;
+  padding-top: 18px;
 }
 
 body.biasafe-theme .rail-group:first-child .rail-group-label {
   margin-top: 2px;
 }
 
-body.biasafe-theme.rail-collapsed .rail-toggle,
-body.rail-collapsed.biasafe-theme .rail-toggle {
-  top: 84px;
-  left: 20px;
-}
-
 @media (max-width: 760px) {
-  body.biasafe-theme .rail-toggle {
+  body.biasafe-theme.rail-collapsed .rail-toggle,
+  body.rail-collapsed.biasafe-theme .rail-toggle {
     top: 70px;
     left: 12px;
-    width: 32px;
-    min-width: 32px;
-    max-width: 32px;
-    height: 32px;
-    min-height: 32px;
   }
 }
 
@@ -12002,12 +12003,6 @@ body.biasafe-theme .rail-button[aria-current="page"] {
 }
 
 body.biasafe-theme .sidebar-toggle {
-  position: fixed;
-  top: 30px;
-  left: 28px;
-  z-index: 70;
-  width: 42px;
-  height: 42px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -12689,10 +12684,6 @@ body.biasafe-theme .layout {
 }
 
 body.biasafe-theme .sidebar-toggle {
-  top: 17px;
-  left: 16px;
-  width: 28px;
-  height: 28px;
   padding: 0;
   border: 0;
   border-radius: 5px;
@@ -12889,10 +12880,6 @@ body.biasafe-theme .rail-button[aria-current="page"]::after {
 body.biasafe-theme .sidebar-toggle,
 body.biasafe-theme.rail-collapsed .sidebar-toggle,
 body.rail-collapsed.biasafe-theme .sidebar-toggle {
-  top: 15px;
-  left: 10px;
-  width: 28px;
-  height: 28px;
   transform: none;
   transition: background-color 120ms ease, outline-color 120ms ease;
 }
@@ -13014,11 +13001,6 @@ body.biasafe-theme #signalCanvas {
 }
 
 body.biasafe-theme .sidebar-toggle {
-  position: fixed;
-  top: 15px;
-  left: 10px;
-  width: 28px;
-  height: 28px;
   border-radius: 4px;
 }
 
@@ -13046,19 +13028,13 @@ body.biasafe-theme .sidebar-toggle {
 /* Trade OS drawer and decision-row finish */
 body.biasafe-theme:not(.rail-collapsed) .sidebar-toggle,
 body:not(.rail-collapsed).biasafe-theme .sidebar-toggle {
-  top: 72px;
-  left: 164px;
-  width: 30px;
-  height: 30px;
   background: #f6f6f4;
   border: 1px solid #deded8;
-  border-radius: 4px;
-  box-shadow: none;
 }
 
 body.biasafe-theme:not(.rail-collapsed) .rail,
 body:not(.rail-collapsed).biasafe-theme .rail {
-  padding-top: 64px;
+  padding-top: 18px;
 }
 
 body.biasafe-theme .review-row.model-target-row.decision-card {
