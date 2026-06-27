@@ -12869,3 +12869,68 @@ body.biasafe-theme .investor-brief {
     padding: 10px 8px 24px;
   }
 }
+
+/* Trade OS navigation finish: neutral active state and fixed-position rail toggle. */
+body.biasafe-theme .rail-button.active,
+body.biasafe-theme .rail-button[aria-current="page"] {
+  border: 0;
+  background: #f3f4f3;
+  color: var(--alva-ink);
+  box-shadow: none;
+}
+
+body.biasafe-theme .rail-button.active::before,
+body.biasafe-theme .rail-button.active::after,
+body.biasafe-theme .rail-button[aria-current="page"]::before,
+body.biasafe-theme .rail-button[aria-current="page"]::after {
+  display: none;
+}
+
+body.biasafe-theme .sidebar-toggle,
+body.biasafe-theme.rail-collapsed .sidebar-toggle,
+body.rail-collapsed.biasafe-theme .sidebar-toggle {
+  top: 15px;
+  left: 10px;
+  width: 28px;
+  height: 28px;
+  transform: none;
+  transition: background-color 120ms ease, outline-color 120ms ease;
+}
+
+body.biasafe-theme .sidebar-toggle::before,
+body.biasafe-theme .sidebar-toggle::after,
+body.biasafe-theme.rail-collapsed .sidebar-toggle::before,
+body.biasafe-theme.rail-collapsed .sidebar-toggle::after,
+body.rail-collapsed.biasafe-theme .sidebar-toggle::before,
+body.rail-collapsed.biasafe-theme .sidebar-toggle::after {
+  display: none;
+  opacity: 0;
+  transform: none;
+}
+
+body.biasafe-theme .sidebar-toggle span,
+body.biasafe-theme.rail-collapsed .sidebar-toggle span,
+body.rail-collapsed.biasafe-theme .sidebar-toggle span,
+body.biasafe-theme .sidebar-toggle span:last-child,
+body.biasafe-theme.rail-collapsed .sidebar-toggle span:last-child,
+body.rail-collapsed.biasafe-theme .sidebar-toggle span:last-child {
+  width: 17px;
+  height: 2px;
+  opacity: 1;
+  transform: none;
+}
+
+body.biasafe-theme .sidebar-toggle span + span,
+body.biasafe-theme.rail-collapsed .sidebar-toggle span + span,
+body.rail-collapsed.biasafe-theme .sidebar-toggle span + span {
+  margin-top: 3px;
+}
+
+@media (max-width: 860px) {
+  body.biasafe-theme .sidebar-toggle,
+  body.biasafe-theme.rail-collapsed .sidebar-toggle,
+  body.rail-collapsed.biasafe-theme .sidebar-toggle {
+    top: 14px;
+    left: 9px;
+  }
+}
