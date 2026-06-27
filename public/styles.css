@@ -12764,3 +12764,108 @@ body.biasafe-theme .rail-button {
     font-size: 0.8rem;
   }
 }
+
+/* Trade OS full-page shell: rail + workspace should occupy the viewport, not float as a centered card. */
+body.biasafe-theme .shell {
+  width: 100%;
+  min-height: 100svh;
+}
+
+body.biasafe-theme .topbar {
+  min-height: 58px;
+  padding: 9px 16px 9px 44px;
+}
+
+body.biasafe-theme .brand {
+  min-width: 0;
+}
+
+body.biasafe-theme .brand-logo {
+  width: 82px;
+}
+
+body.biasafe-theme .sidebar-toggle {
+  top: 15px;
+  left: 10px;
+  z-index: 90;
+  width: 28px;
+  height: 28px;
+}
+
+body.biasafe-theme .layout {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+}
+
+body.biasafe-theme.rail-collapsed .layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body.biasafe-theme .rail {
+  top: 58px;
+  height: calc(100svh - 58px);
+  padding: 12px 10px;
+  border: 0;
+  border-right: 1px solid var(--alva-line);
+  border-radius: 0;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+body.biasafe-theme .content {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 16px 64px;
+}
+
+body.biasafe-theme .command-bar,
+body.biasafe-theme .dashboard-command-bar {
+  padding-top: 0;
+}
+
+body.biasafe-theme .panel,
+body.biasafe-theme .brief-hero,
+body.biasafe-theme .investor-brief {
+  border-radius: 4px;
+}
+
+@media (max-width: 860px) {
+  body.biasafe-theme .topbar {
+    min-height: 56px;
+    padding: 8px 12px 8px 42px;
+  }
+
+  body.biasafe-theme .brand {
+    justify-content: flex-start;
+  }
+
+  body.biasafe-theme .brand-logo {
+    width: 80px;
+  }
+
+  body.biasafe-theme .sidebar-toggle {
+    top: 14px;
+    left: 9px;
+  }
+
+  body.biasafe-theme .layout {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body.biasafe-theme .content {
+    padding: 12px 10px 52px;
+  }
+
+  body.biasafe-theme .rail,
+  body.biasafe-theme.rail-collapsed .rail {
+    inset: 56px auto 0 0;
+    width: min(76vw, 248px);
+    padding: 10px 8px 24px;
+  }
+}
