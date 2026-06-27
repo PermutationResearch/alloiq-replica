@@ -13,11 +13,10 @@
   --amber: #a76f2b;
   --plum: #756281;
   --olive: #6f7f3a;
-  --teal: #1c7775;
   --terminal: #111a1d;
   --electric: #bddb5a;
   --surface-elevated: #fffef8;
-  --hero-glow: rgba(28, 119, 117, 0.1);
+  --hero-glow: rgba(37, 88, 213, 0.1);
   --shadow: 0 14px 34px rgba(14, 21, 27, 0.075);
   --shadow-strong: 0 22px 60px rgba(14, 21, 27, 0.12);
 }
@@ -527,6 +526,19 @@ body.home-frontpage .topbar .topbar-link:focus-visible {
   color: var(--electric);
 }
 
+body.home-frontpage .topbar .demo-logout-button {
+  border: 1px solid rgba(255, 253, 246, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+body.home-frontpage .topbar .demo-logout-button:hover,
+body.home-frontpage .topbar .demo-logout-button:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  outline: none;
+}
+
 .sidebar-toggle {
   position: relative;
   display: inline-flex;
@@ -669,7 +681,7 @@ body.rail-collapsed .sidebar-toggle span:last-child {
   left: 9px;
   height: 2px;
   border-radius: 999px;
-  background: var(--teal);
+  background: var(--blue);
   opacity: 1;
   transform: rotate(-12deg);
   transform-origin: left center;
@@ -1044,7 +1056,7 @@ body[data-view="risk-model"] .content > .notice {
 
 .eyebrow {
   margin: 0 0 6px;
-  color: var(--teal);
+  color: var(--blue);
   font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
   font-size: 0.72rem;
   font-weight: 700;
@@ -2509,7 +2521,7 @@ h3 {
 .risk-formula {
   padding: 11px 0;
   border-top: 1px solid var(--line);
-  color: var(--teal);
+  color: var(--blue);
   font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
   font-size: 0.88rem;
   font-weight: 850;
@@ -2526,10 +2538,10 @@ h3 {
 
 .risk-pipeline span {
   padding: 4px 7px;
-  border: 1px solid rgba(15, 117, 128, 0.2);
+  border: 1px solid rgba(37, 88, 213, 0.2);
   border-radius: 999px;
-  background: rgba(15, 117, 128, 0.05);
-  color: var(--teal);
+  background: rgba(37, 88, 213, 0.05);
+  color: var(--blue);
   font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
   font-size: 0.68rem;
   font-weight: 850;
@@ -2689,7 +2701,7 @@ h3 {
 }
 
 .research-deep-metric-label {
-  color: var(--teal);
+  color: var(--blue);
   font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
   font-size: 0.7rem;
   font-weight: 700;
@@ -3161,11 +3173,11 @@ h3 {
 }
 
 .core-position-table tbody tr.row-highlight-flow td {
-  background: color-mix(in srgb, var(--teal) 10%, var(--surface));
+  background: color-mix(in srgb, var(--blue) 10%, var(--surface));
 }
 
 .core-position-table tbody tr.row-highlight-flow td:first-child strong {
-  color: var(--teal);
+  color: var(--blue);
 }
 
 .return-curve {
@@ -4670,14 +4682,14 @@ h3 {
 
 .symbol-structure-card {
   padding: 12px;
-  border: 1px solid rgba(15, 117, 128, 0.24);
+  border: 1px solid rgba(37, 88, 213, 0.24);
   border-radius: 8px;
-  background: rgba(15, 117, 128, 0.045);
+  background: rgba(37, 88, 213, 0.045);
 }
 
 .symbol-structure-card strong {
   display: block;
-  color: var(--teal);
+  color: var(--blue);
   font-size: 1.05rem;
 }
 
@@ -4695,7 +4707,7 @@ h3 {
 
 .symbol-spark polyline {
   fill: none;
-  stroke: var(--teal);
+  stroke: var(--blue);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -4987,7 +4999,7 @@ h3 {
   position: absolute;
   right: 10px;
   bottom: 8px;
-  color: var(--teal);
+  color: var(--blue);
   content: "->";
   font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
   transition: transform 0.18s ease;
@@ -4995,10 +5007,10 @@ h3 {
 
 .home-flow a:hover,
 .home-flow a:focus-visible {
-  border-color: color-mix(in srgb, var(--teal) 42%, var(--line));
-  background: color-mix(in srgb, var(--teal) 7%, var(--surface));
-  color: var(--teal);
-  outline: 3px solid rgba(28, 119, 117, 0.12);
+  border-color: color-mix(in srgb, var(--blue) 42%, var(--line));
+  background: color-mix(in srgb, var(--blue) 7%, var(--surface));
+  color: var(--blue);
+  outline: 3px solid rgba(37, 88, 213, 0.12);
   transform: translateY(-2px);
 }
 
@@ -5074,15 +5086,15 @@ h3 {
 }
 
 .primary-button {
-  background: var(--teal);
-  border-color: var(--teal);
+  background: var(--terminal);
+  border-color: var(--terminal);
   color: var(--surface);
 }
 
 .primary-button:hover,
 .primary-button:focus-visible {
-  background: color-mix(in srgb, var(--teal) 82%, var(--ink));
-  outline: 3px solid rgba(28, 119, 117, 0.16);
+  background: color-mix(in srgb, var(--terminal) 82%, #000);
+  outline: 3px solid rgba(14, 21, 27, 0.16);
 }
 
 .secondary-button {
@@ -5092,9 +5104,9 @@ h3 {
 
 .secondary-button:hover,
 .secondary-button:focus-visible {
-  border-color: var(--teal);
-  color: var(--teal);
-  outline: 3px solid rgba(28, 119, 117, 0.16);
+  border-color: var(--terminal);
+  color: var(--terminal);
+  outline: 3px solid rgba(14, 21, 27, 0.12);
 }
 
 .portfolio-summary-grid {
@@ -5222,7 +5234,7 @@ h3 {
 }
 
 .portfolio-structure-note span {
-  color: var(--teal);
+  color: var(--blue);
   font-weight: 800;
 }
 
@@ -11925,8 +11937,8 @@ body.biasafe-theme .demo-logout-button {
 }
 
 body.biasafe-theme .demo-logout-button {
-  border-color: color-mix(in srgb, var(--alva-teal) 46%, white);
-  background: color-mix(in srgb, var(--alva-teal) 16%, white);
+  border-color: color-mix(in srgb, var(--terminal) 46%, white);
+  background: color-mix(in srgb, var(--terminal) 8%, white);
 }
 
 body.biasafe-theme .layout {
