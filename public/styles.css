@@ -12665,3 +12665,102 @@ body.biasafe-theme .decision-flow-empty {
     padding: 16px;
   }
 }
+
+/* Trade OS polish pass: remove decorative stripe, fix gutter, and make the rail toggle feel native. */
+body.biasafe-theme .topbar {
+  min-height: 62px;
+  padding: 10px clamp(18px, 2.5vw, 34px) 10px 52px;
+  border-bottom: 1px solid color-mix(in srgb, var(--alva-line) 78%, transparent);
+}
+
+body.biasafe-theme .topbar::before {
+  display: none;
+}
+
+body.biasafe-theme .brand-logo {
+  width: 88px;
+}
+
+body.biasafe-theme .layout {
+  grid-template-columns: 198px minmax(0, 1fr);
+  width: min(1460px, calc(100% - 28px));
+  gap: 18px;
+  padding-top: 14px;
+}
+
+body.biasafe-theme .sidebar-toggle {
+  top: 17px;
+  left: 16px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: color-mix(in srgb, var(--alva-ink) 88%, var(--alva-muted));
+  box-shadow: none;
+}
+
+body.biasafe-theme .sidebar-toggle:hover,
+body.biasafe-theme .sidebar-toggle:focus-visible {
+  background: color-mix(in srgb, var(--alva-ink) 6%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--alva-ink) 10%, transparent);
+}
+
+body.biasafe-theme .sidebar-toggle span {
+  width: 17px;
+  height: 2px;
+}
+
+body.biasafe-theme .sidebar-toggle span + span {
+  margin-top: 3px;
+}
+
+body.biasafe-theme .rail {
+  top: 76px;
+  height: calc(100svh - 90px);
+}
+
+body.biasafe-theme .rail-button {
+  min-height: 30px;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 860px) {
+  body.biasafe-theme .topbar {
+    min-height: 62px;
+    padding: 12px 14px 10px 48px;
+  }
+
+  body.biasafe-theme .brand {
+    justify-content: center;
+  }
+
+  body.biasafe-theme .brand-logo {
+    width: 82px;
+  }
+
+  body.biasafe-theme .sidebar-toggle {
+    top: 18px;
+    left: 14px;
+    width: 28px;
+    height: 28px;
+  }
+
+  body.biasafe-theme .layout {
+    width: 100%;
+    padding: 12px 12px 52px;
+  }
+
+  body.biasafe-theme .rail,
+  body.biasafe-theme.rail-collapsed .rail {
+    inset: 62px auto 0 0;
+    width: min(78vw, 260px);
+    padding: 10px 8px 24px;
+  }
+
+  body.biasafe-theme .rail-button {
+    min-height: 32px;
+    font-size: 0.8rem;
+  }
+}
