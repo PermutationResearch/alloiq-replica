@@ -13223,3 +13223,56 @@ body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-det
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Trade OS sidebar toggle final placement: same vertical anchor open or closed. */
+body.biasafe-theme .sidebar-toggle,
+body.biasafe-theme.rail-collapsed .sidebar-toggle,
+body.rail-collapsed.biasafe-theme .sidebar-toggle {
+  position: fixed;
+  top: 76px !important;
+  left: 16px !important;
+  z-index: 140;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #deded8;
+  border-radius: 4px;
+  background: #f7f7f4;
+  box-shadow: none;
+  transform: none;
+}
+
+body.biasafe-theme:not(.rail-collapsed) .sidebar-toggle,
+body:not(.rail-collapsed).biasafe-theme .sidebar-toggle {
+  left: 176px !important;
+}
+
+body.biasafe-theme .sidebar-toggle:hover,
+body.biasafe-theme .sidebar-toggle:focus-visible {
+  background: #eeeeea;
+  outline: 2px solid rgba(17, 24, 39, 0.12);
+  outline-offset: 2px;
+}
+
+body.biasafe-theme:not(.rail-collapsed) .rail,
+body:not(.rail-collapsed).biasafe-theme .rail {
+  padding-top: 70px;
+}
+
+@media (max-width: 860px) {
+  body.biasafe-theme .sidebar-toggle,
+  body.biasafe-theme.rail-collapsed .sidebar-toggle,
+  body.rail-collapsed.biasafe-theme .sidebar-toggle {
+    top: 78px !important;
+    left: 16px !important;
+  }
+
+  body.biasafe-theme:not(.rail-collapsed) .sidebar-toggle,
+  body:not(.rail-collapsed).biasafe-theme .sidebar-toggle {
+    left: calc(min(92vw, 392px) - 58px) !important;
+  }
+
+  body.biasafe-theme:not(.rail-collapsed) .rail,
+  body:not(.rail-collapsed).biasafe-theme .rail {
+    padding-top: 70px;
+  }
+}
