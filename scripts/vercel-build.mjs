@@ -431,6 +431,15 @@ function demoProPayload(keys) {
   return payload;
 }
 
+function assertDemoProPayload(name, payload, requiredChecks) {
+  const missing = requiredChecks
+    .filter(([label, check]) => !check(payload))
+    .map(([label]) => label);
+  if (missing.length) {
+    throw new Error(`${name} is missing required demo Pro data: ${missing.join(", ")}`);
+  }
+}
+
 function slimDemoFlowBlock(block, portfolio) {
   if (!block) return block;
   const flow = cloneJson(block);
@@ -598,17 +607,27 @@ const demoProFlow = demoProPayload([
   "portfolio_allocation",
 ]);
 demoProFlow.institutional_flow = slimDemoFlowBlock(demoProFlow.institutional_flow, demoProFlow.flow_signal_portfolio);
+assertDemoProPayload("demo-pro-flow.json", demoProFlow, [
+  ["institutional_flow", (payload) => payload.institutional_flow?.status === "ok"],
+  ["market_wide.most_bought", (payload) => Array.isArray(payload.institutional_flow?.market_wide?.most_bought) && payload.institutional_flow.market_wide.most_bought.length > 0],
+  ["market_wide.most_sold", (payload) => Array.isArray(payload.institutional_flow?.market_wide?.most_sold) && payload.institutional_flow.market_wide.most_sold.length > 0],
+  ["flow_signal_portfolio.positions", (payload) => Array.isArray(payload.flow_signal_portfolio?.positions) && payload.flow_signal_portfolio.positions.length > 0],
+]);
 await atomicWriteJson(`${dataDir}/demo-pro-flow.json`, demoProFlow);
 await atomicWriteJson(`${dataDir}/demo-pro-managers.json`, demoProPayload([
   "manager_radar",
   "calendars",
   "portfolio_benchmark",
 ]));
-await atomicWriteJson(`${dataDir}/demo-pro-earnings.json`, demoProPayload([
+const demoProEarnings = demoProPayload([
   "earnings_events",
   "calendars",
   "news",
-]));
+]);
+assertDemoProPayload("demo-pro-earnings.json", demoProEarnings, [
+  ["earnings_events", (payload) => Array.isArray(payload.earnings_events) && payload.earnings_events.length > 0],
+]);
+await atomicWriteJson(`${dataDir}/demo-pro-earnings.json`, demoProEarnings);
 await atomicWriteJson(`${dataDir}/demo-pro-quant.json`, demoProPayload([
   "quant",
 ]));

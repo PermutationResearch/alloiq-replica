@@ -11996,9 +11996,9 @@ body.biasafe-theme .rail-button:focus-visible {
 
 body.biasafe-theme .rail-button.active,
 body.biasafe-theme .rail-button[aria-current="page"] {
-  background: color-mix(in srgb, var(--alva-teal) 18%, white);
+  background: #f1f3f5;
   color: var(--alva-ink);
-  box-shadow: inset 3px 0 0 var(--alva-teal);
+  font-weight: 600;
 }
 
 body.biasafe-theme .sidebar-toggle {
@@ -12074,7 +12074,7 @@ body.biasafe-theme .eyebrow {
 body.biasafe-theme .dashboard-logo-title {
   margin: 0;
   color: var(--alva-ink);
-  font-size: clamp(1.9rem, 3.8vw, 3.6rem);
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
   line-height: 1;
   letter-spacing: 0;
   font-weight: 600;
@@ -12234,7 +12234,7 @@ body.biasafe-theme .core-position-table th {
   }
 
   body.biasafe-theme .dashboard-logo-title {
-    font-size: clamp(2rem, 9vw, 3.1rem);
+    font-size: clamp(1.35rem, 5vw, 1.75rem);
   }
 
   body.biasafe-theme .hero-deck,
@@ -12244,5 +12244,168 @@ body.biasafe-theme .core-position-table th {
 
   body.biasafe-theme .command-bar-tools {
     margin-top: 24px;
+  }
+}
+
+/* Compact Trade OS density pass: keep the Alva-like shell, but make it feel like a working terminal. */
+body.biasafe-theme .topbar {
+  min-height: 72px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+body.biasafe-theme .brand-logo {
+  width: 104px;
+}
+
+body.biasafe-theme .topbar-meta {
+  font-size: 0.82rem;
+}
+
+body.biasafe-theme .layout {
+  grid-template-columns: 222px minmax(0, 1fr);
+  gap: clamp(18px, 2.4vw, 34px);
+  padding-top: 18px;
+}
+
+body.biasafe-theme .rail {
+  top: 92px;
+  height: calc(100svh - 112px);
+  padding: 12px 10px;
+}
+
+body.biasafe-theme .rail-group {
+  padding: 8px 0 10px;
+}
+
+body.biasafe-theme .rail-group-label {
+  padding: 0 8px 6px;
+  font-size: 0.64rem;
+  letter-spacing: 0.05em;
+}
+
+body.biasafe-theme .rail-button {
+  min-height: 34px;
+  gap: 8px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  font-weight: 520;
+}
+
+body.biasafe-theme .sidebar-toggle {
+  top: 22px;
+  left: 24px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--alva-line);
+}
+
+body.biasafe-theme .sidebar-toggle span {
+  width: 18px;
+}
+
+body.biasafe-theme .sidebar-toggle span + span {
+  margin-top: 4px;
+}
+
+body.biasafe-theme .command-bar,
+body.biasafe-theme .dashboard-command-bar {
+  gap: 18px;
+  margin-bottom: 20px;
+  padding: 14px 0 10px;
+}
+
+body.biasafe-theme .eyebrow {
+  margin-bottom: 10px;
+  font-size: 0.72rem;
+}
+
+body.biasafe-theme .dashboard-logo-title {
+  font-size: clamp(1.55rem, 3vw, 2.65rem);
+  line-height: 1.04;
+}
+
+body.biasafe-theme .hero-deck,
+body.biasafe-theme .notice,
+body.biasafe-theme .stale-banner {
+  max-width: 720px;
+  font-size: clamp(0.84rem, 1vw, 0.98rem);
+  line-height: 1.36;
+}
+
+body.biasafe-theme .panel,
+body.biasafe-theme .investor-brief,
+body.biasafe-theme .brief-hero,
+body.biasafe-theme .flow-band-pressure-card,
+body.biasafe-theme .kpi,
+body.biasafe-theme .premium-lock-shell,
+body.biasafe-theme .premium-offer-card {
+  border-radius: 6px;
+}
+
+body.biasafe-theme .section-head h2,
+body.biasafe-theme .panel-head h3,
+body.biasafe-theme .flow-section-title h2 {
+  font-size: clamp(1rem, 1.55vw, 1.42rem);
+  line-height: 1.12;
+}
+
+body.biasafe-theme .panel-head span,
+body.biasafe-theme .section-head span,
+body.biasafe-theme .flow-section-title > span,
+body.biasafe-theme .empty {
+  font-size: 0.82rem;
+  line-height: 1.38;
+}
+
+body.biasafe-theme .kpi strong,
+body.biasafe-theme .metric-value {
+  font-size: clamp(1.35rem, 2.2vw, 2.15rem);
+}
+
+body.biasafe-theme .data-table th,
+body.biasafe-theme .core-position-table th,
+body.biasafe-theme .data-table td,
+body.biasafe-theme .core-position-table td {
+  font-size: 0.76rem;
+}
+
+@media (max-width: 860px) {
+  body.biasafe-theme .topbar {
+    min-height: 82px;
+    padding: 34px 22px 14px 70px;
+  }
+
+  body.biasafe-theme .brand-logo {
+    width: 92px;
+  }
+
+  body.biasafe-theme .sidebar-toggle {
+    top: 22px;
+    left: 22px;
+  }
+
+  body.biasafe-theme .layout {
+    padding: 20px 22px 72px;
+  }
+
+  body.biasafe-theme .rail {
+    inset: 84px 14px auto;
+    padding: 12px;
+  }
+
+  body.biasafe-theme .rail-button {
+    min-height: 38px;
+    font-size: 0.88rem;
+  }
+
+  body.biasafe-theme .dashboard-logo-title {
+    font-size: clamp(1.7rem, 8vw, 2.45rem);
+  }
+
+  body.biasafe-theme .hero-deck,
+  body.biasafe-theme .notice {
+    font-size: 0.88rem;
   }
 }

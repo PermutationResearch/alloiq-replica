@@ -1284,7 +1284,7 @@ function renderPremiumDataLoading(viewId) {
   view.innerHTML = `
     <section class="empty-state premium-data-loading">
       <strong>Loading ${escapeHtml(feature?.label || "Pro data")}...</strong>
-      <span>Demo Pro access is active. Pulling the latest premium data for this section.</span>
+      <span>Preparing your Pro view.</span>
     </section>
   `;
 }
