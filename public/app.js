@@ -7898,6 +7898,74 @@ function paperTradeTemplate(row) {
   `;
 }
 
+function normalizeSignalMapCard(row, fallback = {}) {
+  if (!row || !row.symbol) return null;
+  const score = Number(
+    row.score
+      ?? row.priority
+      ?? row.confidence
+      ?? row.expected_return_rank_score
+      ?? row.expected_return_score
+      ?? fallback.score
+      ?? 0,
+  );
+  const managerCount = Number(
+    row.consensus_manager_count
+      ?? row.manager_count
+      ?? row.consensus_fund_count
+      ?? row.focus_manager_count
+      ?? fallback.consensus_manager_count
+      ?? fallback.manager_count
+      ?? 0,
+  );
+  const signalFamilyCount = Number(
+    row.signal_family_count
+      ?? (Array.isArray(row.signal_families) ? row.signal_families.length : 0)
+      ?? fallback.signal_family_count
+      ?? 0,
+  );
+  const newsCount = Number(row.news_count ?? row.event_count ?? fallback.news_count ?? signalFamilyCount);
+  return {
+    ...fallback,
+    ...row,
+    score: Number.isFinite(score) && score > 0 ? score : 50,
+    consensus_manager_count: Number.isFinite(managerCount) && managerCount > 0 ? managerCount : 1,
+    news_count: Number.isFinite(newsCount) && newsCount > 0 ? newsCount : Math.max(1, signalFamilyCount),
+  };
+}
+
+function signalMapCards() {
+  const payload = state.payload || {};
+  const bySymbol = new Map();
+  const addRows = (rows = [], fallbackFor = () => ({})) => {
+    const list = Array.isArray(rows) ? rows : [];
+    list.forEach((row) => {
+      const normalized = normalizeSignalMapCard(row, fallbackFor(row));
+      if (!normalized) return;
+      const existing = bySymbol.get(normalized.symbol);
+      bySymbol.set(normalized.symbol, existing ? { ...normalized, ...existing } : normalized);
+    });
+  };
+
+  addRows(payload.decision_cards || []);
+  addRows(payload.portfolio_benchmark?.action_queue || [], (row) => ({
+    bucket: row.bucket,
+    score: row.score ?? row.priority,
+    consensus_manager_count: row.manager_count,
+    news_count: row.signal_family_count,
+  }));
+  addRows(payload.model_targets?.ranked || payload.model_targets?.targets || []);
+  addRows(payload.positions || payload.portfolio?.positions || [], (row) => ({
+    score: row.score ?? row.priority ?? 55,
+    consensus_manager_count: row.manager_count ?? 1,
+    news_count: 1,
+  }));
+
+  return Array.from(bySymbol.values())
+    .filter((card) => card.symbol)
+    .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+}
+
 function drawSignalCanvas(cards) {
   const canvas = document.getElementById("signalCanvas");
   if (!canvas || !canvas.offsetWidth) return;
@@ -8009,7 +8077,7 @@ function drawSignalCanvas(cards) {
 }
 
 function filteredCards() {
-  return filterItems(state.payload?.decision_cards || []);
+  return filterItems(signalMapCards());
 }
 
 function filterItems(items) {
