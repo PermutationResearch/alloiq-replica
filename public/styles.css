@@ -12409,3 +12409,259 @@ body.biasafe-theme .core-position-table td {
     font-size: 0.88rem;
   }
 }
+
+/* Trade OS repair layer: fix the oversized mobile drawer and blown-up dashboard type. */
+body.biasafe-theme .topbar {
+  min-height: 68px;
+  padding: 12px clamp(22px, 3vw, 42px) 12px 74px;
+  border-bottom: 1px solid var(--alva-line);
+}
+
+body.biasafe-theme .topbar::before {
+  height: 4px;
+}
+
+body.biasafe-theme .brand-logo {
+  width: 96px;
+}
+
+body.biasafe-theme .layout {
+  grid-template-columns: 210px minmax(0, 1fr);
+  width: min(1440px, calc(100% - 44px));
+  gap: 22px;
+  padding-top: 18px;
+}
+
+body.biasafe-theme .rail {
+  top: 86px;
+  height: calc(100svh - 104px);
+  padding: 10px;
+  border-radius: 6px;
+}
+
+body.biasafe-theme .rail-group {
+  padding: 8px 0;
+}
+
+body.biasafe-theme .rail-group-label {
+  padding: 0 8px 6px;
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+}
+
+body.biasafe-theme .rail-button {
+  min-height: 32px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 560;
+  line-height: 1.1;
+}
+
+body.biasafe-theme .sidebar-toggle {
+  top: 20px;
+  left: 22px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--alva-line);
+  border-radius: 7px;
+}
+
+body.biasafe-theme .sidebar-toggle span {
+  width: 18px;
+  height: 2px;
+}
+
+body.biasafe-theme .sidebar-toggle span + span {
+  margin-top: 4px;
+}
+
+body.biasafe-theme .command-bar,
+body.biasafe-theme .dashboard-command-bar {
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 340px);
+  gap: 18px;
+  margin-bottom: 18px;
+  padding: 10px 0 8px;
+}
+
+body.biasafe-theme .dashboard-logo-title {
+  font-size: clamp(1.45rem, 2.4vw, 2.25rem);
+  line-height: 1.05;
+}
+
+body.biasafe-theme .hero-deck,
+body.biasafe-theme .notice,
+body.biasafe-theme .stale-banner {
+  max-width: 760px;
+  font-size: 0.88rem;
+  line-height: 1.38;
+}
+
+body.biasafe-theme .panel,
+body.biasafe-theme .investor-brief,
+body.biasafe-theme .brief-hero,
+body.biasafe-theme .flow-band-pressure-card,
+body.biasafe-theme .premium-lock-shell,
+body.biasafe-theme .premium-offer-card {
+  border-radius: 6px;
+}
+
+body.biasafe-theme .brief-hero,
+body.biasafe-theme .panel {
+  padding: clamp(16px, 2vw, 24px);
+}
+
+body.biasafe-theme .section-head,
+body.biasafe-theme .panel-head,
+body.biasafe-theme .flow-section-title {
+  margin-bottom: 14px;
+}
+
+body.biasafe-theme .section-head h2,
+body.biasafe-theme .panel-head h3,
+body.biasafe-theme .flow-section-title h2,
+body.biasafe-theme .brief-hero h2 {
+  font-size: clamp(1rem, 1.45vw, 1.35rem);
+  line-height: 1.14;
+}
+
+body.biasafe-theme .section-head span,
+body.biasafe-theme .panel-head span,
+body.biasafe-theme .flow-section-title > span,
+body.biasafe-theme .brief-hero p,
+body.biasafe-theme .empty {
+  font-size: 0.82rem;
+  line-height: 1.38;
+}
+
+body.biasafe-theme .kpi {
+  min-height: 0;
+  padding: 14px 16px;
+}
+
+body.biasafe-theme .kpi span {
+  font-size: 0.68rem;
+}
+
+body.biasafe-theme .kpi strong,
+body.biasafe-theme .metric-value {
+  font-size: clamp(1.24rem, 1.9vw, 1.85rem);
+}
+
+body.biasafe-theme .kpi small {
+  font-size: 0.74rem;
+}
+
+body.biasafe-theme .data-table th,
+body.biasafe-theme .data-table td,
+body.biasafe-theme .core-position-table th,
+body.biasafe-theme .core-position-table td,
+body.biasafe-theme .flow-decision-table th,
+body.biasafe-theme .flow-decision-table td {
+  font-size: 0.74rem;
+}
+
+body.biasafe-theme .dashboard-flow-meter,
+body.biasafe-theme .decision-flow-meter {
+  font-size: 0.78rem;
+}
+
+body.biasafe-theme .dashboard-flow-meter h3,
+body.biasafe-theme .decision-flow-meter h3,
+body.biasafe-theme .dashboard-flow-meter strong,
+body.biasafe-theme .decision-flow-meter strong {
+  font-size: 0.9rem;
+}
+
+body.biasafe-theme .flow-meter-label,
+body.biasafe-theme .flow-meter-detail,
+body.biasafe-theme .decision-flow-empty {
+  font-size: 0.76rem;
+}
+
+@media (max-width: 860px) {
+  body.biasafe-theme .topbar {
+    min-height: 70px;
+    padding: 22px 18px 12px 64px;
+  }
+
+  body.biasafe-theme .brand {
+    width: 100%;
+    justify-content: center;
+  }
+
+  body.biasafe-theme .brand-logo {
+    width: 94px;
+  }
+
+  body.biasafe-theme .layout {
+    display: block;
+    width: 100%;
+    padding: 14px 16px 56px;
+  }
+
+  body.biasafe-theme .sidebar-toggle {
+    top: 22px;
+    left: 18px;
+    z-index: 90;
+  }
+
+  body.biasafe-theme .rail,
+  body.biasafe-theme.rail-collapsed .rail {
+    position: fixed;
+    inset: 70px auto 0 0;
+    z-index: 80;
+    display: block;
+    width: min(82vw, 292px);
+    height: auto;
+    margin: 0;
+    padding: 14px 12px 28px;
+    overflow-y: auto;
+    border: 0;
+    border-right: 1px solid var(--alva-line);
+    border-radius: 0;
+    background: #ffffff;
+    box-shadow: 20px 0 50px rgba(23, 25, 28, 0.12);
+    opacity: 1;
+    transform: translateX(-104%);
+    pointer-events: none;
+    transition: transform 160ms ease;
+  }
+
+  body.biasafe-theme:not(.rail-collapsed) .rail {
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  body.biasafe-theme .rail-group {
+    padding: 8px 0 10px;
+  }
+
+  body.biasafe-theme .rail-button {
+    min-height: 34px;
+    width: 100%;
+    padding: 0 9px;
+    font-size: 0.84rem;
+  }
+
+  body.biasafe-theme .command-bar,
+  body.biasafe-theme .dashboard-command-bar {
+    display: block;
+    margin-top: 8px;
+  }
+
+  body.biasafe-theme .dashboard-logo-title {
+    font-size: clamp(1.45rem, 7vw, 2.05rem);
+  }
+
+  body.biasafe-theme .hero-deck,
+  body.biasafe-theme .notice,
+  body.biasafe-theme .stale-banner {
+    font-size: 0.82rem;
+  }
+
+  body.biasafe-theme .brief-hero,
+  body.biasafe-theme .panel {
+    padding: 16px;
+  }
+}
