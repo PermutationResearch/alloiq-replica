@@ -539,6 +539,214 @@ body.home-frontpage .topbar .demo-logout-button:focus-visible {
   outline: none;
 }
 
+/* Shared controls polish: compact Alva-style buttons, no oversized teal pills. */
+.topbar {
+  min-height: 58px;
+}
+
+.topbar-meta {
+  gap: 8px;
+}
+
+.topbar-link,
+.demo-logout-button,
+.primary-button,
+.secondary-button,
+.demo-login-button,
+.pro-access-login-btn,
+.pro-access-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--ink, #121a1b) 12%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, #fff 92%, var(--paper, #f4f3ea));
+  color: color-mix(in srgb, var(--ink, #121a1b) 86%, #4b5563);
+  box-shadow: none;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 120ms ease;
+}
+
+.topbar-link:hover,
+.topbar-link:focus-visible,
+.demo-logout-button:hover,
+.demo-logout-button:focus-visible,
+.primary-button:hover,
+.primary-button:focus-visible,
+.secondary-button:hover,
+.secondary-button:focus-visible,
+.demo-login-button:hover,
+.demo-login-button:focus-visible,
+.pro-access-login-btn:hover,
+.pro-access-login-btn:focus-visible,
+.pro-access-submit:hover,
+.pro-access-submit:focus-visible {
+  background: color-mix(in srgb, var(--ink, #121a1b) 5%, #fff);
+  border-color: color-mix(in srgb, var(--ink, #121a1b) 20%, transparent);
+  color: var(--ink, #121a1b);
+  outline: 2px solid color-mix(in srgb, var(--ink, #121a1b) 10%, transparent);
+  outline-offset: 2px;
+}
+
+.topbar-link:active,
+.demo-logout-button:active,
+.primary-button:active,
+.secondary-button:active,
+.demo-login-button:active,
+.pro-access-login-btn:active,
+.pro-access-submit:active {
+  transform: translateY(1px);
+}
+
+.demo-logout-button {
+  gap: 7px;
+}
+
+.demo-logout-button::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #22705c;
+  content: "";
+}
+
+.primary-button {
+  background: #171817;
+  border-color: #171817;
+  color: #fff;
+}
+
+.primary-button:hover,
+.primary-button:focus-visible {
+  background: #2a2b29;
+  border-color: #2a2b29;
+  color: #fff;
+}
+
+.secondary-button {
+  background: color-mix(in srgb, #fff 88%, var(--paper, #f4f3ea));
+}
+
+body.home-frontpage .topbar {
+  min-height: 56px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+body.home-frontpage .topbar-meta {
+  gap: 8px;
+}
+
+body.home-frontpage .topbar .topbar-link,
+body.home-frontpage .topbar .demo-logout-button {
+  min-height: 32px;
+  padding: 0 11px;
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+body.home-frontpage .topbar .topbar-link:hover,
+body.home-frontpage .topbar .topbar-link:focus-visible,
+body.home-frontpage .topbar .demo-logout-button:hover,
+body.home-frontpage .topbar .demo-logout-button:focus-visible {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+body.home-frontpage .home-actions {
+  gap: 10px;
+}
+
+body.home-frontpage .home-actions .primary-button,
+body.home-frontpage .home-actions .secondary-button {
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+body.home-frontpage .home-hero .primary-button {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 0.9);
+  color: #0f1110;
+}
+
+body.home-frontpage .home-hero .secondary-button {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+body.biasafe-theme .topbar {
+  min-height: 56px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+body.biasafe-theme .topbar-meta {
+  gap: 8px;
+}
+
+body.biasafe-theme .topbar-link,
+body.biasafe-theme .demo-logout-button {
+  min-height: 32px;
+  padding: 0 11px;
+  border-color: #deded8;
+  border-radius: 5px;
+  background: #f7f7f4;
+  color: #242624;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+body.biasafe-theme .topbar-link:hover,
+body.biasafe-theme .topbar-link:focus-visible,
+body.biasafe-theme .demo-logout-button:hover,
+body.biasafe-theme .demo-logout-button:focus-visible {
+  background: #eeeeea;
+  border-color: #cecec7;
+  color: #111;
+}
+
+@media (max-width: 640px) {
+  .topbar-meta {
+    gap: 6px;
+  }
+
+  .topbar-link,
+  .demo-logout-button {
+    min-height: 30px;
+    padding: 0 9px;
+    font-size: 0.78rem;
+  }
+
+  body.home-frontpage .topbar .topbar-link,
+  body.home-frontpage .topbar .demo-logout-button,
+  body.biasafe-theme .topbar-link,
+  body.biasafe-theme .demo-logout-button {
+    min-height: 30px;
+    padding: 0 9px;
+    font-size: 0.78rem;
+  }
+}
+
 .sidebar-toggle {
   position: relative;
   display: inline-flex;
@@ -13286,5 +13494,148 @@ body:not(.rail-collapsed).biasafe-theme .rail {
   body.biasafe-theme:not(.rail-collapsed) .rail,
   body:not(.rail-collapsed).biasafe-theme .rail {
     padding-top: 70px;
+  }
+}
+
+/* Final shared button system: compact neutral controls across Home and Trade OS. */
+body.home-frontpage .topbar,
+body.biasafe-theme .topbar {
+  min-height: 56px;
+}
+
+body.home-frontpage .topbar-meta,
+body.biasafe-theme .topbar-meta {
+  gap: 8px;
+}
+
+body.home-frontpage .topbar .topbar-link,
+body.home-frontpage .topbar .demo-logout-button,
+body.biasafe-theme .topbar-link,
+body.biasafe-theme .demo-logout-button {
+  min-height: 32px !important;
+  padding: 0 11px !important;
+  border: 1px solid #deded8 !important;
+  border-radius: 5px !important;
+  background: #f7f7f4 !important;
+  color: #242624 !important;
+  box-shadow: none !important;
+  font-size: 0.82rem !important;
+  font-weight: 650 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+body.home-frontpage .topbar .topbar-link,
+body.home-frontpage .topbar .demo-logout-button {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+body.home-frontpage .topbar .topbar-link:hover,
+body.home-frontpage .topbar .topbar-link:focus-visible,
+body.home-frontpage .topbar .demo-logout-button:hover,
+body.home-frontpage .topbar .demo-logout-button:focus-visible,
+body.biasafe-theme .topbar-link:hover,
+body.biasafe-theme .topbar-link:focus-visible,
+body.biasafe-theme .demo-logout-button:hover,
+body.biasafe-theme .demo-logout-button:focus-visible {
+  background: #eeeeea !important;
+  border-color: #cecec7 !important;
+  color: #111 !important;
+  outline: 2px solid rgba(17, 24, 39, 0.12);
+  outline-offset: 2px;
+}
+
+body.home-frontpage .topbar .topbar-link:hover,
+body.home-frontpage .topbar .topbar-link:focus-visible,
+body.home-frontpage .topbar .demo-logout-button:hover,
+body.home-frontpage .topbar .demo-logout-button:focus-visible {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #fff !important;
+}
+
+body.home-frontpage .topbar .demo-logout-button,
+body.biasafe-theme .demo-logout-button {
+  gap: 7px;
+}
+
+body.home-frontpage .topbar .demo-logout-button::before,
+body.biasafe-theme .demo-logout-button::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #22705c;
+  content: "";
+}
+
+.primary-button,
+.secondary-button,
+.demo-login-button,
+.pro-access-login-btn,
+.pro-access-submit {
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  font-size: 0.88rem !important;
+  font-weight: 650 !important;
+  letter-spacing: 0 !important;
+}
+
+.primary-button {
+  border-color: #171817 !important;
+  background: #171817 !important;
+  color: #fff !important;
+}
+
+.secondary-button,
+.demo-login-button,
+.pro-access-login-btn {
+  border-color: #deded8 !important;
+  background: #f7f7f4 !important;
+  color: #242624 !important;
+}
+
+.primary-button:hover,
+.primary-button:focus-visible {
+  background: #2a2b29 !important;
+  border-color: #2a2b29 !important;
+}
+
+.secondary-button:hover,
+.secondary-button:focus-visible,
+.demo-login-button:hover,
+.demo-login-button:focus-visible,
+.pro-access-login-btn:hover,
+.pro-access-login-btn:focus-visible {
+  background: #eeeeea !important;
+  border-color: #cecec7 !important;
+  color: #111 !important;
+}
+
+body.home-frontpage .home-hero .primary-button {
+  border-color: rgba(255, 255, 255, 0.92) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #101110 !important;
+}
+
+body.home-frontpage .home-hero .secondary-button {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+@media (max-width: 640px) {
+  body.home-frontpage .topbar .topbar-link,
+  body.home-frontpage .topbar .demo-logout-button,
+  body.biasafe-theme .topbar-link,
+  body.biasafe-theme .demo-logout-button {
+    min-height: 30px !important;
+    padding: 0 9px !important;
+    font-size: 0.78rem !important;
   }
 }

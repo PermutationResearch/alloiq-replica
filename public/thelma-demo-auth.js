@@ -153,12 +153,6 @@
       button.dataset.demoLogout = "true";
       button.textContent = "Pro active";
       button.title = "Click to log out of demo Pro access";
-      const isHome = document.body.classList.contains("home-frontpage");
-      if (isHome) {
-        button.style.cssText = "border:1px solid rgba(255,253,246,0.28);background:rgba(255,255,255,0.08);color:#fff;border-radius:7px;padding:0 12px;min-height:26px;font-size:0.74rem;line-height:1;";
-      } else {
-        button.style.cssText = "border:1px solid rgba(0,0,0,0.12);background:#fff;color:#0f172a;border-radius:8px;padding:0 14px;min-height:34px;font-size:0.82rem;font-weight:560;";
-      }
       container.prepend(button);
     });
   }
