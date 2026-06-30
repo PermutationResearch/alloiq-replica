@@ -282,21 +282,10 @@ function addFlowProxyBacktest(market, flowPositions) {
     proxy_source: "flow_signal_portfolio.positions",
   });
   summary.sort((a, b) => Number(b.sharpe_ratio || -Infinity) - Number(a.sharpe_ratio || -Infinity));
-  const series = { ...(backtest.series || {}) };
-  if (!series[FLOW_PORTFOLIO_NAME]) {
-    const reference = Object.values(series).find((rows) => Array.isArray(rows) && rows.length) || [];
-    const firstDate = reference[0]?.date || market.as_of || market.calculation_end_date || latest.as_of;
-    const lastDate = reference[reference.length - 1]?.date || market.calculation_end_date || market.as_of || latest.as_of;
-    series[FLOW_PORTFOLIO_NAME] = [
-      { date: firstDate, value: 1 },
-      { date: lastDate, value: Number(finalValue.toFixed(4)) },
-    ];
-  }
   backtest.summary = summary;
-  backtest.series = series;
   market.notes = [
     ...(market.notes || []),
-    "Flow + Signals Portfolio is included from the latest healthy flow sleeve; when full 6-month backtest history is unavailable, its chart row uses the sleeve's 3-month weighted return proxy.",
+    "Flow + Signals Portfolio is included from the latest healthy flow sleeve; when full 6-month backtest history is unavailable, the table shows the sleeve's 3-month weighted return proxy without drawing a fake chart line.",
   ];
 }
 
