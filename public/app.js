@@ -14,6 +14,7 @@ const state = {
   latestLoadPromise: null,
   demoProPayloads: {},
   demoProLoadPromises: {},
+  premiumViewTemplates: {},
   manifestLoadPromise: null,
   viewLoadPromises: {},
   loadedViewPayloads: new Set(),
@@ -244,6 +245,12 @@ async function init() {
   await hydratePremiumData({ silent: true });
   wirePremiumAccessHydration();
   wireNavigation();
+  if (window.ThelmaAuth?.hasPremiumAccess?.() && PREMIUM_VIEWS[activeViewId()]) {
+    hydratePremiumData({ silent: true, renderAfter: true }).catch((error) => {
+      state.refreshError = error.message || "Pro data failed";
+      updateRefreshStatus();
+    });
+  }
   document.documentElement.dataset.flowSignalMode = state.flowSignalMode;
   syncFlowPennyButton();
   syncFlowSignalModeButton();
@@ -538,6 +545,21 @@ function isPremiumLockedView(viewId) {
   return Boolean(PREMIUM_VIEWS[viewId] && !hasPremiumAccess(viewId));
 }
 
+function rememberPremiumViewTemplate(viewId) {
+  const view = document.getElementById(viewId);
+  if (!view || state.premiumViewTemplates[viewId]) return;
+  state.premiumViewTemplates[viewId] = view.innerHTML;
+}
+
+function restorePremiumViewTemplate(viewId) {
+  const view = document.getElementById(viewId);
+  const template = state.premiumViewTemplates[viewId];
+  if (!view || !template) return;
+  if (view.querySelector(".premium-lock-shell, .premium-data-loading")) {
+    view.innerHTML = template;
+  }
+}
+
 function canRenderView(viewId) {
   return Boolean(isPremiumLockedView(viewId) || state.payload || (isFlowView(viewId) && state.flowPayload));
 }
@@ -660,31 +682,39 @@ async function hydratePremiumData({ silent = false, renderAfter = false } = {}) 
   if (activePremiumView) {
     activePayload = await ensureDemoProData(activePremiumView, { silent });
   }
-  const viewIds = Object.keys(DEMO_PRO_DATA_FILES).filter((viewId) => viewId !== activePremiumView);
-  const payloads = await Promise.allSettled(viewIds.map((viewId) => ensureDemoProData(viewId, { silent: true })));
-  state.fullPayloadLoaded = true;
-  state.loadedAt = new Date();
-  state.refreshError = "";
-  updateRefreshStatus();
   if (renderAfter) {
     const viewId = activeViewId();
     await ensureViewData(viewId, { silent: true });
     scheduleActiveViewRender(viewId);
     window.ThelmaAuth?.decorate?.();
   }
+  const viewIds = Object.keys(DEMO_PRO_DATA_FILES).filter((viewId) => viewId !== activePremiumView);
+  const payloads = await Promise.allSettled(viewIds.map((viewId) => ensureDemoProData(viewId, { silent: true })));
+  state.fullPayloadLoaded = true;
+  state.loadedAt = new Date();
+  state.refreshError = "";
+  updateRefreshStatus();
   return [activePayload, ...payloads.map((result) => result.value || null)];
 }
 
 function wirePremiumAccessHydration() {
-  window.addEventListener("thelma:pro-access-change", (event) => {
+  const handleProAccess = (event) => {
     if (event.detail?.tier !== "pro") return;
+    const viewId = activeViewId();
+    window.ThelmaAuth?.decorate?.();
+    if (PREMIUM_VIEWS[viewId]) {
+      restorePremiumViewTemplate(viewId);
+    }
+    scheduleActiveViewRender(viewId);
     hydratePremiumData({ silent: false, renderAfter: true }).catch((error) => {
       if (!hasHydratedPremiumData(activeViewId())) {
         state.refreshError = error.message || "Pro data failed";
         updateRefreshStatus();
       }
     });
-  });
+  };
+  window.addEventListener("thelma:pro-access-change", handleProAccess);
+  window.addEventListener("thelma:pro-access-ready", handleProAccess);
 }
 
 async function loadFlowData({ silent = false } = {}) {
@@ -813,6 +843,19 @@ function viewDataPath(viewId) {
   return state.manifest?.views?.[viewId]?.href || VIEW_DATA_PATHS[viewId] || "";
 }
 
+const VIEW_REQUIRED_DATA = {
+  moves: (payload) => Array.isArray(payload?.recommended_moves),
+  research: (payload) => Array.isArray(payload?.weekly_research?.ideas) || Array.isArray(payload?.ideas),
+  macro: (payload) => Array.isArray(payload?.macro?.tape),
+  method: (payload) => Boolean(payload?.methodology?.pipeline || payload?.methodology?.current_run),
+  audit: (payload) => Boolean(payload?.audit?.engine_health || Array.isArray(payload?.audit?.source_freshness)),
+};
+
+function viewHasRequiredData(viewId, payload) {
+  const check = VIEW_REQUIRED_DATA[viewId];
+  return !check || check(payload);
+}
+
 async function ensureViewData(viewId, { silent = false } = {}) {
   if (isPremiumLockedView(viewId)) return Promise.resolve(state.payload || payloadShellFromBrief());
   if (isFlowView(viewId)) return ensureFlowData({ silent });
@@ -828,7 +871,11 @@ async function ensureViewData(viewId, { silent = false } = {}) {
     })
     .then((chunk) => {
       state.loadedViewPayloads.add(viewId);
-      return mergePayloadChunk(chunk);
+      const payload = mergePayloadChunk(chunk);
+      if (!viewHasRequiredData(viewId, payload)) {
+        return ensureLatestData({ silent, force: true });
+      }
+      return payload;
     })
     .catch((error) => {
       if (silent) return null;
@@ -1221,8 +1268,12 @@ function renderActiveView(viewId = activeViewId()) {
     markAppReady();
     return;
   }
+  if (PREMIUM_VIEWS[viewId] && window.ThelmaAuth?.hasPremiumAccess?.()) {
+    restorePremiumViewTemplate(viewId);
+  }
   if (isFlowView(viewId) && window.ThelmaAuth?.hasPremiumAccess?.() && !hasHydratedPremiumData(viewId)) {
     ensureFlowData({ silent: false }).then(() => {
+      restorePremiumViewTemplate(viewId);
       scheduleActiveViewRender(viewId);
     }).catch((error) => {
       renderPremiumDataError(viewId, error.message || "Flow data failed to load.");
@@ -1231,10 +1282,10 @@ function renderActiveView(viewId = activeViewId()) {
     return;
   }
   if (PREMIUM_VIEWS[viewId] && window.ThelmaAuth?.hasPremiumAccess?.() && !hasHydratedPremiumData(viewId)) {
-    renderPremiumDataLoading(viewId);
     const premiumLoad$ = ensureDemoProData(viewId, { silent: false }).then(() => ensureViewData(viewId, { silent: false }));
     premiumLoad$.then(() => {
       if (hasHydratedPremiumData(viewId)) {
+        restorePremiumViewTemplate(viewId);
         scheduleActiveViewRender(viewId);
         return;
       }
@@ -1306,6 +1357,7 @@ function renderPremiumLockedView(viewId) {
   const view = document.getElementById(viewId);
   const feature = PREMIUM_VIEWS[viewId];
   if (!view || !feature) return;
+  rememberPremiumViewTemplate(viewId);
   view.innerHTML = `
     <section class="premium-lock-shell" aria-labelledby="${escapeAttribute(viewId)}PremiumTitle">
       <div class="premium-lock-stage">
@@ -5809,6 +5861,52 @@ function modelTargetForSymbol(symbol) {
   return (modelTargetsBlock().rows || []).find((row) => row.symbol === symbol) || null;
 }
 
+function companyAlphaMethodologyTemplate(block = {}) {
+  const targetGross = block.book_deployment?.target_gross_weight == null
+    ? "configured target gross"
+    : formatWeight(block.book_deployment.target_gross_weight);
+  const cards = [
+    {
+      label: "Signal Stack",
+      title: "Company-first 3-12m scenarios",
+      body: "Ranks names using live yfinance horizons, processed fundamentals, factor returns/volatility when available, 13F consensus, catalysts/news, FINRA TRF flow, Carver trend, and macro regime.",
+      tags: ["Growth", "Margins", "Cash flow", "ROIC", "Valuation", "Piotroski"],
+    },
+    {
+      label: "Sizing Engine",
+      title: "Zero-book model targets",
+      body: `Starts from zero, then applies a Carver-style forecast x volatility target x no-trade buffer framework before deploying toward ${targetGross}.`,
+      tags: ["Single-name caps", "Bucket caps", "Sector gates", "Floor/ceiling"],
+    },
+    {
+      label: "Scope Rules",
+      title: "Book-agnostic rank list",
+      body: "Current portfolio weights, trade-feed actions, Market Overview stops, ETF sleeves, and model sleeves do not decide who enters this company-alpha ranking.",
+      tags: ["No live sleeve sizing", "No stop rows", "No ETF sleeves"],
+    },
+    {
+      label: "Forecast Caveat",
+      title: "Risk-adjusted, not guaranteed",
+      body: "Risk-adjusted return is a probability-weighted bull/base/bear blend minus drawdown penalties. Use Market Overview for live sleeve sizing and stop context.",
+      tags: ["Bull/base/bear", "Drawdown penalty", "Scenario estimate"],
+    },
+  ];
+  return `
+    <div class="methodology-brief-grid" aria-label="Research Alpha methodology">
+      ${cards.map((card) => `
+        <article class="methodology-brief-card">
+          <span>${escapeHtml(card.label)}</span>
+          <strong>${escapeHtml(card.title)}</strong>
+          <p>${escapeHtml(card.body)}</p>
+          <div>
+            ${card.tags.map((tag) => `<em>${escapeHtml(tag)}</em>`).join("")}
+          </div>
+        </article>
+      `).join("")}
+    </div>
+  `;
+}
+
 function renderModelTargets() {
   const block = modelTargetsBlock();
   const kpis = block.header_kpis || {};
@@ -5821,7 +5919,7 @@ function renderModelTargets() {
   }
   const method = document.getElementById("modelTargetsMethod");
   if (method) {
-    method.textContent = cleanGwCopy(block.methodology || "Run the pipeline to build model_targets.");
+    method.innerHTML = companyAlphaMethodologyTemplate(state.payload?.research_alpha || {});
   }
   const kpiGrid = document.getElementById("modelTargetsKpis");
   if (kpiGrid) {
@@ -5967,11 +6065,13 @@ function modelTargetRowTemplate(row) {
       <div class="decision-card-main">
         <div class="decision-card-identity">
           <span class="decision-action ${actionClass}">${actionLabel}</span>
-          <div>
-            <h4>${escapeHtml(row.symbol || "Unknown")}</h4>
-            <p>${escapeHtml(row.bucket_label || labelize(row.bucket || "portfolio name"))}</p>
+          <div class="decision-card-title">
+            <div>
+              <h4>${escapeHtml(row.symbol || "Unknown")}</h4>
+              <p>${escapeHtml(row.bucket_label || labelize(row.bucket || "portfolio name"))}</p>
+            </div>
+            ${evidenceButton}
           </div>
-          ${evidenceButton}
         </div>
         <div class="decision-card-metrics">
           ${modelTargetMetric("Target", formatWeight(target))}
@@ -6712,7 +6812,9 @@ function renderResearchAlpha() {
   }
   const methodEl = document.getElementById("researchAlphaMethod");
   if (methodEl) {
-    methodEl.textContent = cleanGwCopy(block.methodology || "Run the pipeline to build research_alpha.");
+    methodEl.innerHTML = block.methodology
+      ? companyAlphaMethodologyTemplate(block)
+      : `<p class="notice">${escapeHtml("Run the pipeline to build research_alpha.")}</p>`;
   }
   const kpis = document.getElementById("researchAlphaKpis");
   if (kpis) {
