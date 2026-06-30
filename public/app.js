@@ -4881,9 +4881,8 @@ function renderMarketOverview() {
   const names = marketOverviewPortfolioNames(block);
   const selected = block.status === "ok" && names.length ? resolveMarketSelection(block) : "";
   if (select) {
-  const prev = select.value;
     select.innerHTML = names.map((name) => `<option value="${escapeAttribute(name)}">${escapeHtml(displayStrategyName(name))}</option>`).join("");
-    select.value = names.includes(prev) ? prev : selected;
+    select.value = selected;
     if (!select.dataset.wired) {
       select.dataset.wired = "1";
       select.addEventListener("change", () => {

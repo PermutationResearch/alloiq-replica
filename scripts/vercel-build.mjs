@@ -289,6 +289,22 @@ function addFlowProxyBacktest(market, flowPositions) {
   ];
 }
 
+function restoreExistingFlowBacktest(market, fallbackMarket) {
+  const flowSeries = fallbackMarket?.backtest?.series?.[FLOW_PORTFOLIO_NAME];
+  const flowSummary = (fallbackMarket?.backtest?.summary || []).find((row) => row?.strategy === FLOW_PORTFOLIO_NAME);
+  if (!market?.backtest || !Array.isArray(flowSeries) || flowSeries.length < 2) return;
+  market.backtest.series = {
+    ...(market.backtest.series || {}),
+    [FLOW_PORTFOLIO_NAME]: flowSeries,
+  };
+  if (flowSummary && !(market.backtest.summary || []).some((row) => row?.strategy === FLOW_PORTFOLIO_NAME && !row.proxy_horizon)) {
+    market.backtest.summary = [
+      ...(market.backtest.summary || []).filter((row) => row?.strategy !== FLOW_PORTFOLIO_NAME),
+      flowSummary,
+    ].sort((a, b) => Number(b.sharpe_ratio || -Infinity) - Number(a.sharpe_ratio || -Infinity));
+  }
+}
+
 function cloneJson(value) {
   return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 }
@@ -679,6 +695,7 @@ const marketFlowFallback = hasUsableDemoFlow(latest)
   : marketFlowArtifact?.flow_signal_portfolio?.positions?.length
     ? { ...latest, ...marketFlowArtifact }
     : await existingChunk("demo-pro-flow");
+const existingMarketChunk = await existingChunk("market");
 if (marketFlowFallback?.flow_signal_portfolio?.positions?.length) {
   const marketPayload = {
     ...latest,
@@ -687,6 +704,7 @@ if (marketFlowFallback?.flow_signal_portfolio?.positions?.length) {
     market_overview: cloneJson(latest.market_overview),
   };
   enrichMarketOverviewWithFlow(marketPayload);
+  restoreExistingFlowBacktest(marketPayload.market_overview, existingMarketChunk?.market_overview);
   latest.market_overview = marketPayload.market_overview;
 }
 if (latest.market_overview?.strategies?.[CURRENT_PORTFOLIO_NAME]) {
