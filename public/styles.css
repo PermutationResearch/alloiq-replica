@@ -14563,3 +14563,62 @@ body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-met
     min-width: 0 !important;
   }
 }
+
+/* Help markers: compact, aligned, and never rendered as stray text. */
+body.biasafe-theme .info-button,
+.info-button {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  min-height: 14px !important;
+  margin: 0 0 0 3px !important;
+  padding: 0 !important;
+  border: 1px solid #d9d9d3 !important;
+  border-radius: 999px !important;
+  background: #fbfbf8 !important;
+  color: #7b8089 !important;
+  box-shadow: none !important;
+  cursor: help !important;
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace !important;
+  font-size: 0 !important;
+  font-weight: 760 !important;
+  line-height: 1 !important;
+  transform: translateY(-1px) !important;
+  vertical-align: middle !important;
+}
+
+body.biasafe-theme .info-button::before,
+.info-button::before {
+  content: none !important;
+}
+
+body.biasafe-theme .info-button > span:first-child,
+.info-button > span:first-child {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  color: inherit !important;
+  font-family: inherit !important;
+  font-size: 0.55rem !important;
+  font-weight: 820 !important;
+  line-height: 1 !important;
+  text-transform: none !important;
+}
+
+body.biasafe-theme .info-button:hover,
+body.biasafe-theme .info-button:focus-visible,
+.info-button:hover,
+.info-button:focus-visible {
+  border-color: #bfc2bd !important;
+  background: #ffffff !important;
+  color: #343a46 !important;
+  outline: none !important;
+}

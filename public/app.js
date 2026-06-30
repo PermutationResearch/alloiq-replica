@@ -1654,7 +1654,7 @@ function kpiTemplate(item) {
 function infoButtonTemplate(title, body) {
   return `
     <button class="info-button" type="button" aria-label="${escapeAttribute(`More info: ${title}`)}">
-      <span aria-hidden="true">i</span>
+      <span aria-hidden="true">?</span>
       <span class="info-popover" role="tooltip">
         <strong>${escapeHtml(title)}</strong>
         <small>${escapeHtml(body)}</small>
