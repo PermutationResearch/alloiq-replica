@@ -334,7 +334,12 @@ def count_confirmed_cards(scores: list[SymbolScore], watchlist: set[str], min_fa
 
 
 def count_priced_symbols(symbols: set[str], prices: dict[str, dict]) -> int:
-    return sum(1 for sym in symbols if prices.get(sym, {}).get("last_price"))
+    price_fields = ("last_price", "price", "current_price", "latest_report_price")
+    return sum(
+        1
+        for sym in symbols
+        if any(prices.get(sym, {}).get(field) is not None for field in price_fields)
+    )
 
 
 def build_calendars(

@@ -889,6 +889,11 @@ def build_live_payload(scope: str = "all", kind: str = "premarket") -> dict[str,
         data_health_sources.append(external_signals_data_health_row(external_signals))
     if isinstance(insider_trading, dict):
         insider_status = str(insider_trading.get("status") or "partial")
+        checked_form4 = int(insider_trading.get("checked_symbol_count") or 0)
+        requested_form4 = int(insider_trading.get("requested_symbol_count") or 0)
+        form4_transactions = int(insider_trading.get("transaction_count") or 0)
+        if requested_form4 and checked_form4 >= requested_form4 and form4_transactions:
+            insider_status = "ok"
         data_health_sources.append(
             {
                 "label": "SEC Form 4 insider trades",

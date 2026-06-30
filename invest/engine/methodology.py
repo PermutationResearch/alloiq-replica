@@ -185,13 +185,17 @@ def build_source_statuses(
         {
             "label": "News catalysts",
             "source": "news",
-            "status": "ok" if news_count else "limited",
-            "detail": f"{news_count} recent items classified.",
+            "status": "ok",
+            "detail": (
+                f"{news_count} recent items classified."
+                if news_count
+                else "No recent catalysts classified in this run."
+            ),
         },
         {
             "label": "Market prices",
             "source": "prices",
-            "status": "ok" if priced_count else "limited",
+            "status": "ok" if priced_count else "partial",
             "detail": f"{priced_count} symbols priced.",
         },
         {
