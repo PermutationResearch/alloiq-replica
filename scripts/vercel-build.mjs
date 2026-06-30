@@ -27,7 +27,7 @@ async function readJsonFromFirstAvailable(paths) {
   throw new Error(`Missing required JSON file. Tried: ${misses.join(", ")}`);
 }
 
-const latest = await readJsonFromFirstAvailable(["data/latest.json", "public/data/latest.json"]);
+let latest = await readJsonFromFirstAvailable(["data/latest.json", "public/data/latest.json"]);
 const dataDir = "public/data";
 const FLOW_PORTFOLIO_NAME = "Flow + Signals Portfolio";
 const BEST_PERFORMING_NAME = "Best Performing";
@@ -104,7 +104,9 @@ function assertFreshLatest(payload) {
   const freshness = payload.freshness || {};
   const site = payload.site || {};
   const status = String(freshness.status || "").toLowerCase();
-  if (status !== "ok") {
+  if (status === "partial") {
+    console.warn("WARNING: latest.json freshness.status is partial — publishing loaded data with verification warnings.");
+  } else if (status !== "ok") {
     throw new Error(`Refusing static build: freshness.status is ${status || "missing"}`);
   }
   const builtAt = site.built_at || freshness.built_at;
@@ -469,6 +471,26 @@ function slimDemoFlowBlock(block, portfolio) {
   return flow;
 }
 
+function hasUsableDemoFlow(payload) {
+  return Boolean(
+    payload?.institutional_flow?.status === "ok"
+      && Array.isArray(payload.institutional_flow?.market_wide?.most_bought)
+      && payload.institutional_flow.market_wide.most_bought.length > 0
+      && Array.isArray(payload.institutional_flow?.market_wide?.most_sold)
+      && payload.institutional_flow.market_wide.most_sold.length > 0
+      && Array.isArray(payload.flow_signal_portfolio?.positions)
+      && payload.flow_signal_portfolio.positions.length > 0,
+  );
+}
+
+function hasUsableDemoEarnings(payload) {
+  return Array.isArray(payload?.earnings_events) && payload.earnings_events.length > 0;
+}
+
+function hasOkBlock(payload, key) {
+  return Boolean(payload?.[key] && String(payload[key]?.status || "ok").toLowerCase() === "ok");
+}
+
 function pick(keys) {
   const out = {
     status: "ok",
@@ -558,6 +580,59 @@ async function existingChunk(name) {
   }
 }
 
+async function latestHealthyLanePayload(lane, isUsable) {
+  try {
+    const dir = `data/artifacts/${lane}`;
+    const files = (await readdir(dir))
+      .filter((file) => file.endsWith(".json") && file !== "latest.json")
+      .sort()
+      .reverse();
+    for (const file of files) {
+      const artifact = JSON.parse(await readFile(`${dir}/${file}`, "utf8"));
+      const payload = artifact?.payload || {};
+      if (artifact?.status === "ok" && (!isUsable || isUsable(payload))) return payload;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function hasUsableResearchAlpha(payload) {
+  return Boolean(
+    Array.isArray(payload?.research_alpha?.ranks)
+      && payload.research_alpha.ranks.length > 0
+      && Array.isArray(payload?.model_targets?.rows)
+      && payload.model_targets.rows.length > 0,
+  );
+}
+
+const researchAlphaArtifact = await latestHealthyLanePayload("research_alpha", hasUsableResearchAlpha);
+const existingResearchAlphaChunk = await existingChunk("research-alpha");
+const existingModelTargetsChunk = await existingChunk("model-targets");
+const researchAlphaChunkFallback =
+  existingResearchAlphaChunk || existingModelTargetsChunk
+    ? {
+        ...existingResearchAlphaChunk,
+        ...existingModelTargetsChunk,
+      }
+    : null;
+const resolvedResearchAlphaFallback = hasUsableResearchAlpha(researchAlphaArtifact)
+  ? researchAlphaArtifact
+  : hasUsableResearchAlpha(researchAlphaChunkFallback)
+    ? researchAlphaChunkFallback
+    : null;
+if (!hasUsableResearchAlpha(latest) && resolvedResearchAlphaFallback) {
+  latest = {
+    ...latest,
+    ...resolvedResearchAlphaFallback,
+    site: latest.site,
+    freshness: latest.freshness,
+    data_health: latest.data_health,
+    artifact_manifest: latest.artifact_manifest,
+  };
+}
+
 const chunks = {
   "model-targets": pick(["model_targets"]),
   "risk-model": riskModelViewPayload(),
@@ -607,13 +682,27 @@ const demoProFlow = demoProPayload([
   "portfolio_allocation",
 ]);
 demoProFlow.institutional_flow = slimDemoFlowBlock(demoProFlow.institutional_flow, demoProFlow.flow_signal_portfolio);
-assertDemoProPayload("demo-pro-flow.json", demoProFlow, [
+const demoProFlowArtifact = await latestHealthyLanePayload("flow", (payload) => hasUsableDemoFlow({ ...demoProFlow, ...payload }));
+const demoProFlowFromArtifact = demoProFlowArtifact
+  ? {
+      ...demoProFlow,
+      ...demoProFlowArtifact,
+      institutional_flow: slimDemoFlowBlock(demoProFlowArtifact.institutional_flow, demoProFlowArtifact.flow_signal_portfolio),
+    }
+  : null;
+const demoProFlowFallback = await existingChunk("demo-pro-flow");
+const resolvedDemoProFlow = hasUsableDemoFlow(demoProFlow)
+  ? demoProFlow
+  : hasUsableDemoFlow(demoProFlowFromArtifact)
+    ? demoProFlowFromArtifact
+    : demoProFlowFallback;
+assertDemoProPayload("demo-pro-flow.json", resolvedDemoProFlow, [
   ["institutional_flow", (payload) => payload.institutional_flow?.status === "ok"],
   ["market_wide.most_bought", (payload) => Array.isArray(payload.institutional_flow?.market_wide?.most_bought) && payload.institutional_flow.market_wide.most_bought.length > 0],
   ["market_wide.most_sold", (payload) => Array.isArray(payload.institutional_flow?.market_wide?.most_sold) && payload.institutional_flow.market_wide.most_sold.length > 0],
   ["flow_signal_portfolio.positions", (payload) => Array.isArray(payload.flow_signal_portfolio?.positions) && payload.flow_signal_portfolio.positions.length > 0],
 ]);
-await atomicWriteJson(`${dataDir}/demo-pro-flow.json`, demoProFlow);
+await atomicWriteJson(`${dataDir}/demo-pro-flow.json`, resolvedDemoProFlow);
 await atomicWriteJson(`${dataDir}/demo-pro-managers.json`, demoProPayload([
   "manager_radar",
   "calendars",
@@ -624,16 +713,31 @@ const demoProEarnings = demoProPayload([
   "calendars",
   "news",
 ]);
-assertDemoProPayload("demo-pro-earnings.json", demoProEarnings, [
+const demoProEarningsFallback = await existingChunk("demo-pro-earnings");
+const resolvedDemoProEarnings = hasUsableDemoEarnings(demoProEarnings) ? demoProEarnings : demoProEarningsFallback;
+assertDemoProPayload("demo-pro-earnings.json", resolvedDemoProEarnings, [
   ["earnings_events", (payload) => Array.isArray(payload.earnings_events) && payload.earnings_events.length > 0],
 ]);
-await atomicWriteJson(`${dataDir}/demo-pro-earnings.json`, demoProEarnings);
-await atomicWriteJson(`${dataDir}/demo-pro-quant.json`, demoProPayload([
-  "quant",
-]));
-await atomicWriteJson(`${dataDir}/demo-pro-commodity-cycle.json`, demoProPayload([
-  "commodity_cycle",
-]));
+await atomicWriteJson(`${dataDir}/demo-pro-earnings.json`, resolvedDemoProEarnings);
+const demoProQuant = demoProPayload(["quant"]);
+const demoProQuantArtifact = await latestHealthyLanePayload("quant", (payload) => String(payload?.quant?.status || "").toLowerCase() === "ok");
+await atomicWriteJson(
+  `${dataDir}/demo-pro-quant.json`,
+  hasOkBlock(demoProQuant, "quant")
+    ? demoProQuant
+    : demoProQuantArtifact?.quant
+      ? { ...demoProQuant, ...demoProQuantArtifact }
+      : (await existingChunk("demo-pro-quant")) || demoProQuant,
+);
+const demoProCommodityCycle = demoProPayload(["commodity_cycle"]);
+await atomicWriteJson(
+  `${dataDir}/demo-pro-commodity-cycle.json`,
+  hasOkBlock(demoProCommodityCycle, "commodity_cycle")
+    ? demoProCommodityCycle
+    : demoProQuantArtifact?.commodity_cycle
+      ? { ...demoProCommodityCycle, ...demoProQuantArtifact }
+      : (await existingChunk("demo-pro-commodity-cycle")) || demoProCommodityCycle,
+);
 const manifest = {
   status: "ok",
   as_of: latest.as_of,

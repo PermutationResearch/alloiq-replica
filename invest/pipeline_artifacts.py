@@ -156,15 +156,34 @@ def compose_payload_from_lane_artifacts(*, base_payload: dict[str, Any] | None =
     """Compose a payload from the latest healthy artifact in each lane."""
     payload: dict[str, Any] = dict(base_payload or {})
     manifest = load_artifact_manifest()
+    source_rows: list[dict[str, Any]] = []
     for lane in lane_names():
         artifact = load_latest_lane_artifact(lane)
         if not artifact:
             continue
+        for row in artifact.get("source_health") or []:
+            if isinstance(row, dict):
+                source_rows.append(dict(row))
         if artifact.get("status") == "failed":
             continue
         lane_payload = artifact.get("payload")
         if isinstance(lane_payload, dict):
             payload.update(lane_payload)
+    if source_rows:
+        data_health = payload.setdefault("data_health", {})
+        if isinstance(data_health, dict):
+            data_health["sources"] = source_rows
+        freshness = payload.setdefault("freshness", {})
+        if isinstance(freshness, dict):
+            source_health = freshness.setdefault("source_health", {})
+            if isinstance(source_health, dict):
+                source_health["sources"] = source_rows
+    site = payload.setdefault("site", {})
+    if isinstance(site, dict) and manifest.get("built_at"):
+        site["built_at"] = manifest["built_at"]
+        if manifest.get("run_kind"):
+            site["last_run_kind"] = manifest["run_kind"]
+            site["report_session"] = manifest["run_kind"]
     payload["artifact_manifest"] = manifest
     return payload
 

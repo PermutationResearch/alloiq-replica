@@ -1,5 +1,6 @@
 (function () {
   const sessionKey = "thelma.demo.pro.session";
+  const loginRefreshKey = "thelma.demo.pro.login-refresh";
   const demoEmail = "demo@thelmafinance.com";
   const demoPasswordHash = "a109e36947ad56de1dca1cc49f0ef8ac9ad9a7b1aa0df41fb3c4cb73c1ff01ea";
 
@@ -20,6 +21,24 @@
     window.dispatchEvent(new CustomEvent("thelma:pro-access-change", {
       detail: { tier: hasPremiumAccess() ? "pro" : "free" },
     }));
+  }
+
+  function lockedPremiumViewVisible() {
+    return Boolean(document.querySelector(".view.active .premium-lock-shell, .premium-lock-shell"));
+  }
+
+  function ensureUnlockedAfterLogin() {
+    window.setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("thelma:pro-access-ready", {
+        detail: { tier: "pro" },
+      }));
+    }, 0);
+    window.setTimeout(() => {
+      if (!hasPremiumAccess() || !lockedPremiumViewVisible()) return;
+      if (window.sessionStorage.getItem(loginRefreshKey) === "1") return;
+      window.sessionStorage.setItem(loginRefreshKey, "1");
+      window.location.reload();
+    }, 900);
   }
 
   function setSession(email) {
@@ -122,6 +141,7 @@
     closeLogin();
     closeProAccessModal();
     decorate();
+    ensureUnlockedAfterLogin();
   }
 
   function openLogin() {
@@ -133,6 +153,9 @@
   }
 
   function decorate() {
+    if (!lockedPremiumViewVisible()) {
+      window.sessionStorage.removeItem(loginRefreshKey);
+    }
     document.querySelectorAll(".premium-lock-modal, .premium-offer-card").forEach((container) => {
       if (container.querySelector("[data-demo-login]")) return;
       const button = document.createElement("button");

@@ -25,12 +25,21 @@ async function init() {
   const response = await fetch(`/data/managers.json?ts=${Date.now()}`, { cache: "no-store" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   payload = await response.json();
+  if (payload?.manager_radar?.status === "locked" && window.ThelmaAuth?.hasPremiumAccess?.()) {
+    payload = await loadDemoProManagers();
+  }
   if (isLockedManagerPayload()) {
     renderLockedCore();
     return;
   }
   render();
   document.getElementById("copyCoreButton")?.addEventListener("click", copyCoreCsv);
+}
+
+async function loadDemoProManagers() {
+  const response = await fetch(`/data/demo-pro-managers.json?ts=${Date.now()}`, { cache: "no-store" });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
 }
 
 function isLockedManagerPayload() {
