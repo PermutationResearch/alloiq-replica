@@ -4979,6 +4979,11 @@ function renderMarketOverview() {
 }
 
 function backtestSummaryTableTemplate(rows, highlighted) {
+  const stat = (value, suffix = "") => (
+    value == null || value === "" || !Number.isFinite(Number(value))
+      ? "n/a"
+      : `${Number(value).toFixed(2)}${suffix}`
+  );
   return `
     <table class="core-position-table">
       <thead>
@@ -4994,12 +4999,12 @@ function backtestSummaryTableTemplate(rows, highlighted) {
       <tbody>
         ${rows.map((row) => `
           <tr class="searchable${row.strategy === highlighted ? " row-highlight" : ""}${row.strategy === MARKET_GW_STRATEGY ? " row-highlight-gw" : ""}${row.strategy === MARKET_FLOW_STRATEGY ? " row-highlight-flow" : ""}" data-search="${escapeAttribute(row.strategy || "")}">
-            <td><strong>${escapeHtml(displayStrategyName(row.strategy))}</strong></td>
-            <td>${Number(row.total_return_pct || 0).toFixed(2)}%</td>
-            <td>${Number(row.cagr_pct || 0).toFixed(2)}%</td>
-            <td>${Number(row.volatility_pct || 0).toFixed(2)}%</td>
-            <td>${Number(row.sharpe_ratio || 0).toFixed(2)}</td>
-            <td>${Number(row.max_drawdown_pct || 0).toFixed(2)}%</td>
+            <td><strong>${escapeHtml(displayStrategyName(row.strategy))}</strong>${row.proxy_horizon ? `<small>${escapeHtml(String(row.proxy_horizon).toUpperCase())} proxy</small>` : ""}</td>
+            <td>${stat(row.total_return_pct, "%")}</td>
+            <td>${stat(row.cagr_pct, "%")}</td>
+            <td>${stat(row.volatility_pct, "%")}</td>
+            <td>${stat(row.sharpe_ratio)}</td>
+            <td>${stat(row.max_drawdown_pct, "%")}</td>
           </tr>
         `).join("")}
       </tbody>

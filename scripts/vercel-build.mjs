@@ -30,6 +30,7 @@ async function readJsonFromFirstAvailable(paths) {
 let latest = await readJsonFromFirstAvailable(["data/latest.json", "public/data/latest.json"]);
 const dataDir = "public/data";
 const FLOW_PORTFOLIO_NAME = "Flow + Signals Portfolio";
+const CURRENT_PORTFOLIO_NAME = "Geoffrey Woo Portfolio";
 const BEST_PERFORMING_NAME = "Best Performing";
 const MAX_VIEW_CHUNK_BYTES = Number(process.env.THELMA_MAX_VIEW_CHUNK_BYTES || 2_000_000);
 const ACCESS_TIER = (process.env.THELMA_PUBLIC_ACCESS_TIER || "free").toLowerCase();
@@ -248,9 +249,56 @@ function enrichMarketOverviewWithFlow(payload) {
     ...(market.risk_by_strategy || {}),
     [FLOW_PORTFOLIO_NAME]: fallbackRiskRows(allocation),
   };
+  addFlowProxyBacktest(market, flowPositions);
 }
 
 enrichMarketOverviewWithFlow(latest);
+
+function addFlowProxyBacktest(market, flowPositions) {
+  const backtest = market?.backtest;
+  if (!backtest || !Array.isArray(flowPositions) || !flowPositions.length) return;
+  const summary = Array.isArray(backtest.summary) ? [...backtest.summary] : [];
+  if (summary.some((row) => row?.strategy === FLOW_PORTFOLIO_NAME)) return;
+  let totalReturnPct = flowPositions.reduce((sum, row) => sum + Number(row.return_contribution_3m || 0), 0);
+  if (!Number.isFinite(totalReturnPct) || Math.abs(totalReturnPct) < 0.0001) {
+    totalReturnPct = flowPositions.reduce(
+      (sum, row) => sum + Number(row.proposed_weight || row.score_weight || 0) * Number(row.return_3m || 0),
+      0,
+    );
+  }
+  if (!Number.isFinite(totalReturnPct) || Math.abs(totalReturnPct) < 0.0001) return;
+  const finalValue = 1 + totalReturnPct / 100;
+  const periodMonths = Number(backtest.period_months || 6) || 6;
+  const cagrPct = finalValue > 0 ? (Math.pow(finalValue, 12 / periodMonths) - 1) * 100 : totalReturnPct;
+  summary.push({
+    strategy: FLOW_PORTFOLIO_NAME,
+    total_return_pct: Number(totalReturnPct.toFixed(2)),
+    cagr_pct: Number(cagrPct.toFixed(2)),
+    volatility_pct: null,
+    sharpe_ratio: null,
+    max_drawdown_pct: null,
+    final_value: Number(finalValue.toFixed(4)),
+    proxy_horizon: "3m",
+    proxy_source: "flow_signal_portfolio.positions",
+  });
+  summary.sort((a, b) => Number(b.sharpe_ratio || -Infinity) - Number(a.sharpe_ratio || -Infinity));
+  const series = { ...(backtest.series || {}) };
+  if (!series[FLOW_PORTFOLIO_NAME]) {
+    const reference = Object.values(series).find((rows) => Array.isArray(rows) && rows.length) || [];
+    const firstDate = reference[0]?.date || market.as_of || market.calculation_end_date || latest.as_of;
+    const lastDate = reference[reference.length - 1]?.date || market.calculation_end_date || market.as_of || latest.as_of;
+    series[FLOW_PORTFOLIO_NAME] = [
+      { date: firstDate, value: 1 },
+      { date: lastDate, value: Number(finalValue.toFixed(4)) },
+    ];
+  }
+  backtest.summary = summary;
+  backtest.series = series;
+  market.notes = [
+    ...(market.notes || []),
+    "Flow + Signals Portfolio is included from the latest healthy flow sleeve; when full 6-month backtest history is unavailable, its chart row uses the sleeve's 3-month weighted return proxy.",
+  ];
+}
 
 function cloneJson(value) {
   return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
@@ -631,6 +679,29 @@ if (!hasUsableResearchAlpha(latest) && resolvedResearchAlphaFallback) {
     data_health: latest.data_health,
     artifact_manifest: latest.artifact_manifest,
   };
+}
+
+const marketFlowArtifact = await latestHealthyLanePayload("flow", (payload) => (
+  Array.isArray(payload?.flow_signal_portfolio?.positions)
+    && payload.flow_signal_portfolio.positions.length > 0
+));
+const marketFlowFallback = hasUsableDemoFlow(latest)
+  ? latest
+  : marketFlowArtifact?.flow_signal_portfolio?.positions?.length
+    ? { ...latest, ...marketFlowArtifact }
+    : await existingChunk("demo-pro-flow");
+if (marketFlowFallback?.flow_signal_portfolio?.positions?.length) {
+  const marketPayload = {
+    ...latest,
+    institutional_flow: marketFlowFallback.institutional_flow || latest.institutional_flow,
+    flow_signal_portfolio: marketFlowFallback.flow_signal_portfolio,
+    market_overview: cloneJson(latest.market_overview),
+  };
+  enrichMarketOverviewWithFlow(marketPayload);
+  latest.market_overview = marketPayload.market_overview;
+}
+if (latest.market_overview?.strategies?.[CURRENT_PORTFOLIO_NAME]) {
+  latest.market_overview.highlighted_strategy = CURRENT_PORTFOLIO_NAME;
 }
 
 const chunks = {
