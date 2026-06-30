@@ -14441,43 +14441,125 @@ body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-det
 }
 
 /* Keep the primary model-target metrics inside the card viewport. */
+body.biasafe-theme .model-target-row-list {
+  gap: 14px !important;
+}
+
+body.biasafe-theme .review-row.model-target-row.decision-card {
+  overflow: hidden !important;
+  border-radius: 8px !important;
+}
+
 body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-main {
-  grid-template-columns: minmax(500px, 0.92fr) minmax(0, 1.08fr) !important;
+  display: grid !important;
+  grid-template-columns: minmax(460px, 1fr) minmax(560px, auto) !important;
+  gap: 18px !important;
+  align-items: center !important;
   overflow: visible !important;
+  padding: 16px 20px !important;
+}
+
+body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-identity {
+  display: grid !important;
+  grid-template-columns: minmax(168px, 220px) minmax(180px, 1fr) minmax(112px, auto) !important;
+  gap: 18px !important;
+  align-items: center !important;
+  min-width: 0 !important;
+}
+
+body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-title {
+  min-width: 0 !important;
+}
+
+body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-identity .evidence-trigger,
+body.biasafe-theme .review-row.model-target-row.decision-card .evidence-trigger {
+  width: 112px !important;
+  min-width: 112px !important;
+  height: 36px !important;
+  justify-self: end !important;
+  padding: 0 14px !important;
+  font-size: 0.8rem !important;
+  line-height: 1 !important;
 }
 
 body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics {
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(124px, 1fr)) !important;
+  gap: 10px !important;
+  width: min(100%, 560px) !important;
+  min-width: 560px !important;
+  margin-left: auto !important;
+  overflow: visible !important;
 }
 
-body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics div {
-  min-width: 0 !important;
-  padding: 10px 10px !important;
+body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics > div {
+  display: grid !important;
+  align-content: center !important;
+  min-width: 124px !important;
+  min-height: 64px !important;
+  padding: 9px 12px !important;
+  overflow: visible !important;
+  border-radius: 7px !important;
 }
 
 body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics span {
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  display: block !important;
+  overflow: visible !important;
+  color: #687080 !important;
+  font-size: clamp(0.64rem, 0.68vw, 0.74rem) !important;
+  font-weight: 760 !important;
+  line-height: 1.05 !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
 }
 
 body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics strong {
+  display: block !important;
   overflow: visible !important;
-  font-size: clamp(1.02rem, 1.55vw, 1.62rem) !important;
+  color: #111827 !important;
+  font-size: clamp(1.52rem, 2.55vw, 2.34rem) !important;
+  font-weight: 820 !important;
   font-variant-numeric: tabular-nums !important;
+  letter-spacing: 0 !important;
+  line-height: 0.96 !important;
   text-overflow: clip !important;
+  white-space: nowrap !important;
 }
 
-@media (max-width: 1280px) {
+@media (max-width: 1500px) {
   body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-main {
     grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+  }
+
+  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 860px) {
+  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-main {
+    padding: 14px !important;
+  }
+
+  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-identity {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-identity .evidence-trigger,
+  body.biasafe-theme .review-row.model-target-row.decision-card .evidence-trigger {
+    justify-self: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
   body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics > div {
+    min-width: 0 !important;
   }
 }
