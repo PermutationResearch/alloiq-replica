@@ -242,6 +242,7 @@ async function init() {
     loadManifestData({ silent: true }),
     loadBriefData({ silent: true }),
   ]);
+  await ensureLatestData({ silent: true });
   await hydratePremiumData({ silent: true });
   wirePremiumAccessHydration();
   wireNavigation();
@@ -846,9 +847,10 @@ function viewDataPath(viewId) {
 const VIEW_REQUIRED_DATA = {
   moves: (payload) => Array.isArray(payload?.recommended_moves),
   research: (payload) => Array.isArray(payload?.weekly_research?.ideas) || Array.isArray(payload?.ideas),
-  macro: (payload) => Array.isArray(payload?.macro?.tape),
-  method: (payload) => Boolean(payload?.methodology?.pipeline || payload?.methodology?.current_run),
-  audit: (payload) => Boolean(payload?.audit?.engine_health || Array.isArray(payload?.audit?.source_freshness)),
+  macro: (payload) => macroTapeRows(payload?.macro).length > 0,
+  method: (payload) => Boolean(payload?.methodology?.pipeline || payload?.methodology?.current_run || payload?.data_health),
+  audit: (payload) => Boolean(payload?.audit?.engine_health || Array.isArray(payload?.audit?.source_freshness) || payload?.freshness?.source_health),
+  insiders: (payload) => Array.isArray(payload?.insider_trading?.transactions) || Array.isArray(payload?.transactions),
 };
 
 function viewHasRequiredData(viewId, payload) {
@@ -3049,9 +3051,16 @@ function renderManagers() {
 
 function renderInsiders() {
   const block = state.payload.insider_trading || {};
-  const transactions = filterItems(block.transactions || []);
-  const symbols = filterItems(block.by_symbol || []);
-  const filings = filterItems(block.filings || []);
+  if (!Array.isArray(block.transactions) && requestViewDataIfMissing("insiders", "Loading SEC Form 4 data...")) return;
+  const transactionRows = block.transactions || [];
+  const symbolRows = block.by_symbol || [];
+  const filingRows = block.filings || [];
+  const filteredTransactions = filterItems(transactionRows);
+  const filteredSymbols = filterItems(symbolRows);
+  const filteredFilings = filterItems(filingRows);
+  const transactions = filteredTransactions.length > 0 || !state.query ? filteredTransactions : transactionRows;
+  const symbols = filteredSymbols.length > 0 || !state.query ? filteredSymbols : symbolRows;
+  const filings = filteredFilings.length > 0 || !state.query ? filteredFilings : filingRows;
   const summary = document.getElementById("insiderSummary");
   if (summary) {
     summary.textContent = block.summary || "Public SEC Form 4 transactions";
@@ -3934,6 +3943,11 @@ function quantWeightsTable(rows) {
 
 function renderMacro() {
   const macro = state.payload.macro || {};
+  const macroTape = document.getElementById("macroTape");
+  if (macroTapeRows(macro).length === 0 && requestViewDataIfMissing("macro", "")) {
+    if (macroTape) macroTape.innerHTML = empty("Loading macro proxy symbols...");
+    return;
+  }
   const scores = macro.scores || {};
   const scoreItems = [
     ["AI momentum", scores.ai_momentum],
@@ -3944,9 +3958,35 @@ function renderMacro() {
   document.getElementById("macroScores").innerHTML = scoreItems
     .map(([label, value]) => kpiTemplate({ label, value: formatPct(value), detail: "5-day macro proxy basket" }))
     .join("");
-  const tape = filterItems(macro.tape || []);
-  document.getElementById("macroTape").innerHTML =
-    tape.length === 0 ? empty("No macro proxy symbols match this search.") : tape.map(macroTileTemplate).join("");
+  const rows = macroTapeRows(macro);
+  const filteredTape = filterItems(rows);
+  const tape = filteredTape.length > 0 || !state.query ? filteredTape : rows;
+  macroTape.innerHTML =
+    tape.length === 0 ? empty("No macro proxy symbols are available in this snapshot.") : tape.map(macroTileTemplate).join("");
+}
+
+function requestViewDataIfMissing(viewId, message) {
+  if (state.loadedViewPayloads.has(viewId) || state.viewLoadPromises[viewId]) return false;
+  const target = document.querySelector(`#${CSS.escape(viewId)} .empty, #${CSS.escape(viewId)} .list, #${CSS.escape(viewId)} .kpi-grid`);
+  if (target && message) target.innerHTML = empty(message);
+  ensureViewData(viewId, { silent: false })
+    .then(() => scheduleActiveViewRender(viewId))
+    .catch((error) => {
+      state.refreshError = error.message || `${viewId} data failed`;
+      updateRefreshStatus();
+    });
+  return true;
+}
+
+function macroTapeRows(macro = {}) {
+  if (Array.isArray(macro.tape)) return macro.tape;
+  if (Array.isArray(macro.tape?.rows)) return macro.tape.rows;
+  if (macro.tape && typeof macro.tape === "object") {
+    return Object.values(macro.tape).filter((row) => row && typeof row === "object" && row.symbol);
+  }
+  if (Array.isArray(macro.cross_asset_market_map)) return macro.cross_asset_market_map;
+  if (Array.isArray(macro.cross_asset_market_map?.rows)) return macro.cross_asset_market_map.rows;
+  return [];
 }
 
 function macroTileTemplate(row) {
@@ -5430,6 +5470,8 @@ function renderMethodology() {
   const scoring = method.scoring_model || {};
   const risk = method.risk_and_sizing || {};
   const privacy = method.public_privacy || {};
+  const dataHealth = state.payload.data_health || {};
+  const freshness = state.payload.freshness || {};
   const summary = document.getElementById("methodSummary");
   if (summary) {
     summary.textContent = method.updated_by_backend
@@ -5441,7 +5483,7 @@ function renderMethodology() {
     methodKpis.innerHTML = [
       {
         label: "System status",
-        value: method.updated_by_backend ? "Live" : "Snapshot",
+        value: labelize(current.data_mode || state.payload.site?.data_mode || (method.updated_by_backend ? "live" : "snapshot")),
         detail: method.summary || "How the live backend turns inputs into approval-only trade targets.",
       },
       {
@@ -5455,9 +5497,11 @@ function renderMethodology() {
         detail: "Add, trim, hold, or watch decisions tracked in this run.",
       },
       {
-        label: "Sizing format",
-        value: "Portfolio weight",
-        detail: "Targets are published as percentage weights and weight changes, not live orders.",
+        label: "Source posture",
+        value: labelize(dataHealth.recommendation_posture || freshness.actionability || "verify"),
+        detail: dataHealth.weak_source_count == null
+          ? "Publication safety and source coverage"
+          : `${dataHealth.weak_source_count} weak source${dataHealth.weak_source_count === 1 ? "" : "s"} tracked`,
       },
     ].map(kpiTemplate).join("");
   }
@@ -5472,7 +5516,8 @@ function renderMethodology() {
   }
   const sourceList = document.getElementById("methodSourceList");
   if (sourceList) {
-    const sources = filterItems(current.source_statuses || []);
+    const sourceRows = current.source_statuses || dataHealth.sources || freshness.source_health?.sources || [];
+    const sources = filterItems(sourceRows);
     sourceList.innerHTML = sources.length
       ? sources.map(methodSourceTemplate).join("")
       : empty("No source status summary in this snapshot.");
@@ -5727,18 +5772,24 @@ function methodRiskTemplate(risk, privacy) {
 
 function renderAudit() {
   const audit = state.payload.audit || {};
+  if (!audit.engine_health && requestViewDataIfMissing("audit", "Loading audit and source health...")) return;
+  const freshness = state.payload.freshness || {};
+  const dataHealth = state.payload.data_health || {};
   const engineHealth = audit.engine_health || {};
   const calendarHealth = audit.calendar_health || {};
+  const sourceRows = audit.source_freshness || freshness.source_health?.sources || dataHealth.sources || [];
+  const gapRows = audit.data_gaps || freshness.missing_inputs || [];
+  const auditStatus = audit.overall_status || freshness.status || state.payload.status || "unknown";
   const summary = document.getElementById("auditSummary");
   if (summary) {
-    summary.textContent = `Audit ${audit.version || "snapshot"} | ${labelize(audit.overall_status || "unknown")}`;
+    summary.textContent = `Audit ${audit.version || "snapshot"} | ${labelize(auditStatus)}`;
   }
   const kpis = document.getElementById("auditKpis");
   if (kpis) {
     kpis.innerHTML = [
       {
         label: "Audit status",
-        value: labelize(audit.overall_status || "unknown"),
+        value: labelize(auditStatus),
         detail: "Publication safety and source health",
       },
       {
@@ -5752,20 +5803,22 @@ function renderAudit() {
         detail: `${calendarHealth.earnings_event_count || 0} earnings events`,
       },
       {
-        label: "Paper trades",
-        value: String(engineHealth.paper_trade_count || 0),
-        detail: "Tracked with next-close proxy",
+        label: "Source health",
+        value: sourceRows.length ? `${sourceRows.filter((row) => row.status === "ok").length}/${sourceRows.length}` : "n/a",
+        detail: dataHealth.weak_source_count == null
+          ? "Inputs checked for this run"
+          : `${dataHealth.weak_source_count} weak source${dataHealth.weak_source_count === 1 ? "" : "s"} flagged`,
       },
     ].map(kpiTemplate).join("");
   }
   const sources = document.getElementById("auditSourceList");
   if (sources) {
-    const rows = filterItems(audit.source_freshness || []);
+    const rows = filterItems(sourceRows);
     sources.innerHTML = rows.length ? rows.map(dataHealthTemplate).join("") : empty("No audit source details in this snapshot.");
   }
   const gaps = document.getElementById("auditGapList");
   if (gaps) {
-    const rows = filterItems(audit.data_gaps || []);
+    const rows = filterItems(gapRows);
     gaps.innerHTML = rows.length ? rows.map(auditGapTemplate).join("") : empty("No current data gaps.");
   }
 }
@@ -7236,11 +7289,11 @@ function renderEngine() {
   }
   const methodEl = document.getElementById("engineMethod");
   if (methodEl) {
-    methodEl.textContent = cleanGwCopy(
+    methodEl.innerHTML = tradingEngineMethodTemplate(cleanGwCopy(
       engine.methodology ||
       state.payload.research_alpha?.methodology ||
       "Run the pipeline to populate expected-return ranks and methodology."
-    );
+    ));
   }
   const explainedEl = document.getElementById("engineRankingExplained");
   const explained = (engine.ranking_explained || []).filter(
@@ -7300,6 +7353,52 @@ function renderEngine() {
     const rows = filterItems(paper.paper_trades || []);
     paperList.innerHTML = rows.length ? rows.slice(0, 24).map(paperTradeTemplate).join("") : empty("No paper trades in this snapshot.");
   }
+}
+
+function tradingEngineMethodTemplate(text = "") {
+  const raw = String(text || "").trim();
+  const cards = [
+    {
+      label: "Ranking",
+      title: "3-12m expected-return stack",
+      body: sentenceMatching(raw, ["bull/base/bear", "probability-weighted"]) ||
+        "Expected-return ranks blend bull, base, and bear scenarios over a 3-12 month horizon.",
+    },
+    {
+      label: "Penalty",
+      title: "Drawdown risk haircut",
+      body: sentenceMatching(raw, ["drawdown", "penalties"]) ||
+        "Volatility, crowding, put-heavy 13F posture, and position-size risk reduce the headline expected return.",
+    },
+    {
+      label: "Signals",
+      title: "Independent evidence families",
+      body: sentenceMatching(raw, ["Signal families", "live scoring"]) ||
+        "Manager ownership, catalysts, portfolio fit, flow, price action, and factor quality are treated as separate evidence layers.",
+    },
+    {
+      label: "Execution",
+      title: "Approval-only targets",
+      body: sentenceMatching(raw, ["not live execution", "approval-only"]) ||
+        "Paper portfolio and optimizer rows publish target weights for review. The app does not place live orders.",
+    },
+  ];
+  return `
+    <div class="engine-method-grid" aria-label="Trading Engine methodology">
+      ${cards.map((card) => `
+        <article class="engine-method-card">
+          <span>${escapeHtml(card.label)}</span>
+          <strong>${escapeHtml(card.title)}</strong>
+          <p>${escapeHtml(card.body)}</p>
+        </article>
+      `).join("")}
+    </div>
+  `;
+}
+
+function sentenceMatching(text, fragments = []) {
+  const sentences = String(text || "").split(/(?<=[.!?])\s+/).map((sentence) => sentence.trim()).filter(Boolean);
+  return sentences.find((sentence) => fragments.some((fragment) => sentence.toLowerCase().includes(String(fragment).toLowerCase()))) || "";
 }
 
 function renderEngineValidationPanels({ engine, paper, rankRows }) {

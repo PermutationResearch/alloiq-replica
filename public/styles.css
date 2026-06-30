@@ -1308,30 +1308,33 @@ h3 {
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
   padding: 0;
-  border: 1px solid rgba(14, 21, 27, 0.16);
+  border: 1px solid rgba(14, 21, 27, 0.2);
   border-radius: 999px;
-  background: rgba(255, 255, 251, 0.86);
+  background: rgba(255, 255, 251, 0.72);
   color: var(--muted);
   cursor: help;
   font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.68rem;
+  font-size: 0;
   font-weight: 800;
   line-height: 1;
+  transform: translateY(-1px);
   vertical-align: middle;
 }
 
 .info-button > span:first-child {
-  display: inline;
-  margin: 0;
+  display: none;
+}
+
+.info-button::before {
+  content: "i";
   color: inherit;
   font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
+  font-size: 0.52rem;
+  font-weight: 850;
   line-height: 1;
-  text-transform: none;
 }
 
 .info-button:hover,
@@ -4871,13 +4874,57 @@ h3 {
   line-height: 1;
 }
 
+.engine-method-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.engine-method-card {
+  min-width: 0;
+  min-height: 132px;
+  padding: 13px;
+  border: 1px solid rgba(14, 21, 27, 0.1);
+  border-radius: 6px;
+  background: rgba(255, 255, 251, 0.86);
+}
+
+.engine-method-card > span {
+  display: block;
+  color: #687080;
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.66rem;
+  font-weight: 760;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.engine-method-card > strong {
+  display: block;
+  margin: 9px 0 7px;
+  color: #15171d;
+  font-size: 0.95rem;
+  font-weight: 760;
+  line-height: 1.15;
+}
+
+.engine-method-card > p {
+  margin: 0;
+  color: #4f5662;
+  font-size: 0.8rem;
+  line-height: 1.38;
+}
+
 @media (max-width: 1180px) {
+  .engine-method-grid,
   .methodology-brief-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 680px) {
+  .engine-method-grid,
   .methodology-brief-grid {
     grid-template-columns: minmax(0, 1fr);
   }
