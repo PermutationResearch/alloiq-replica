@@ -1,8 +1,9 @@
-/* Final overrides for model-target decision cards.
-   Loaded after the legacy dashboard stylesheet so card contents always fit. */
+/* Loaded after the legacy dashboard stylesheet.
+   Keeps model-target decision cards inside the visible card width. */
 
 body.biasafe-theme .model-target-row-list,
 body.biasafe-theme #modelTargetsRows {
+  width: 100%;
   max-width: 100%;
   overflow-x: clip;
 }
@@ -22,20 +23,20 @@ body.biasafe-theme .review-row.model-target-row.decision-card {
 
 body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-main {
   display: grid !important;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr) !important;
-  gap: 14px !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 12px !important;
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
-  padding: 18px 18px 0 !important;
-  overflow: visible !important;
+  padding: 16px 16px 0 !important;
+  overflow: hidden !important;
 }
 
 body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-identity {
   display: grid !important;
-  grid-template-columns: minmax(112px, 0.76fr) minmax(0, 1fr) !important;
+  grid-template-columns: minmax(96px, 120px) minmax(0, 1fr) !important;
   align-items: center !important;
-  gap: 14px !important;
+  gap: 12px !important;
   width: 100% !important;
   min-width: 0 !important;
 }
@@ -44,97 +45,100 @@ body.biasafe-theme .review-row.model-target-row.decision-card .decision-action {
   width: 100% !important;
   min-width: 0 !important;
   max-width: none !important;
-  height: 42px !important;
-  padding: 0 12px !important;
+  height: 38px !important;
+  padding: 0 10px !important;
   white-space: nowrap !important;
 }
 
 body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-title {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) minmax(88px, 118px) !important;
-  align-items: center !important;
-  gap: 12px !important;
-  min-width: 0 !important;
+  display: block !important;
   width: 100% !important;
-}
-
-body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-title > div {
   min-width: 0 !important;
 }
 
-body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-identity h4,
-body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-identity p {
+body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-title h4,
+body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-title p {
   max-width: 100% !important;
+  min-width: 0 !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
 
 body.biasafe-theme .review-row.model-target-row.decision-card .evidence-trigger {
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: none !important;
+  display: none !important;
 }
 
-body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics,
-body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics.compact {
+body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 10px !important;
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
-  margin: 0 !important;
+  margin-left: 0 !important;
   overflow: hidden !important;
+}
+
+body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics.compact {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  margin-top: 10px !important;
 }
 
 body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics > div {
   display: grid !important;
   align-content: center !important;
-  min-width: 0 !important;
+  width: 100% !important;
   max-width: 100% !important;
-  min-height: 70px !important;
-  padding: 10px 12px !important;
+  min-width: 0 !important;
+  min-height: 64px !important;
+  padding: 9px 10px !important;
   overflow: hidden !important;
+  border-radius: 7px !important;
 }
 
 body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics span {
   display: block !important;
-  min-width: 0 !important;
   max-width: 100% !important;
+  min-width: 0 !important;
   overflow: hidden !important;
+  color: #687080 !important;
+  font-size: 0.68rem !important;
+  font-weight: 760 !important;
+  line-height: 1.05 !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
 
 body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics strong {
   display: block !important;
-  min-width: 0 !important;
   max-width: 100% !important;
-  overflow: hidden !important;
+  min-width: 0 !important;
+  overflow: visible !important;
   color: #111827 !important;
-  font-size: 2rem !important;
+  font-size: 1.46rem !important;
   font-weight: 820 !important;
   font-variant-numeric: tabular-nums !important;
   letter-spacing: 0 !important;
-  line-height: 0.98 !important;
-  text-overflow: clip !important;
+  line-height: 1 !important;
   white-space: nowrap !important;
 }
 
 body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics .metric-expected strong,
 body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics .metric-confidence strong,
-body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics .metric-port-impact strong,
-body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics .metric-risk-adj strong {
-  font-size: 1.72rem !important;
+body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics .metric-risk-adj strong,
+body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics .metric-port-impact strong {
+  font-size: 1.28rem !important;
 }
 
 body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-read {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  width: calc(100% - 36px) !important;
-  max-width: calc(100% - 36px) !important;
-  margin: 18px !important;
+  gap: 10px !important;
+  width: calc(100% - 32px) !important;
+  max-width: calc(100% - 32px) !important;
+  min-width: 0 !important;
+  margin: 16px !important;
   overflow: hidden !important;
 }
 
@@ -147,56 +151,63 @@ body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-det
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
-  padding: 0 18px 18px !important;
+  padding: 0 16px 16px !important;
   overflow: hidden !important;
 }
 
 body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-detail > .model-target-structure {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) !important;
-  gap: 12px !important;
+  gap: 10px !important;
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
   overflow: hidden !important;
 }
 
-body.biasafe-theme .review-row.model-target-row.decision-card .model-target-structure {
+body.biasafe-theme .review-row.model-target-row.decision-card .model-target-structure,
+body.biasafe-theme .review-row.model-target-row.decision-card .model-target-structure > div {
   max-width: 100% !important;
   min-width: 0 !important;
   overflow: hidden !important;
 }
 
-body.biasafe-theme .review-row.model-target-row.decision-card .model-target-structure > div {
-  max-width: 100% !important;
-  min-width: 0 !important;
-}
-
-@media (max-width: 1280px) {
-  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-main {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-}
-
-@media (max-width: 760px) {
-  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-main {
-    padding: 14px 14px 0 !important;
-  }
-
-  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-identity,
-  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-title,
-  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-read {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-
+@media (max-width: 1180px) {
   body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics,
   body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics.compact {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 
   body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-read {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-main {
+    padding: 14px 14px 0 !important;
+  }
+
+  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-identity {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body.biasafe-theme .review-row.model-target-row.decision-card .decision-action {
+    max-width: 132px !important;
+  }
+
+  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics,
+  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-metrics.compact {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-read {
     width: calc(100% - 28px) !important;
     max-width: calc(100% - 28px) !important;
     margin: 14px !important;
+  }
+
+  body.biasafe-theme .review-row.model-target-row.decision-card .decision-card-detail {
+    padding: 0 14px 14px !important;
   }
 }

@@ -6176,33 +6176,7 @@ function modelTargetRowTemplate(row) {
   if (row.flow_context?.flow_signal) conflictNotes.push(`flow ${labelize(row.flow_context.flow_signal)}`);
   const disagreement = conflictNotes.length ? [...new Set(conflictNotes)].join(" · ") : "No major blocker flagged.";
   const structure = row.target_structure || row.structure || {};
-  const provenance = row.recommendation_provenance || {};
-  const sourceText = (provenance.sources || []).map(labelize).join(" · ") || "Current snapshot";
-  const changed = provenance.changed_since_last_run || {};
-  const freshness = provenance.source_freshness || "current snapshot";
   const active = state.riskModelSymbol === row.symbol ? " active" : "";
-  const evidenceButton = evidenceButtonTemplate({
-    title: `${row.symbol || "Unknown"} target evidence`,
-    symbol: row.symbol,
-    decision: actionLabel,
-    sources: provenance.sources || ["Current snapshot"],
-    freshness,
-    method: sourceText,
-    why,
-    disagreement,
-    notes: [
-      changed.detail,
-      structure.detail,
-      constraints.length ? `${constraints.length} explicit constraints attached.` : "",
-    ],
-    metrics: {
-      current: formatWeight(current),
-      target: formatWeight(target),
-      delta: formatSignedWeight(delta),
-      expected: row.expected_return_pct == null ? "n/a" : formatPct(row.expected_return_pct),
-      confidence: confidence ? `${Math.round(confidence)}%` : "n/a",
-    },
-  });
   return `
     <article class="${reviewRowClass(`model-target-row decision-card${active}`)}" data-search="${searchAttribute(row)}">
       <div class="decision-card-main">
@@ -6213,7 +6187,6 @@ function modelTargetRowTemplate(row) {
               <h4>${escapeHtml(row.symbol || "Unknown")}</h4>
               <p>${escapeHtml(row.bucket_label || labelize(row.bucket || "portfolio name"))}</p>
             </div>
-            ${evidenceButton}
           </div>
         </div>
         <div class="decision-card-metrics">
