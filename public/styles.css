@@ -14622,3 +14622,48 @@ body.biasafe-theme .info-button:focus-visible,
   color: #343a46 !important;
   outline: none !important;
 }
+
+.info-tooltip-layer {
+  position: fixed;
+  z-index: 2147483000;
+  display: grid;
+  gap: 7px;
+  width: min(340px, calc(100vw - 24px));
+  padding: 12px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  background: rgba(18, 20, 24, 0.97);
+  color: rgba(255, 255, 251, 0.94);
+  box-shadow: 0 22px 60px rgba(14, 21, 27, 0.28);
+  pointer-events: none;
+}
+
+.info-tooltip-layer[hidden] {
+  display: none;
+}
+
+.info-tooltip-layer strong {
+  color: #ffffff;
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0;
+  line-height: 1.22;
+}
+
+.info-tooltip-layer small {
+  color: rgba(255, 255, 251, 0.76);
+  font-family: "Geist", Inter, system-ui, sans-serif;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.info-button .info-popover,
+.info-button:hover .info-popover,
+.info-button:focus-visible .info-popover,
+body.biasafe-theme .info-button .info-popover {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

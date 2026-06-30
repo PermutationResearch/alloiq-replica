@@ -234,6 +234,7 @@ async function init() {
   wireOverviewGradientBackground();
   wireEvidenceDrawer();
   wirePremiumDataRetry();
+  wireInfoTooltips();
   hydrateFlowStateFromUrl();
   wireFlowPennyFilter();
   wireFlowSignalModeToggle();
@@ -994,6 +995,95 @@ function wireSearch() {
   });
 }
 
+function wireInfoTooltips() {
+  let activeButton = null;
+  const tooltip = document.createElement("div");
+  tooltip.className = "info-tooltip-layer";
+  tooltip.id = "infoTooltipLayer";
+  tooltip.setAttribute("role", "tooltip");
+  tooltip.hidden = true;
+  document.body.appendChild(tooltip);
+
+  const infoButtonFromEvent = (event) => event.target?.closest?.(".info-button");
+  const hide = () => {
+    activeButton?.removeAttribute("aria-describedby");
+    activeButton = null;
+    tooltip.hidden = true;
+  };
+  const position = (button) => {
+    if (!button || tooltip.hidden) return;
+    const rect = button.getBoundingClientRect();
+    const gap = 10;
+    const margin = 12;
+    const tooltipRect = tooltip.getBoundingClientRect();
+    const width = tooltipRect.width || 320;
+    const height = tooltipRect.height || 120;
+    const preferredTop = rect.top - height - gap;
+    const top = preferredTop >= margin ? preferredTop : Math.min(window.innerHeight - height - margin, rect.bottom + gap);
+    const left = Math.min(
+      window.innerWidth - width - margin,
+      Math.max(margin, rect.left + rect.width / 2 - width / 2)
+    );
+    tooltip.dataset.placement = preferredTop >= margin ? "top" : "bottom";
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${Math.max(margin, top)}px`;
+  };
+  const show = (button) => {
+    if (!button) return;
+    const legacyPopover = button.querySelector(".info-popover");
+    const title = button.dataset.infoTitle
+      || legacyPopover?.querySelector("strong")?.textContent?.trim()
+      || String(button.getAttribute("aria-label") || "Info").replace(/^More info:\s*/i, "");
+    const body = button.dataset.infoBody
+      || legacyPopover?.querySelector("small")?.textContent?.trim()
+      || "";
+    activeButton?.removeAttribute("aria-describedby");
+    activeButton = button;
+    button.setAttribute("aria-describedby", tooltip.id);
+    tooltip.innerHTML = `
+      <strong>${escapeHtml(title)}</strong>
+      <small>${escapeHtml(body)}</small>
+    `;
+    tooltip.hidden = false;
+    position(button);
+  };
+
+  document.addEventListener("pointerover", (event) => {
+    const button = infoButtonFromEvent(event);
+    if (button) show(button);
+  });
+  document.addEventListener("pointermove", (event) => {
+    const button = infoButtonFromEvent(event);
+    if (button === activeButton) position(button);
+  });
+  document.addEventListener("pointerout", (event) => {
+    const button = infoButtonFromEvent(event);
+    if (button && !button.contains(event.relatedTarget)) hide();
+  });
+  document.addEventListener("focusin", (event) => {
+    const button = infoButtonFromEvent(event);
+    if (button) show(button);
+  });
+  document.addEventListener("focusout", (event) => {
+    const button = infoButtonFromEvent(event);
+    if (button && !button.contains(event.relatedTarget)) hide();
+  });
+  document.addEventListener("click", (event) => {
+    const button = infoButtonFromEvent(event);
+    if (button) {
+      event.preventDefault();
+      show(button);
+      return;
+    }
+    hide();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hide();
+  });
+  window.addEventListener("scroll", () => activeButton && position(activeButton), true);
+  window.addEventListener("resize", () => activeButton && position(activeButton));
+}
+
 function wireSignalCanvas() {
   const canvas = document.getElementById("signalCanvas");
   const tooltip = document.getElementById("signalTooltip");
@@ -1653,12 +1743,8 @@ function kpiTemplate(item) {
 
 function infoButtonTemplate(title, body) {
   return `
-    <button class="info-button" type="button" aria-label="${escapeAttribute(`More info: ${title}`)}">
+    <button class="info-button" type="button" aria-label="${escapeAttribute(`More info: ${title}`)}" data-info-title="${escapeAttribute(title)}" data-info-body="${escapeAttribute(body)}">
       <span aria-hidden="true">?</span>
-      <span class="info-popover" role="tooltip">
-        <strong>${escapeHtml(title)}</strong>
-        <small>${escapeHtml(body)}</small>
-      </span>
     </button>
   `;
 }
