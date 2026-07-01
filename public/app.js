@@ -1610,15 +1610,14 @@ function renderStaleBanner() {
   const flowVol = Number(flow.market_summary?.total_volume || 0);
   const loadIssues = [];
   (freshness.missingInputs || []).slice(0, 3).forEach((row) => {
-    const detail = String(row.detail || "degraded");
-    const clipped = detail.length > 180 ? `${detail.slice(0, 177)}...` : detail;
-    loadIssues.push(`${labelize(row.source || "source")} ${labelize(row.status || "partial")}: ${clipped}`);
+    const source = labelize(row.source || "source");
+    loadIssues.push(`${source} is using cached or limited data`);
   });
   if (priceCov <= 0) {
-    loadIssues.push("market prices did not load (return proxies show n/a)");
+    loadIssues.push("market price coverage is limited");
   }
   if (flow.status === "error" || (flow.status === "ok" && flowVol <= 0)) {
-    loadIssues.push("FINRA flow did not load for this snapshot");
+    loadIssues.push("flow data is limited");
   }
   if (!freshness.isStale && freshness.status === "ok" && !loadIssues.length) {
     banner.hidden = true;
@@ -1628,14 +1627,14 @@ function renderStaleBanner() {
   banner.hidden = false;
   const parts = [];
   if (freshness.isStale) {
-    parts.push(`Data may be stale: ${freshness.reason}.`);
+    parts.push("Some data may be behind the latest refresh.");
   } else if (freshness.status && freshness.status !== "ok") {
-    parts.push(`Data state is ${labelize(freshness.status)}: ${freshness.reason}.`);
+    parts.push("Some feeds are still refreshing.");
   }
   if (loadIssues.length) {
-    parts.push(`Load issue: ${loadIssues.join("; ")}.`);
+    parts.push([...new Set(loadIssues)].join("; ") + ".");
   }
-  parts.push("Run ./scripts/run-pipeline.sh premarket all to refresh.");
+  parts.push("The dashboard is using the latest available cached snapshot.");
   banner.textContent = parts.join(" ");
 }
 
@@ -1647,7 +1646,7 @@ function payloadFreshness(payload) {
       status,
       confidence: contract.confidence || "low",
       isStale: status === "stale" || status === "failed",
-      reason: contract.summary || status,
+      reason: publicFreshnessReason(contract.summary || status, status),
       builtAt: contract.built_at,
       missingInputs: Array.isArray(contract.missing_inputs) ? contract.missing_inputs : [],
       actionability: contract.actionability || "verify_before_action",
@@ -1664,6 +1663,17 @@ function payloadFreshness(payload) {
     return { status: "stale", confidence: "medium", isStale: true, reason: `last build is ${number.format(ageHours)} hours old`, builtAt: site.built_at };
   }
   return { status: "ok", confidence: "high", isStale: false, reason: "fresh", builtAt: site.built_at };
+}
+
+function publicFreshnessReason(reason, status = "") {
+  const text = String(reason || "").trim();
+  if (!text) return status && status !== "ok" ? "Some data feeds are still refreshing." : "Fresh.";
+  if (/urlopen|errno|nodename|servname|traceback|run \.\/scripts|alpha vantage refresh limited/i.test(text)) {
+    return status === "partial"
+      ? "Some external feeds are using cached or limited data."
+      : "Some data feeds are still refreshing.";
+  }
+  return text.length > 140 ? `${text.slice(0, 137)}...` : text;
 }
 
 function displayStrategyName(name) {
@@ -2352,7 +2362,7 @@ function actionTemplate(item) {
         <span class="tag">Current weight ${escapeHtml(formatWeight(item.portfolio_weight))}</span>
         <span class="tag">Target ${escapeHtml(formatWeight(item.target_weight ?? item.post_action_weight ?? item.portfolio_weight))}</span>
         <span class="tag">Peer avg ${escapeHtml(formatWeight(item.peer_avg_weight))}</span>
-        <span class="tag">5D price ${escapeHtml(formatPct(item.five_day_pct))}</span>
+        <span class="tag">5D price ${escapeHtml(fiveDayPriceLabel(item, targetRow))}</span>
         <span class="tag">Return contribution ${escapeHtml(formatPp(item.contribution_pct))}</span>
         <span class="tag">Priority score ${escapeHtml(number.format(item.priority || 0))}</span>
         ${provenance.confidence_score != null ? `<span class="tag">Confidence ${escapeHtml(provenance.confidence_score)}/100</span>` : item.confidence ? `<span class="tag">Confidence ${escapeHtml(item.confidence)}/100</span>` : ""}
@@ -2558,7 +2568,7 @@ function actionBlotterTemplate(item, cashReservePct) {
         <span class="tag">Model target ${escapeHtml(formatWeight(modelTarget))}</span>
         ${companyScore != null ? `<span class="tag">Company score ${escapeHtml(number.format(companyScore))}/100</span>` : ""}
         ${sectorScore != null ? `<span class="tag">Sector score ${escapeHtml(number.format(sectorScore))}/100</span>` : ""}
-        <span class="tag">5D price ${escapeHtml(formatPct(item.five_day_pct))}</span>
+        <span class="tag">5D price ${escapeHtml(fiveDayPriceLabel(item, targetRow))}</span>
         ${provenance.confidence_score != null ? `<span class="tag">Confidence ${escapeHtml(provenance.confidence_score)}/100</span>` : item.confidence ? `<span class="tag">Confidence ${escapeHtml(item.confidence)}/100</span>` : ""}
         ${provenance.sources?.length ? `<span class="tag">Sources ${escapeHtml(provenance.sources.map(labelize).join(" · "))}</span>` : ""}
         ${provenance.price_coverage ? `<span class="tag">Price ${escapeHtml(labelize(provenance.price_coverage))}</span>` : ""}
@@ -2818,7 +2828,7 @@ function attributionWaterfallTemplate(benchmark) {
         </div>
         <div class="waterfall-meta">
           <span>${escapeHtml(resolveBucketLabel(row.bucket || "portfolio", row))}</span>
-          <span>5D price move ${escapeHtml(formatPct(row.five_day_pct))}</span>
+          <span>5D price move ${escapeHtml(fiveDayPriceLabel(row))}</span>
           <span>Portfolio weight ${escapeHtml(formatWeight(row.weight))}</span>
         </div>
       </article>
@@ -2895,7 +2905,7 @@ function studyTemplate(item) {
       <p>${escapeHtml(item.question || "")}</p>
       <div class="tags">
         <span class="tag">Portfolio weight ${escapeHtml(formatWeight(item.portfolio_weight))}</span>
-        ${item.five_day_pct == null ? "" : `<span class="tag">5D price ${escapeHtml(formatPct(item.five_day_pct))}</span>`}
+        <span class="tag">5D price ${escapeHtml(fiveDayPriceLabel(item))}</span>
         ${item.contribution_pct == null ? "" : `<span class="tag">Return contribution ${escapeHtml(formatPp(item.contribution_pct))}</span>`}
         ${item.peer_avg_weight == null ? "" : `<span class="tag">Peer avg ${escapeHtml(formatWeight(item.peer_avg_weight))}</span>`}
       </div>
@@ -3026,7 +3036,7 @@ function moveTemplate(move) {
         <span class="tag">${escapeHtml(displayActionText(move.action || "Study"))}</span>
       </h3>
       <p><strong>Why this move:</strong> ${escapeHtml(move.rationale || "")}</p>
-      <p><strong>Evidence base:</strong> ${escapeHtml(move.manager_count || 0)} tracked funds, ${escapeHtml(move.signal_family_count || 0)} signal families, ${escapeHtml(move.news_count || 0)} news hits, catalyst score ${escapeHtml(move.event_score || 0)}${move.alpha_news_sentiment == null ? "" : `, AV sentiment ${escapeHtml(number.format(move.alpha_news_sentiment))}`}, signal score ${escapeHtml(move.signal_score || 0)}, 5D price ${escapeHtml(formatPct(move.five_day_pct))}, current weight ${escapeHtml(formatWeight(move.portfolio_weight))}.</p>
+      <p><strong>Evidence base:</strong> ${escapeHtml(move.manager_count || 0)} tracked funds, ${escapeHtml(move.signal_family_count || 0)} signal families, ${escapeHtml(move.news_count || 0)} news hits, catalyst score ${escapeHtml(move.event_score || 0)}${move.alpha_news_sentiment == null ? "" : `, AV sentiment ${escapeHtml(number.format(move.alpha_news_sentiment))}`}, signal score ${escapeHtml(move.signal_score || 0)}, 5D price ${escapeHtml(fiveDayPriceLabel(move))}, current weight ${escapeHtml(formatWeight(move.portfolio_weight))}.</p>
       <p><strong>Trigger to watch:</strong> ${escapeHtml(move.trigger || "")}</p>
       <p><strong>Main risk:</strong> ${escapeHtml(move.risk || "")}</p>
       <div class="tags">
@@ -4984,7 +4994,7 @@ function flowPortfolioCardTemplate(row) {
       <p><strong>Flow detail:</strong> ${flowDetail}</p>
       <p><strong>Flow impact:</strong> ${escapeHtml(impact || "")} · Tilt ${escapeHtml(number.format(tilt))}× · 1M contrib ${escapeHtml(row.return_contribution_1m == null ? "n/a" : formatPp(row.return_contribution_1m))}</p>
       <p><strong>Sleeve context:</strong> Flow sleeve ${escapeHtml(formatWeight(row.proposed_weight))} · Peer ${escapeHtml(formatWeight(row.peer_avg_weight))}</p>
-      <p><strong>Context:</strong> ${escapeHtml(row.manager_count || 0)} managers | ${escapeHtml(row.signal_family_count || 0)} signal families | 5D ${escapeHtml(formatPct(row.five_day_pct))}</p>
+      <p><strong>Context:</strong> ${escapeHtml(row.manager_count || 0)} managers | ${escapeHtml(row.signal_family_count || 0)} signal families | 5D ${escapeHtml(fiveDayPriceLabel(row))}</p>
       <p><strong>Rationale:</strong> ${escapeHtml(row.rationale || "")}</p>
       <p><strong>Trigger:</strong> ${escapeHtml(trigger)}</p>
       <p><strong>Risk:</strong> ${escapeHtml(risk)}</p>
@@ -5472,7 +5482,7 @@ function flowCardTemplate(row) {
       </h3>
       <p><strong>${pctLabel}:</strong> ${pctVal == null ? "n/a" : `${Number(pctVal).toFixed(1)}%`} | <strong>Buy/sell proxy ratio:</strong> ${escapeHtml(ratioLabel)}${!isLegacyFlowSignalMode() && row.dix_dollar_pct != null ? ` | <strong>DIX $:</strong> ${Number(row.dix_dollar_pct).toFixed(1)}%` : ""}</p>
       <p><strong>Volume:</strong> bought ${Number(row.bought_volume || 0).toLocaleString()} / sold ${Number(row.sold_volume || 0).toLocaleString()} (total ${Number(row.total_volume || 0).toLocaleString()})${row.buy_pressure_score != null ? ` | <strong>Buy pressure:</strong> ${escapeHtml(number.format(row.buy_pressure_score))}` : ""}</p>
-      <p>${pricePart}<strong>5D price:</strong> ${escapeHtml(formatPct(row.five_day_pct))}${row.in_portfolio ? " | In portfolio" : ""}</p>
+      <p>${pricePart}<strong>5D price:</strong> ${escapeHtml(fiveDayPriceLabel(row))}${row.in_portfolio ? " | In portfolio" : ""}</p>
       <p>${escapeHtml(row.interpretation || "")}</p>
       <div class="tags">
         <span class="tag">TRF proxy</span>
@@ -6039,7 +6049,91 @@ function modelTargetsBlock() {
 }
 
 function modelTargetForSymbol(symbol) {
-  return (modelTargetsBlock().rows || []).find((row) => row.symbol === symbol) || null;
+  const sym = String(symbol || "").toUpperCase();
+  if (!sym) return null;
+  return (modelTargetsBlock().rows || []).find((row) => String(row.symbol || "").toUpperCase() === sym) || null;
+}
+
+function resolvedModelTargetRow(row = {}) {
+  const canonical = modelTargetForSymbol(row.symbol) || {};
+  return {
+    ...canonical,
+    ...row,
+    price_structure: row.price_structure || canonical.price_structure,
+    investor_risk: row.investor_risk || canonical.investor_risk,
+    recommendation_provenance: {
+      ...(canonical.recommendation_provenance || {}),
+      ...(row.recommendation_provenance || {}),
+    },
+    score_components: {
+      ...(canonical.score_components || {}),
+      ...(row.score_components || {}),
+    },
+    constraint_details: row.constraint_details || canonical.constraint_details,
+    constraints: row.constraints || canonical.constraints,
+  };
+}
+
+function numericValue(...values) {
+  for (const value of values) {
+    if (value == null || value === "") continue;
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return null;
+}
+
+function fiveDayPriceValue(row = {}, linkedRow = null) {
+  const source = linkedRow || modelTargetForSymbol(row.symbol) || {};
+  const riskRow = riskModelRowForSymbol(row.symbol);
+  const rowReturns = row.returns || row.price_returns || row.performance || {};
+  const sourceReturns = source.returns || source.price_returns || source.performance || {};
+  const riskReturns = riskRow?.returns || {};
+  return numericValue(
+    row.five_day_pct,
+    row.price_5d_pct,
+    row.return_5d_pct,
+    row.return_5d,
+    row["5d"],
+    rowReturns["5d"],
+    rowReturns.five_day_pct,
+    source.five_day_pct,
+    source.price_5d_pct,
+    source.return_5d_pct,
+    source.return_5d,
+    source["5d"],
+    sourceReturns["5d"],
+    sourceReturns.five_day_pct,
+    source.price_context?.five_day_pct,
+    source.flow_context?.five_day_pct,
+    source.recommendation_provenance?.price_returns?.["5d"],
+    source.recommendation_provenance?.price_return_5d_pct,
+    riskRow?.five_day_pct,
+    riskRow?.price_5d_pct,
+    riskRow?.return_5d_pct,
+    riskReturns["5d"],
+    riskReturns.five_day_pct,
+  );
+}
+
+function fiveDayPriceLabel(row = {}, linkedRow = null) {
+  const value = fiveDayPriceValue(row, linkedRow);
+  return value == null ? "unavailable" : formatPct(value);
+}
+
+function riskAdjustedReturnValue(row = {}) {
+  return numericValue(
+    row.risk_adjusted_return_pct,
+    row.risk_adjusted_expected_return_pct,
+    row.raw_risk_adjusted_return_pct,
+    row.expected_return_pct,
+    row.probability_weighted_return_pct,
+  );
+}
+
+function riskAdjustedReturnLabel(row = {}) {
+  const value = riskAdjustedReturnValue(row);
+  return value == null ? "n/a" : formatPct(value);
 }
 
 function companyAlphaMethodologyTemplate(block = {}) {
@@ -6182,6 +6276,7 @@ function modelTargetConstraintTemplate(item, count) {
 }
 
 function modelTargetRowTemplate(row) {
+  row = resolvedModelTargetRow(row);
   const delta = Number(row.recommended_delta_weight || 0);
   const target = Number(row.model_target_weight ?? row.carver_seed_target_weight ?? 0);
   const current = Number(row.current_weight || 0);
@@ -6247,7 +6342,7 @@ function modelTargetRowTemplate(row) {
           <div class="decision-card-metrics compact">
             ${modelTargetMetric("Current", formatWeight(current))}
             ${modelTargetMetric("Max", formatWeight(row.max_allowed_weight))}
-            ${modelTargetMetric("Risk-adj.", row.risk_adjusted_return_pct == null ? "n/a" : formatPct(row.risk_adjusted_return_pct))}
+            ${modelTargetMetric("Risk-adj.", riskAdjustedReturnLabel(row))}
             ${modelTargetMetric("Port. impact", row.investor_risk?.portfolio_impact_to_floor_pct == null ? "n/a" : `${formatPp(row.investor_risk.portfolio_impact_to_floor_pct)}`)}
           </div>
         </div>
@@ -6256,7 +6351,7 @@ function modelTargetRowTemplate(row) {
 }
 
 function modelTargetStructureTemplate(structure) {
-  if (!structure) return "";
+  if (!structure || structure.status !== "ok") return "";
   const detail = structure.detail || "Floor/ceiling swing structure unavailable.";
   const level = floorCeilingLevelText(structure);
   const distance = floorCeilingDistance(structure);
@@ -6274,6 +6369,12 @@ function modelTargetStructureTemplate(structure) {
 
 function riskModelBlock() {
   return state.payload?.risk_model || {};
+}
+
+function riskModelRowForSymbol(symbol) {
+  const sym = String(symbol || "").toUpperCase();
+  if (!sym) return null;
+  return (riskModelBlock().symbols || []).find((row) => String(row.symbol || "").toUpperCase() === sym) || null;
 }
 
 function riskModelOptimizerBlock() {
@@ -7024,7 +7125,7 @@ function renderResearchAlpha() {
   if (rankList) {
     rankList.innerHTML = rows.length
       ? rows.map((row) => researchAlphaRankTemplate(row)).join("")
-      : empty("No research alpha ranks in this snapshot. Run ./scripts/run-pipeline.sh postmarket all.");
+      : empty("No research alpha ranks are available in this snapshot. The next refresh will republish this view when the rank feed is ready.");
     rankList.querySelectorAll("[data-alpha-symbol]").forEach((node) => {
       node.addEventListener("click", () => {
         state.researchAlphaSymbol = node.getAttribute("data-alpha-symbol") || "";
@@ -7244,6 +7345,7 @@ function researchDeepRiskGrid(row) {
 }
 
 function researchAlphaConstraintBody(row) {
+  row = resolvedModelTargetRow(row);
   const constraints = row.constraint_details || [];
   return `
     ${modelTargetStructureTemplate(row.price_structure)}
