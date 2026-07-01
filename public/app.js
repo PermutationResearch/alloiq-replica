@@ -229,6 +229,7 @@ const aiThesisCoreBenchmarkNames = new Set(["AI Thesis Core median proxy", "Tier
 
 async function init() {
   wireSidebarToggle();
+  wireModelTargetsScrollCue();
   wireSearch();
   wireSignalCanvas();
   wireOverviewGradientBackground();
@@ -425,6 +426,29 @@ function wireSidebarToggle() {
     if (event.matches) applySidebarCollapsed(true);
     else applySidebarCollapsed(safeStorageGet(SIDEBAR_COLLAPSED_KEY) === "1");
   });
+}
+
+function wireModelTargetsScrollCue() {
+  const rows = document.getElementById("modelTargetsRows");
+  updateModelTargetsScrollCue();
+  window.setTimeout(updateModelTargetsScrollCue, 250);
+  rows?.addEventListener("scroll", updateModelTargetsScrollCue, { passive: true });
+  window.addEventListener("scroll", updateModelTargetsScrollCue, { passive: true });
+  window.addEventListener("resize", updateModelTargetsScrollCue);
+}
+
+function updateModelTargetsScrollCue() {
+  const cue = document.getElementById("modelTargetsScrollCue");
+  const rows = document.getElementById("modelTargetsRows");
+  if (!cue || !rows) return;
+  const cardCount = rows.querySelectorAll(".decision-card").length;
+  const rowsRect = rows.getBoundingClientRect();
+  const hasScrollableRows = rows.scrollHeight > rows.clientHeight + 24;
+  const rowsAreInView = rowsRect.top < window.innerHeight - 96;
+  const moreRowsBelow = rows.scrollTop + rows.clientHeight < rows.scrollHeight - 96;
+  const shouldShow = activeViewId() === "model-targets" && cardCount > 2 && hasScrollableRows && rowsAreInView && moreRowsBelow;
+  cue.hidden = !shouldShow;
+  cue.setAttribute("aria-hidden", shouldShow ? "false" : "true");
 }
 
 function safeStorageGet(key) {
@@ -936,6 +960,8 @@ function activateView(viewId, { updateHash = false } = {}) {
     button?.setAttribute("aria-current", "page");
     target.classList.add("active");
     document.body.dataset.view = viewId;
+    window.requestAnimationFrame(updateModelTargetsScrollCue);
+    window.setTimeout(updateModelTargetsScrollCue, 250);
   };
   applyView();
   if (updateHash) {
@@ -6127,6 +6153,8 @@ function renderModelTargets() {
       ? rows.map(modelTargetRowTemplate).join("")
       : empty("No model target rows match the current search.");
   }
+  window.requestAnimationFrame(updateModelTargetsScrollCue);
+  window.setTimeout(updateModelTargetsScrollCue, 250);
 }
 
 function modelTargetConstraintTemplate(item, count) {
