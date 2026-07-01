@@ -62,8 +62,8 @@ body.biasafe-theme .model-target-scroll-cue[hidden] {
   body.rail-collapsed.biasafe-theme .sidebar-toggle {
     position: fixed !important;
     z-index: 260 !important;
-    top: 92px !important;
-    left: 16px !important;
+    top: 82px !important;
+    left: 14px !important;
     width: 38px !important;
     height: 38px !important;
     border: 1px solid #d9d9d2 !important;
@@ -72,9 +72,49 @@ body.biasafe-theme .model-target-scroll-cue[hidden] {
     box-shadow: 0 10px 28px rgba(17, 24, 39, 0.14) !important;
   }
 
+  body.biasafe-theme.rail-collapsed .sidebar-toggle,
+  body.rail-collapsed.biasafe-theme .sidebar-toggle {
+    top: 74px !important;
+    left: 12px !important;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 7px !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 6px 18px rgba(17, 24, 39, 0.1) !important;
+  }
+
   body.biasafe-theme:not(.rail-collapsed) .sidebar-toggle,
   body:not(.rail-collapsed).biasafe-theme .sidebar-toggle {
     left: calc(min(92vw, 392px) - 38px) !important;
+  }
+
+  body.biasafe-theme.rail-collapsed .sidebar-toggle span,
+  body.rail-collapsed.biasafe-theme .sidebar-toggle span {
+    display: none !important;
+  }
+
+  body.biasafe-theme.rail-collapsed .sidebar-toggle::before,
+  body.rail-collapsed.biasafe-theme .sidebar-toggle::before {
+    position: absolute !important;
+    display: block !important;
+    width: 19px !important;
+    height: 15px !important;
+    border: 1.7px solid #242624 !important;
+    border-radius: 5px !important;
+    background: transparent !important;
+    content: "" !important;
+  }
+
+  body.biasafe-theme.rail-collapsed .sidebar-toggle::after,
+  body.rail-collapsed.biasafe-theme .sidebar-toggle::after {
+    position: absolute !important;
+    display: block !important;
+    width: 1.7px !important;
+    height: 8px !important;
+    border-radius: 999px !important;
+    background: #242624 !important;
+    content: "" !important;
+    transform: translateX(-5.5px) !important;
   }
 
   body.biasafe-theme .sidebar-toggle:focus-visible {
