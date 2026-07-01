@@ -14667,3 +14667,141 @@ body.biasafe-theme .info-button .info-popover {
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+/* Flow Intelligence: keep buy/sell cards aligned as clean rows. */
+#flowWatchBought,
+#flowWatchSold,
+#flowMarketBought,
+#flowMarketSold,
+body.biasafe-theme #flowWatchBought,
+body.biasafe-theme #flowWatchSold,
+body.biasafe-theme #flowMarketBought,
+body.biasafe-theme #flowMarketSold {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-rows: 1fr !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+}
+
+.flow-card-split .panel-head,
+body.biasafe-theme .flow-card-split .panel-head {
+  min-height: 42px !important;
+  align-items: flex-start !important;
+}
+
+#flowWatchBought > .idea,
+#flowWatchSold > .idea,
+#flowMarketBought > .idea,
+#flowMarketSold > .idea,
+body.biasafe-theme #flowWatchBought > .idea,
+body.biasafe-theme #flowWatchSold > .idea,
+body.biasafe-theme #flowMarketBought > .idea,
+body.biasafe-theme #flowMarketSold > .idea {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 18px clamp(16px, 2vw, 24px) 20px !important;
+  border: 0 !important;
+  border-left: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#flowWatchBought > .idea + .idea,
+#flowWatchSold > .idea + .idea,
+#flowMarketBought > .idea + .idea,
+#flowMarketSold > .idea + .idea,
+body.biasafe-theme #flowWatchBought > .idea + .idea,
+body.biasafe-theme #flowWatchSold > .idea + .idea,
+body.biasafe-theme #flowMarketBought > .idea + .idea,
+body.biasafe-theme #flowMarketSold > .idea + .idea {
+  margin-top: 0 !important;
+}
+
+#flowWatchBought > .idea:nth-child(n + 3),
+#flowWatchSold > .idea:nth-child(n + 3),
+#flowMarketBought > .idea:nth-child(n + 3),
+#flowMarketSold > .idea:nth-child(n + 3),
+body.biasafe-theme #flowWatchBought > .idea:nth-child(n + 3),
+body.biasafe-theme #flowWatchSold > .idea:nth-child(n + 3),
+body.biasafe-theme #flowMarketBought > .idea:nth-child(n + 3),
+body.biasafe-theme #flowMarketSold > .idea:nth-child(n + 3) {
+  border-top: 1px solid var(--line) !important;
+}
+
+#flowWatchBought > .idea h3,
+#flowWatchSold > .idea h3,
+#flowMarketBought > .idea h3,
+#flowMarketSold > .idea h3,
+body.biasafe-theme #flowWatchBought > .idea h3,
+body.biasafe-theme #flowWatchSold > .idea h3,
+body.biasafe-theme #flowMarketBought > .idea h3,
+body.biasafe-theme #flowMarketSold > .idea h3 {
+  align-items: flex-start !important;
+  min-height: 42px !important;
+  margin: 0 0 8px !important;
+}
+
+#flowWatchBought > .idea p,
+#flowWatchSold > .idea p,
+#flowMarketBought > .idea p,
+#flowMarketSold > .idea p,
+body.biasafe-theme #flowWatchBought > .idea p,
+body.biasafe-theme #flowWatchSold > .idea p,
+body.biasafe-theme #flowMarketBought > .idea p,
+body.biasafe-theme #flowMarketSold > .idea p {
+  margin: 0 !important;
+}
+
+#flowWatchBought > .idea p + p,
+#flowWatchSold > .idea p + p,
+#flowMarketBought > .idea p + p,
+#flowMarketSold > .idea p + p,
+#flowWatchBought > .idea .tags,
+#flowWatchSold > .idea .tags,
+#flowMarketBought > .idea .tags,
+#flowMarketSold > .idea .tags,
+body.biasafe-theme #flowWatchBought > .idea p + p,
+body.biasafe-theme #flowWatchSold > .idea p + p,
+body.biasafe-theme #flowMarketBought > .idea p + p,
+body.biasafe-theme #flowMarketSold > .idea p + p,
+body.biasafe-theme #flowWatchBought > .idea .tags,
+body.biasafe-theme #flowWatchSold > .idea .tags,
+body.biasafe-theme #flowMarketBought > .idea .tags,
+body.biasafe-theme #flowMarketSold > .idea .tags {
+  margin-top: 10px !important;
+}
+
+#flowWatchBought > .idea .tags,
+#flowWatchSold > .idea .tags,
+#flowMarketBought > .idea .tags,
+#flowMarketSold > .idea .tags,
+body.biasafe-theme #flowWatchBought > .idea .tags,
+body.biasafe-theme #flowWatchSold > .idea .tags,
+body.biasafe-theme #flowMarketBought > .idea .tags,
+body.biasafe-theme #flowMarketSold > .idea .tags {
+  margin-top: auto !important;
+  padding-top: 12px !important;
+}
+
+@media (max-width: 760px) {
+  #flowWatchBought,
+  #flowWatchSold,
+  #flowMarketBought,
+  #flowMarketSold {
+    grid-template-columns: 1fr !important;
+    grid-auto-rows: auto !important;
+  }
+
+  #flowWatchBought > .idea,
+  #flowWatchSold > .idea,
+  #flowMarketBought > .idea,
+  #flowMarketSold > .idea {
+    border-left: 0 !important;
+    border-top: 1px solid var(--line) !important;
+  }
+}
