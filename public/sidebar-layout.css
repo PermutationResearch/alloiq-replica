@@ -1,0 +1,39 @@
+/* Final sidebar layout overrides.
+   Keeps the Trade OS rail pinned to the top of its column with normal app-sidebar spacing. */
+
+body.biasafe-theme .layout {
+  align-items: start !important;
+}
+
+body.biasafe-theme .rail,
+body.biasafe-theme:not(.rail-collapsed) .rail,
+body:not(.rail-collapsed).biasafe-theme .rail {
+  align-self: start !important;
+  padding: 14px 10px 24px !important;
+}
+
+body.biasafe-theme .rail-group {
+  margin: 0 0 22px !important;
+  padding: 0 !important;
+}
+
+body.biasafe-theme .rail-group:first-child {
+  margin-top: 0 !important;
+}
+
+body.biasafe-theme .rail-group-label {
+  display: block !important;
+  margin: 0 0 8px !important;
+}
+
+body.biasafe-theme .rail-button {
+  width: 100% !important;
+}
+
+@media (max-width: 860px) {
+  body.biasafe-theme .rail,
+  body.biasafe-theme:not(.rail-collapsed) .rail,
+  body:not(.rail-collapsed).biasafe-theme .rail {
+    padding: 14px 20px 24px !important;
+  }
+}
