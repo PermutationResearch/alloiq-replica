@@ -412,17 +412,29 @@ function wireSidebarToggle() {
   const button = document.getElementById("sidebarToggle");
   const rail = document.getElementById("primaryRail");
   if (!button || !rail) return;
+  const mobileQuery = window.matchMedia?.("(max-width: 860px)");
+  const isMobile = () => Boolean(mobileQuery?.matches);
   const stored = safeStorageGet(SIDEBAR_COLLAPSED_KEY);
-  const mobile = window.matchMedia?.("(max-width: 860px)")?.matches;
-  applySidebarCollapsed(mobile ? true : stored === "1");
+  applySidebarCollapsed(isMobile() ? true : stored === "1");
   button.addEventListener("click", () => {
     const next = !document.body.classList.contains("rail-collapsed");
-    if (!window.matchMedia?.("(max-width: 860px)")?.matches) {
+    if (!isMobile()) {
       safeStorageSet(SIDEBAR_COLLAPSED_KEY, next ? "1" : "0");
     }
     applySidebarCollapsed(next);
   });
-  window.matchMedia?.("(max-width: 860px)")?.addEventListener?.("change", (event) => {
+  document.addEventListener("click", (event) => {
+    if (!isMobile() || document.body.classList.contains("rail-collapsed")) return;
+    if (button.contains(event.target) || rail.contains(event.target)) return;
+    applySidebarCollapsed(true);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !isMobile()) return;
+    if (document.body.classList.contains("rail-collapsed")) return;
+    applySidebarCollapsed(true);
+    button.focus({ preventScroll: true });
+  });
+  mobileQuery?.addEventListener?.("change", (event) => {
     if (event.matches) applySidebarCollapsed(true);
     else applySidebarCollapsed(safeStorageGet(SIDEBAR_COLLAPSED_KEY) === "1");
   });

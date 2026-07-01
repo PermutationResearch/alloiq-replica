@@ -247,6 +247,11 @@ body.home-frontpage .home-process-section h2 {
   letter-spacing: 0;
 }
 
+body.home-frontpage .home-thesis-section h2,
+body.home-frontpage .home-process-section h2 {
+  color: rgba(255, 255, 251, 0.92);
+}
+
 body.home-frontpage .home-hero h1 {
   color: #f4f4ef;
   font-size: clamp(3.55rem, 5.2vw, 6.85rem);
