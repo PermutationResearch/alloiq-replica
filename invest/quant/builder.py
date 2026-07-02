@@ -6,7 +6,7 @@ import traceback
 from datetime import date, datetime, timezone
 from typing import Any
 
-from invest.config import DATA_DIR
+from invest.config import DATA_DIR, PUBLIC_DATA
 from invest.engine.flow_portfolio import flow_lookup_map
 from invest.quant.engine import run_quant_snapshot
 from invest.quant.metrics_history import append_quant_metrics
@@ -39,6 +39,45 @@ def _attach_flow_fields(row: dict[str, Any], fr: dict[str, Any]) -> dict[str, An
     }
 
 
+def _looks_like_institutional_flow(payload: dict[str, Any]) -> bool:
+    return payload.get("status") == "ok" and any(
+        key in payload for key in ("by_symbol", "watchlist", "market_wide", "period_end")
+    )
+
+
+def _ok_institutional_flow(payload: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not isinstance(payload, dict):
+        return None
+    nested = payload.get("institutional_flow")
+    if isinstance(nested, dict) and _looks_like_institutional_flow(nested):
+        return nested
+    nested_payload = payload.get("payload")
+    if isinstance(nested_payload, dict):
+        nested = nested_payload.get("institutional_flow")
+        if isinstance(nested, dict) and _looks_like_institutional_flow(nested):
+            return nested
+    if _looks_like_institutional_flow(payload):
+        return payload
+    return None
+
+
+def _cached_institutional_flow() -> dict[str, Any] | None:
+    """Load the freshest full flow artifact when latest.json is redacted by lane."""
+    for path in (
+        DATA_DIR / "artifacts" / "flow" / "latest.json",
+        DATA_DIR / "flow.json",
+        PUBLIC_DATA / "demo-pro-flow.json",
+    ):
+        try:
+            payload = json.loads(path.read_text())
+        except Exception:
+            continue
+        flow = _ok_institutional_flow(payload)
+        if flow is not None:
+            return flow
+    return None
+
+
 def enrich_quant_with_institutional_flow(
     quant: dict[str, Any],
     institutional_flow: dict[str, Any] | None,
@@ -50,19 +89,30 @@ def enrich_quant_with_institutional_flow(
         return quant
     top_ir = quant.get("top_ir_book") or []
     extra = [str(r.get("symbol") or "").upper() for r in top_ir if r.get("symbol")]
-    by_symbol = flow_lookup_map(institutional_flow, extra_symbols=extra, prices=prices)
+    flow_payload = _ok_institutional_flow(institutional_flow)
+    flow_source = "institutional_flow"
+    if flow_payload is None:
+        flow_payload = _cached_institutional_flow()
+        flow_source = "cached_flow_artifact" if flow_payload else "unavailable"
+    by_symbol = flow_lookup_map(flow_payload, extra_symbols=extra, prices=prices)
     enriched: list[dict[str, Any]] = []
     with_flow = 0
+    missing_symbols: list[str] = []
     for row in top_ir:
         sym = str(row.get("symbol") or "").upper().strip()
         fr = by_symbol.get(sym) or {}
         if fr.get("dpi_pct") is not None or fr.get("pct_bot") is not None or fr.get("total_volume"):
             with_flow += 1
+        elif sym:
+            missing_symbols.append(sym)
         enriched.append(_attach_flow_fields(row, fr))
     quant["top_ir_book"] = enriched
     quant["top_ir_flow_coverage"] = {
         "with_dpi": with_flow,
         "total": len(enriched),
+        "source": flow_source,
+        "period_end": flow_payload.get("period_end") if flow_payload else None,
+        "missing_symbols": missing_symbols,
     }
     return quant
 

@@ -4195,6 +4195,12 @@ function renderQuant() {
   const buyFlowCount = topIrRows.filter(
     (row) => String(flowSignalForRow(row, { mode: state.flowSignalMode })).toLowerCase() === "buy"
   ).length;
+  const topIrFlowCoverage = block.top_ir_flow_coverage || {};
+  const topIrFlowCovered = Number(topIrFlowCoverage.with_dpi ?? topIrWithFlow.length);
+  const topIrFlowTotal = Number(topIrFlowCoverage.total ?? topIrRows.length);
+  const topIrFlowCoverageText = topIrFlowTotal
+    ? `${topIrFlowCovered}/${topIrFlowTotal} names have FINRA/DPI rows.`
+    : "Flow coverage is unavailable in this snapshot.";
   setHtml(
     "quantTopIrKpis",
     [
@@ -4225,7 +4231,7 @@ function renderQuant() {
           "DPI is a FINRA/TRF buy-versus-sell pressure signal. Higher values mean stronger buying pressure in off-exchange trading."
         ),
         avgDpi == null ? null : `${avgDpi.toFixed(1)}%`,
-        "Average institutional flow pressure across the names that have flow data.",
+        `Average institutional flow pressure across covered names. ${topIrFlowCoverageText}`,
       ],
       [
         infoLabelTemplate(
@@ -4234,7 +4240,7 @@ function renderQuant() {
           "Counts how many names in the displayed list currently fall in the model's buy-lean flow band."
         ),
         buyFlowCount,
-        "How many names currently carry a positive flow tag.",
+        `How many names currently carry a positive flow tag. ${topIrFlowCoverageText}`,
       ],
     ]
       .map(([labelHtml, value, detail]) =>
