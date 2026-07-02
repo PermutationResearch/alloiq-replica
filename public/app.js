@@ -4288,16 +4288,23 @@ function renderQuant() {
       : empty("Factor stability engine returned no weights; default weights may still drive scores.")
   );
 
-  const weights = filterItems(block.portfolio_weights || []);
+  const rawWeights = quantPortfolioWeightRows(block);
+  const weights = filterItems(rawWeights);
   const weightsNote =
     metrics.sizing_method === "inverse_vol_fallback"
       ? `<p class="curve-note">Covariance matrix degenerate (MALV ${malvRaw} &lt; 0.05); weights use an inverse-vol risk-parity fallback (diagonal only, no matrix inversion) instead of the full optimizer.</p>`
-      : "";
+      : rawWeights.source === "portfolio_ii"
+        ? `<p class="curve-note">Model portfolio weights are unavailable in this snapshot; showing Portfolio II weights from the Alpha Vol Target Momentum profile.</p>`
+        : rawWeights.source === "top_ir_book"
+          ? `<p class="curve-note">Model portfolio weights are reconstructed from the Top IR risk-book weights in this snapshot.</p>`
+          : "";
   setHtml(
     "quantWeightsTable",
-    weights.length
+    rawWeights.length && weights.length
       ? quantWeightsTable(weights) + weightsNote
-      : empty("No portfolio weights computed.")
+      : rawWeights.length
+        ? empty("No portfolio weights match this search.")
+        : empty("No portfolio weights computed.")
   );
 }
 
@@ -4609,6 +4616,46 @@ function quantFactorTable(rows) {
           .join("")}
       </tbody>
     </table>`;
+}
+
+function quantPortfolioWeightRows(block = {}) {
+  const firstNumber = (...values) => {
+    for (const value of values) {
+      if (value === null || value === undefined || value === "") continue;
+      const parsed = Number(value);
+      if (Number.isFinite(parsed)) return parsed;
+    }
+    return null;
+  };
+  const normalize = (rows, source) => {
+    const normalized = (Array.isArray(rows) ? rows : [])
+      .map((row) => {
+        const ticker = row.Ticker || row.ticker || row.symbol || "";
+        const weight = firstNumber(row.Weight, row.weight, row.risk_book_weight, row.Portfolio_II_Weight);
+        if (!ticker || weight == null || weight <= 0) return null;
+        return {
+          ...row,
+          Ticker: String(ticker).toUpperCase(),
+          Name: row.Name || row.name || "",
+          Sector: row.Sector || row.sector || "",
+          Weight: weight,
+          source,
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => Number(b.Weight || 0) - Number(a.Weight || 0));
+    normalized.source = source;
+    return normalized;
+  };
+
+  const publishedWeights = normalize(block.portfolio_weights, "portfolio_weights");
+  if (publishedWeights.length) return publishedWeights;
+
+  const topIrWeights = normalize(block.top_ir_book, "top_ir_book");
+  if (topIrWeights.length) return topIrWeights;
+
+  const portfolioIIWeights = normalize(block.portfolio_ii?.holdings, "portfolio_ii");
+  return portfolioIIWeights;
 }
 
 function quantWeightsTable(rows) {
