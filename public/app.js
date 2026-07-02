@@ -4037,6 +4037,8 @@ function renderQuant() {
 
   const rankingRows = Array.isArray(block.rankings) ? block.rankings : [];
   const rankings = filterItems(rankingRows);
+  renderQuantMetricExplorer(block, rankings);
+  renderQuantSignalContext(block, rankings);
   const metrics = block.strategy_metrics || {};
   const alphaGate = block.alpha_gate || {};
   const malvGate = block.malv_gate || {};
@@ -4303,8 +4305,6 @@ function renderQuant() {
       : empty(turb.reason || "Turbulence unavailable.")
   );
 
-  renderQuantMetricExplorer(block, rankings);
-  renderQuantSignalContext(block, rankings);
   setHtml(
     "quantRankTable",
     rankings.length ? quantRankingTable(rankings) : empty("No ranking rows match this search.")
