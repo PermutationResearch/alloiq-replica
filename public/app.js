@@ -4225,19 +4225,27 @@ function renderQuant() {
     "quantTopIrTable",
     topIrRows.length ? quantTopIrTable(topIrRows) : empty("Top IR book unavailable — rerun postmarket/weekly quant refresh.")
   );
-  const portfolioII = block.portfolio_ii || {};
-  const portfolioIIRows = filterItems(portfolioII.holdings || []);
+  const portfolioII = quantPortfolioIIBlock(block);
+  const rawPortfolioIIRows = quantPortfolioIIRows(block, rankings);
+  const portfolioIIRows = filterItems(rawPortfolioIIRows);
   setHtml(
     "quantPortfolioIITable",
-    portfolioIIRows.length
+    rawPortfolioIIRows.length && portfolioIIRows.length
       ? quantPortfolioIITable(portfolioIIRows, portfolioII)
-      : empty(portfolioII.reason || "Portfolio II will appear after the next quant snapshot.")
+      : rawPortfolioIIRows.length
+        ? empty("No Portfolio II names match this search.")
+        : empty(portfolioII.reason || "Portfolio II will appear after the next quant snapshot.")
   );
 
-  const gwRows = filterItems(block.gw_holdings || []);
+  const rawGwRows = quantCurrentPortfolioRows(block, rankings);
+  const gwRows = filterItems(rawGwRows);
   setHtml(
     "quantGwTable",
-    gwRows.length ? quantGwTable(gwRows) : empty("No current holdings scored in this run.")
+    rawGwRows.length && gwRows.length
+      ? quantGwTable(gwRows)
+      : rawGwRows.length
+        ? empty("No current holdings match this search.")
+        : empty("No current holdings scored in this run.")
   );
 
   const vol = block.vol_regime || {};
@@ -4473,6 +4481,135 @@ function quantTopIrTable(rows) {
     <p class="curve-note">IR is per-name vs SPY over the aligned return window inside the risk book. DPI and buy pressure come from FINRA TRF flow (SqueezeMetrics bands; same fields as Flow Portfolio).</p>`;
 }
 
+function quantFirstNumber(...values) {
+  for (const value of values) {
+    if (value === null || value === undefined || value === "") continue;
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return null;
+}
+
+function quantTicker(row = {}) {
+  return String(row.Ticker || row.ticker || row.symbol || "").toUpperCase().trim();
+}
+
+function quantRowsByTicker(rows = []) {
+  return new Map((rows || []).map((row) => [quantTicker(row), row]).filter(([ticker]) => ticker));
+}
+
+function quantPortfolioIIBlock(block = {}) {
+  const portfolioII = block.portfolio_ii && typeof block.portfolio_ii === "object" ? block.portfolio_ii : {};
+  const factorWeights = Array.isArray(portfolioII.factor_weights) ? portfolioII.factor_weights : [];
+  const activeWeights = factorWeights.filter((row) => Number(row.weight || 0) > 0);
+  return {
+    status: portfolioII.status || "ok",
+    profile: {
+      name: "Portfolio II",
+      style: "Alpha Vol Target Momentum",
+      ...(portfolioII.profile || {}),
+    },
+    method: portfolioII.method || "weighted_economic_rank_plus_inverse_vol",
+    factor_weight_count: portfolioII.factor_weight_count ?? activeWeights.length,
+    available_factor_count:
+      portfolioII.available_factor_count ?? activeWeights.filter((row) => row.available !== false).length,
+    reason: portfolioII.reason,
+  };
+}
+
+function quantPortfolioIIRows(block = {}, rankingRows = []) {
+  const byTicker = quantRowsByTicker(rankingRows);
+  const fromHolding = (row) => {
+    const ticker = quantTicker(row);
+    const ranking = byTicker.get(ticker) || {};
+    return {
+      ...ranking,
+      ...row,
+      symbol: ticker,
+      name: row.name || row.Name || ranking.Name || "",
+      sector: row.sector || row.Sector || ranking.Sector || "",
+      rank: quantFirstNumber(row.rank, row.Portfolio_II_Rank, ranking.Portfolio_II_Rank),
+      score: quantFirstNumber(row.score, row.Portfolio_II_Score, ranking.Portfolio_II_Score),
+      weight: quantFirstNumber(row.weight, row.Portfolio_II_Weight, ranking.Portfolio_II_Weight),
+      sharpe: quantFirstNumber(row.sharpe, row.Sharpe_Ratio, ranking.Sharpe_Ratio),
+      relative_z_score: quantFirstNumber(
+        row.relative_z_score,
+        row.Relative_Z_Score,
+        ranking.Relative_Z_Score,
+        ranking.Z_Score_Relative_2Y
+      ),
+      piotroski_f_score: quantFirstNumber(row.piotroski_f_score, row["Piotroski_F-Score"], ranking["Piotroski_F-Score"]),
+      fcf_yield: quantFirstNumber(row.fcf_yield, row.FCF_Yield, ranking.FCF_Yield),
+      return_63d: quantFirstNumber(row.return_63d, row.Return_63d, ranking.Return_63d),
+    };
+  };
+
+  const holdings = Array.isArray(block.portfolio_ii?.holdings) ? block.portfolio_ii.holdings : [];
+  const explicitRows = holdings.map(fromHolding).filter((row) => row.symbol && Number(row.weight || 0) > 0);
+  if (explicitRows.length) return explicitRows.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
+
+  return (rankingRows || [])
+    .map(fromHolding)
+    .filter((row) => row.symbol && Number(row.weight || 0) > 0)
+    .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || Number(b.weight || 0) - Number(a.weight || 0));
+}
+
+function quantCurrentPortfolioRows(block = {}, rankingRows = []) {
+  const byTicker = quantRowsByTicker(rankingRows);
+  const holdings = Array.isArray(block.gw_holdings) ? block.gw_holdings : [];
+  const rows = holdings.map((holding) => {
+    const ticker = quantTicker(holding);
+    const ranking = byTicker.get(ticker) || {};
+    return {
+      ...ranking,
+      ...holding,
+      symbol: ticker,
+      name: holding.name || holding.Name || ranking.Name || "",
+      sector: holding.sector || holding.Sector || ranking.Sector || "",
+      score: quantFirstNumber(ranking.Score, ranking.Alpha_Score, holding.score),
+      rank_overall: quantFirstNumber(ranking.Rank_Overall),
+      rank_count: quantFirstNumber(ranking.Universe_Rank_Count),
+      rank_sector: quantFirstNumber(ranking.Rank_In_Sector),
+      sector_count: quantFirstNumber(ranking.Sector_Rank_Count),
+      rank_portfolio: quantFirstNumber(ranking.Rank_In_Portfolio),
+      portfolio_count: quantFirstNumber(ranking.Portfolio_Rank_Count),
+      z_score_absolute_2y: quantFirstNumber(ranking.Z_Score_Absolute_2Y),
+      z_score_relative_2y: quantFirstNumber(ranking.Z_Score_Relative_2Y),
+      piotroski_f_score: quantFirstNumber(ranking["Piotroski_F-Score"]),
+      top_correlated_etf: ranking.Top_Correlated_ETF || holding.top_correlated_etf || "",
+      return_21d: quantFirstNumber(ranking.Return_21d, holding.return_21d),
+      log_log_sharpe: quantFirstNumber(ranking.Log_Log_Sharpe, holding.log_log_sharpe, ranking.Sharpe_Ratio),
+    };
+  });
+  if (rows.length) return rows;
+
+  return (rankingRows || [])
+    .filter((row) => quantFirstNumber(row.Portfolio_Weight, row.portfolio_weight) > 0 || quantFirstNumber(row.Rank_In_Portfolio) != null)
+    .map((row) => {
+      const portfolioWeight = quantFirstNumber(row.Portfolio_Weight, row.portfolio_weight);
+      return {
+        ...row,
+        symbol: quantTicker(row),
+        name: row.Name || "",
+        sector: row.Sector || "",
+        portfolio_weight_pct: portfolioWeight == null ? null : portfolioWeight * 100,
+        score: quantFirstNumber(row.Score, row.Alpha_Score),
+        rank_overall: quantFirstNumber(row.Rank_Overall),
+        rank_count: quantFirstNumber(row.Universe_Rank_Count),
+        rank_sector: quantFirstNumber(row.Rank_In_Sector),
+        sector_count: quantFirstNumber(row.Sector_Rank_Count),
+        rank_portfolio: quantFirstNumber(row.Rank_In_Portfolio),
+        portfolio_count: quantFirstNumber(row.Portfolio_Rank_Count),
+        z_score_absolute_2y: quantFirstNumber(row.Z_Score_Absolute_2Y),
+        z_score_relative_2y: quantFirstNumber(row.Z_Score_Relative_2Y),
+        piotroski_f_score: quantFirstNumber(row["Piotroski_F-Score"]),
+        top_correlated_etf: row.Top_Correlated_ETF || "",
+        return_21d: quantFirstNumber(row.Return_21d),
+        log_log_sharpe: quantFirstNumber(row.Log_Log_Sharpe, row.Sharpe_Ratio),
+      };
+    });
+}
+
 function quantPortfolioIITable(rows, portfolioII = {}) {
   const profile = portfolioII.profile || {};
   const available = portfolioII.available_factor_count ?? 0;
@@ -4524,7 +4661,18 @@ function quantGwTable(rows) {
     <table class="core-position-table">
       <thead>
         <tr>
-          <th>Ticker</th><th>Current weight</th><th>Alpha score</th><th>Sector</th><th>21d</th><th>Log-log Sharpe</th>
+          <th>Ticker</th>
+          <th>Current weight</th>
+          <th>Alpha</th>
+          <th>Portfolio Rank</th>
+          <th>Universe Rank</th>
+          <th>Sector Rank</th>
+          <th>Z 2Y</th>
+          <th>Z Rel 2Y</th>
+          <th>Piotroski</th>
+          <th>Top ETF</th>
+          <th>21d</th>
+          <th>Sharpe</th>
         </tr>
       </thead>
       <tbody>
@@ -4532,12 +4680,29 @@ function quantGwTable(rows) {
           .map((row) => {
             const score = formatQuantNumber(row.score, 2);
             const muted = row.status === "not_processed" ? " row-muted" : "";
+            const currentWeightPct = quantFirstNumber(row.portfolio_weight_pct, row.gw_weight_pct);
+            const currentWeight = quantFirstNumber(row.portfolio_weight, row.gw_weight, row.Portfolio_Weight);
+            const weightLabel =
+              currentWeightPct != null
+                ? `${currentWeightPct.toFixed(2)}%`
+                : currentWeight != null
+                  ? formatWeight(currentWeight)
+                  : "—";
             return `
           <tr class="searchable${muted}" data-search="${searchAttribute(row)}">
-            <td><strong>${escapeHtml(row.symbol || "")}</strong></td>
-            <td>${Number(row.portfolio_weight_pct || 0).toFixed(2)}%</td>
+            <td>
+              <strong class="table-cell-main">${escapeHtml(row.symbol || "")}</strong>
+              <span class="table-cell-sub">${escapeHtml(row.name || labelize(row.sector || "Current portfolio"))}</span>
+            </td>
+            <td>${escapeHtml(weightLabel)}</td>
             <td>${score}</td>
-            <td>${escapeHtml(labelize(row.sector || "—"))}</td>
+            <td>${escapeHtml(row.rank_portfolio == null ? "—" : quantRankValue(row, "rank_portfolio", "portfolio_count"))}</td>
+            <td>${escapeHtml(row.rank_overall == null ? "—" : quantRankValue(row, "rank_overall", "rank_count"))}</td>
+            <td>${escapeHtml(row.rank_sector == null ? "—" : quantRankValue(row, "rank_sector", "sector_count"))}</td>
+            <td>${quantMetricFormat("Z_Score_Absolute_2Y", row.z_score_absolute_2y)}</td>
+            <td>${quantMetricFormat("Z_Score_Relative_2Y", row.z_score_relative_2y)}</td>
+            <td>${formatQuantNumber(row.piotroski_f_score, 1)}</td>
+            <td>${escapeHtml(row.top_correlated_etf || "—")}</td>
             <td>${row.return_21d == null ? "—" : formatPct(row.return_21d)}</td>
             <td>${formatQuantNumber(row.log_log_sharpe, 2)}</td>
           </tr>`;

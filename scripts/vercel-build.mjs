@@ -27,7 +27,7 @@ async function readJsonFromFirstAvailable(paths) {
   throw new Error(`Missing required JSON file. Tried: ${misses.join(", ")}`);
 }
 
-let latest = await readJsonFromFirstAvailable(["public/data/latest.json", "data/latest.json"]);
+let latest = await readJsonFromFirstAvailable(["data/latest.json", "public/data/latest.json"]);
 const dataDir = "public/data";
 const FLOW_PORTFOLIO_NAME = "Flow + Signals Portfolio";
 const CURRENT_PORTFOLIO_NAME = "Geoffrey Woo Portfolio";
