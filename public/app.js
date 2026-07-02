@@ -161,7 +161,9 @@ const brandColors = {
 
 const MARKET_GW_STRATEGY = "Geoffrey Woo Portfolio";
 const MARKET_FLOW_STRATEGY = "Flow + Signals Portfolio";
+const MARKET_PORTFOLIO_II_STRATEGY = "Portfolio II";
 const CURRENT_PORTFOLIO_LABEL = "Current Portfolio";
+const CURRENT_PORTFOLIO_II_LABEL = "Current Portfolio II";
 
 const bucketColors = {
   frontier_ai_platforms: brandColors.blue,
@@ -1677,7 +1679,9 @@ function publicFreshnessReason(reason, status = "") {
 }
 
 function displayStrategyName(name) {
-  return name === MARKET_GW_STRATEGY ? CURRENT_PORTFOLIO_LABEL : (name || "");
+  if (name === MARKET_GW_STRATEGY) return CURRENT_PORTFOLIO_LABEL;
+  if (name === MARKET_PORTFOLIO_II_STRATEGY) return CURRENT_PORTFOLIO_II_LABEL;
+  return name || "";
 }
 
 function marketOverviewPortfolioNames(block) {
@@ -1692,6 +1696,7 @@ function marketOverviewPortfolioNames(block) {
     names.push(name);
   };
   add(MARKET_GW_STRATEGY);
+  add(MARKET_PORTFOLIO_II_STRATEGY);
   add(MARKET_FLOW_STRATEGY);
   rawNames.forEach(add);
   add("Best Performing");
@@ -5610,8 +5615,8 @@ function renderMarketOverview() {
   const calcDate = block.calculation_end_date || block.as_of || "";
   if (summary) {
     summary.textContent = calcDate
-      ? `Allocation as of ${calcDate} · current portfolio, flow portfolio, and model backtests`
-      : "Current portfolio, flow portfolio, model backtests, and strategy risks";
+      ? `Allocation as of ${calcDate} · current portfolio, Portfolio II, flow portfolio, and model backtests`
+      : "Current portfolio, Portfolio II, flow portfolio, model backtests, and strategy risks";
   }
 
   const select = document.getElementById("marketPortfolioSelect");

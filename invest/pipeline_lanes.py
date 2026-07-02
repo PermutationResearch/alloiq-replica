@@ -17,7 +17,7 @@ from invest.engine.state import cached_manager_data
 from invest.finra_flow import build_institutional_flow_block
 from invest.freshness import build_freshness_contract
 from invest.pipeline_artifacts import write_single_lane_artifact
-from invest.portfolio_allocation import build_market_overview_block
+from invest.portfolio_allocation import append_portfolio_ii_strategy, build_market_overview_block
 from invest.positions import load_portfolio_snapshot
 from invest.prices import fetch_prices
 
@@ -56,6 +56,7 @@ def run_prices_lane(*, kind: str = "premarket") -> dict[str, Any]:
             include_backtests=True,
             compute_all_risks=True,
         )
+        market_overview = append_portfolio_ii_strategy(market_overview, latest.get("quant") or {}, flat_prices)
     except Exception as exc:
         market_overview = _partial_block(latest.get("market_overview"), reason=f"Market overview failed: {exc}")
 

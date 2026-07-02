@@ -31,6 +31,7 @@ let latest = await readJsonFromFirstAvailable(["public/data/latest.json", "data/
 const dataDir = "public/data";
 const FLOW_PORTFOLIO_NAME = "Flow + Signals Portfolio";
 const CURRENT_PORTFOLIO_NAME = "Geoffrey Woo Portfolio";
+const PORTFOLIO_II_NAME = "Portfolio II";
 const BEST_PERFORMING_NAME = "Best Performing";
 const MAX_VIEW_CHUNK_BYTES = Number(process.env.THELMA_MAX_VIEW_CHUNK_BYTES || 5_000_000);
 const ACCESS_TIER = (process.env.THELMA_PUBLIC_ACCESS_TIER || "free").toLowerCase();
@@ -247,6 +248,39 @@ function flowAllocationRows(flowPositions, context, availableCash) {
     .sort((a, b) => b.allocation_pct - a.allocation_pct || a.symbol.localeCompare(b.symbol));
 }
 
+function portfolioIIAllocationRows(holdings, context, availableCash) {
+  const rawRows = [];
+  for (const row of holdings) {
+    const symbol = typeof row.symbol === "string" ? row.symbol.toUpperCase().trim() : "";
+    const weight = Number(row.weight || row.Portfolio_II_Weight || row.proposed_weight || 0);
+    if (!symbol || weight <= 0) continue;
+    rawRows.push({ ...row, symbol, weight });
+  }
+  const total = rawRows.reduce((sum, row) => sum + row.weight, 0);
+  if (total <= 0) return [];
+  return rawRows
+    .map((row) => {
+      const weight = row.weight / total;
+      const price = Number(context.prices?.[row.symbol] || row.price || row.last_price || 0);
+      const portion = weight * availableCash;
+      const shares = wholeShares(portion, price);
+      const costBasis = price > 0 ? shares * price : 0;
+      return {
+        symbol: row.symbol,
+        name: row.name || row.Name || "",
+        bucket: context.buckets?.[row.symbol] || row.bucket || row.sector || "unmapped",
+        allocation_pct: Number((weight * 100).toFixed(2)),
+        price: price > 0 ? Number(price.toFixed(2)) : null,
+        portion_usd: Number(portion.toFixed(2)),
+        shares,
+        cost_basis: Number(costBasis.toFixed(2)),
+        portfolio_ii_rank: row.rank ?? row.Portfolio_II_Rank ?? null,
+        portfolio_ii_score: row.score ?? row.Portfolio_II_Score ?? null,
+      };
+    })
+    .sort((a, b) => b.allocation_pct - a.allocation_pct || a.symbol.localeCompare(b.symbol));
+}
+
 function fallbackRiskRows(rows) {
   return rows
     .map((row) => {
@@ -310,6 +344,52 @@ function enrichMarketOverviewWithFlow(payload) {
   addFlowProxyBacktest(market, flowPositions);
 }
 
+function enrichMarketOverviewWithPortfolioII(payload) {
+  const market = payload.market_overview;
+  const holdings = payload.quant?.portfolio_ii?.holdings || [];
+  if (!market || market.status !== "ok" || !holdings.length) return;
+  if (market.strategies?.[PORTFOLIO_II_NAME] && market.risk_by_strategy?.[PORTFOLIO_II_NAME]) return;
+
+  const context = {};
+  collectSymbolContext(market, context);
+  for (const row of holdings) {
+    const symbol = typeof row.symbol === "string" ? row.symbol.toUpperCase().trim() : "";
+    if (!symbol) continue;
+    context.buckets ??= {};
+    context.buckets[symbol] ||= row.bucket || row.sector || "unmapped";
+  }
+  const availableCash = Number(market.available_cash || 25000);
+  const allocation = portfolioIIAllocationRows(holdings, context, availableCash);
+  if (!allocation.length) return;
+
+  const costBasis = allocation.reduce((sum, row) => sum + Number(row.cost_basis || 0), 0);
+  market.strategies = {
+    ...(market.strategies || {}),
+    [PORTFOLIO_II_NAME]: {
+      name: PORTFOLIO_II_NAME,
+      allocation,
+      cost_basis: Number(costBasis.toFixed(2)),
+      remaining_cash: Number((availableCash - costBasis).toFixed(2)),
+      position_count: allocation.length,
+      source: "quant.portfolio_ii.holdings",
+      method: payload.quant?.portfolio_ii?.method || null,
+    },
+  };
+
+  const names = (market.portfolio_names || []).filter((name) => name !== PORTFOLIO_II_NAME);
+  const currentIndex = names.indexOf(CURRENT_PORTFOLIO_NAME);
+  const flowIndex = names.indexOf(FLOW_PORTFOLIO_NAME);
+  const insertIndex = currentIndex >= 0 ? currentIndex + 1 : flowIndex >= 0 ? flowIndex : names.indexOf(BEST_PERFORMING_NAME);
+  if (insertIndex >= 0) names.splice(insertIndex, 0, PORTFOLIO_II_NAME);
+  else names.push(PORTFOLIO_II_NAME);
+  market.portfolio_names = names;
+  market.risk_by_strategy = {
+    ...(market.risk_by_strategy || {}),
+    [PORTFOLIO_II_NAME]: fallbackRiskRows(allocation),
+  };
+  addPortfolioIIProxyBacktest(market, holdings);
+}
+
 enrichMarketOverviewWithFlow(latest);
 
 function addFlowProxyBacktest(market, flowPositions) {
@@ -344,6 +424,40 @@ function addFlowProxyBacktest(market, flowPositions) {
   market.notes = [
     ...(market.notes || []),
     "Flow + Signals Portfolio is included from the latest healthy flow sleeve; when full 6-month backtest history is unavailable, the table shows the sleeve's 3-month weighted return proxy without drawing a fake chart line.",
+  ];
+}
+
+function addPortfolioIIProxyBacktest(market, holdings) {
+  const backtest = market?.backtest;
+  if (!backtest || !Array.isArray(holdings) || !holdings.length) return;
+  const summary = Array.isArray(backtest.summary) ? [...backtest.summary] : [];
+  if (summary.some((row) => row?.strategy === PORTFOLIO_II_NAME)) return;
+  const weightSum = holdings.reduce((sum, row) => sum + Math.max(0, Number(row.weight || 0)), 0);
+  if (weightSum <= 0) return;
+  const totalReturnPct = holdings.reduce((sum, row) => {
+    const weight = Math.max(0, Number(row.weight || 0)) / weightSum;
+    return sum + weight * Number(row.return_63d || 0);
+  }, 0);
+  if (!Number.isFinite(totalReturnPct) || Math.abs(totalReturnPct) < 0.0001) return;
+  const finalValue = 1 + totalReturnPct / 100;
+  const periodMonths = 3;
+  const cagrPct = finalValue > 0 ? (Math.pow(finalValue, 12 / periodMonths) - 1) * 100 : totalReturnPct;
+  summary.push({
+    strategy: PORTFOLIO_II_NAME,
+    total_return_pct: Number(totalReturnPct.toFixed(2)),
+    cagr_pct: Number(cagrPct.toFixed(2)),
+    volatility_pct: null,
+    sharpe_ratio: null,
+    max_drawdown_pct: null,
+    final_value: Number(finalValue.toFixed(4)),
+    proxy_horizon: "63d",
+    proxy_source: "quant.portfolio_ii.holdings",
+  });
+  summary.sort((a, b) => Number(b.sharpe_ratio || -Infinity) - Number(a.sharpe_ratio || -Infinity));
+  backtest.summary = summary;
+  market.notes = [
+    ...(market.notes || []),
+    "Portfolio II is included from the latest quant holdings; when full 6-month backtest history is unavailable, the table shows its 63-day weighted return proxy without drawing a fake chart line.",
   ];
 }
 
@@ -763,6 +877,18 @@ if (marketFlowFallback?.flow_signal_portfolio?.positions?.length) {
   };
   enrichMarketOverviewWithFlow(marketPayload);
   restoreExistingFlowBacktest(marketPayload.market_overview, existingMarketChunk?.market_overview);
+  latest.market_overview = marketPayload.market_overview;
+}
+const portfolioIIQuantPayload = latest.quant?.portfolio_ii?.holdings?.length
+  ? latest
+  : await existingChunk("demo-pro-quant");
+if (portfolioIIQuantPayload?.quant?.portfolio_ii?.holdings?.length) {
+  const marketPayload = {
+    ...latest,
+    quant: portfolioIIQuantPayload.quant,
+    market_overview: cloneJson(latest.market_overview),
+  };
+  enrichMarketOverviewWithPortfolioII(marketPayload);
   latest.market_overview = marketPayload.market_overview;
 }
 if (latest.market_overview?.strategies?.[CURRENT_PORTFOLIO_NAME]) {

@@ -728,6 +728,114 @@ def _risk_for_strategy(strategy: dict[str, Any], reward_rr: float) -> list[dict[
 
 GW_PORTFOLIO_NAME = "Geoffrey Woo Portfolio"
 FLOW_PORTFOLIO_NAME = "Flow + Signals Portfolio"
+PORTFOLIO_II_NAME = "Portfolio II"
+
+
+def append_portfolio_ii_strategy(
+    market_overview: dict[str, Any],
+    portfolio_ii: dict[str, Any],
+    prices: dict[str, float] | None = None,
+) -> dict[str, Any]:
+    """Add quant Portfolio II as a selectable market strategy."""
+    if market_overview.get("status") != "ok":
+        return market_overview
+    if isinstance(portfolio_ii.get("portfolio_ii"), dict):
+        portfolio_ii = portfolio_ii.get("portfolio_ii") or {}
+    if portfolio_ii.get("status") not in (None, "ok"):
+        return market_overview
+
+    holdings = portfolio_ii.get("holdings") or []
+    raw_weights: dict[str, float] = {}
+    for row in holdings:
+        if not isinstance(row, dict):
+            continue
+        sym = str(row.get("symbol") or row.get("Ticker") or "").upper().strip()
+        try:
+            weight = float(row.get("weight") or row.get("Portfolio_II_Weight") or 0.0)
+        except (TypeError, ValueError):
+            weight = 0.0
+        if sym and weight > 0:
+            raw_weights[sym] = raw_weights.get(sym, 0.0) + weight
+    total = sum(raw_weights.values())
+    if total <= 0:
+        return market_overview
+
+    weights = {sym: weight / total for sym, weight in raw_weights.items()}
+    price_map = {sym: float(px) for sym, px in (prices or {}).items() if sym in weights and px}
+    missing = [sym for sym in weights if sym not in price_map]
+    if missing:
+        price_map.update(_fetch_latest_prices(missing))
+
+    cfg = _load_config()
+    available_cash = float(market_overview.get("available_cash") or cfg.get("available_cash") or 25000.0)
+    reward_rr = float(cfg.get("reward_to_risk_ratio") or REWARD_TO_RISK_RATIO)
+    strategy = _strategy_block(PORTFOLIO_II_NAME, weights, available_cash, price_map)
+    strategy["source"] = "quant.portfolio_ii.holdings"
+    strategy["method"] = portfolio_ii.get("method")
+
+    strategies = dict(market_overview.get("strategies") or {})
+    strategies[PORTFOLIO_II_NAME] = strategy
+
+    portfolio_names = [name for name in (market_overview.get("portfolio_names") or []) if name != PORTFOLIO_II_NAME]
+    if GW_PORTFOLIO_NAME in portfolio_names:
+        portfolio_names.insert(portfolio_names.index(GW_PORTFOLIO_NAME) + 1, PORTFOLIO_II_NAME)
+    elif FLOW_PORTFOLIO_NAME in portfolio_names:
+        portfolio_names.insert(portfolio_names.index(FLOW_PORTFOLIO_NAME), PORTFOLIO_II_NAME)
+    elif "Best Performing" in portfolio_names:
+        portfolio_names.insert(portfolio_names.index("Best Performing"), PORTFOLIO_II_NAME)
+    else:
+        portfolio_names.append(PORTFOLIO_II_NAME)
+
+    risk_by_strategy = dict(market_overview.get("risk_by_strategy") or {})
+    risk_by_strategy[PORTFOLIO_II_NAME] = _risk_for_strategy(strategy, reward_rr)
+    _append_portfolio_ii_proxy_summary(market_overview, holdings)
+
+    market_overview["strategies"] = strategies
+    market_overview["portfolio_names"] = portfolio_names
+    market_overview["risk_by_strategy"] = risk_by_strategy
+    return market_overview
+
+
+def _append_portfolio_ii_proxy_summary(market_overview: dict[str, Any], holdings: list[dict[str, Any]]) -> None:
+    backtest = market_overview.get("backtest")
+    if not isinstance(backtest, dict):
+        return
+    summary = list(backtest.get("summary") or [])
+    if any(row.get("strategy") == PORTFOLIO_II_NAME for row in summary if isinstance(row, dict)):
+        return
+    weights = []
+    for row in holdings:
+        if not isinstance(row, dict):
+            continue
+        try:
+            weight = max(0.0, float(row.get("weight") or 0.0))
+            ret = float(row.get("return_63d") or 0.0)
+        except (TypeError, ValueError):
+            continue
+        if weight > 0:
+            weights.append((weight, ret))
+    total_weight = sum(weight for weight, _ret in weights)
+    if total_weight <= 0:
+        return
+    total_return_pct = sum((weight / total_weight) * ret for weight, ret in weights)
+    if not np.isfinite(total_return_pct) or abs(total_return_pct) < 0.0001:
+        return
+    final_value = 1 + total_return_pct / 100
+    cagr_pct = (final_value ** 4 - 1) * 100 if final_value > 0 else total_return_pct
+    summary.append(
+        {
+            "strategy": PORTFOLIO_II_NAME,
+            "total_return_pct": round(total_return_pct, 2),
+            "cagr_pct": round(cagr_pct, 2),
+            "volatility_pct": None,
+            "sharpe_ratio": None,
+            "max_drawdown_pct": None,
+            "final_value": round(final_value, 4),
+            "proxy_horizon": "63d",
+            "proxy_source": "quant.portfolio_ii.holdings",
+        }
+    )
+    backtest["summary"] = summary
 
 
 def append_flow_sleeve_backtest(

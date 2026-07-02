@@ -11,6 +11,7 @@ import json
 from invest.config import DATA_DIR, PUBLIC_DATA, gw_weights
 from invest.freshness import stamp_payload_freshness
 from invest.io import atomic_write_json
+from invest.portfolio_allocation import append_portfolio_ii_strategy
 from invest.quant.builder import build_quant_block
 from invest.quant.universe import (
     DEFAULT_QUANT_MAX_TICKERS,
@@ -37,6 +38,10 @@ block = build_quant_block(
     extra_payload=payload,
 )
 payload['quant'] = block
+payload['market_overview'] = append_portfolio_ii_strategy(
+    payload.get('market_overview') or {},
+    block,
+)
 stamp_payload_freshness(payload, kind='quant', max_age_hours=20)
 for path in (PUBLIC_DATA / 'latest.json', DATA_DIR / 'latest.json'):
     atomic_write_json(path, payload, indent=2)

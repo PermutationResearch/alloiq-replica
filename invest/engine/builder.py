@@ -28,6 +28,7 @@ from invest.freshness import build_freshness_contract
 from invest.io import atomic_write_json
 from invest.portfolio_allocation import (
     append_flow_sleeve_backtest,
+    append_portfolio_ii_strategy,
     build_market_overview_block,
     build_portfolio_allocation_block,
 )
@@ -1034,6 +1035,7 @@ def build_live_payload(scope: str = "all", kind: str = "premarket") -> dict[str,
 
     if quant.get("status") == "ok":
         quant = enrich_quant_with_institutional_flow(quant, institutional_flow, prices=prices)
+        market_overview = append_portfolio_ii_strategy(market_overview, quant, flat_prices)
 
     commodity_cycle = build_commodity_cycle_block(
         quant if isinstance(quant, dict) else {},
