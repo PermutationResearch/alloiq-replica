@@ -567,8 +567,28 @@ function isLockedPremiumBlock(block) {
   return Boolean(block && typeof block === "object" && block.status === "locked");
 }
 
+function hasQuantPortfolioIIData(quant = {}) {
+  const holdings = Array.isArray(quant.portfolio_ii?.holdings) ? quant.portfolio_ii.holdings : [];
+  if (holdings.some((row) => Number(row.weight || row.Portfolio_II_Weight || 0) > 0)) return true;
+  const rankings = Array.isArray(quant.rankings) ? quant.rankings : [];
+  return rankings.some((row) => Number(row.Portfolio_II_Weight || 0) > 0);
+}
+
+function payloadHasCompleteQuantData(payload) {
+  const quant = payload?.quant;
+  return Boolean(
+    quant &&
+      !isLockedPremiumBlock(quant) &&
+      quant.status === "ok" &&
+      Array.isArray(quant.rankings) &&
+      quant.rankings.length > 0 &&
+      hasQuantPortfolioIIData(quant)
+  );
+}
+
 function hasHydratedPremiumData(viewId) {
   if (isFlowView(viewId) || viewId === "flow-portfolio") forceMergeFlowProData();
+  if (viewId === "quant") return payloadHasCompleteQuantData(state.payload);
   const keys = PREMIUM_VIEW_DATA_KEYS[viewId];
   if (!keys) return true;
   const source = viewId === "flow" || viewId === "flow-portfolio" ? flowPayloadSource() : state.payload || {};
@@ -576,6 +596,7 @@ function hasHydratedPremiumData(viewId) {
 }
 
 function payloadHasPremiumData(payload, viewId) {
+  if (viewId === "quant") return payloadHasCompleteQuantData(payload);
   const keys = PREMIUM_VIEW_DATA_KEYS[viewId];
   if (!keys) return true;
   return keys.every((key) => payload?.[key] && !isLockedPremiumBlock(payload[key]));
@@ -4014,6 +4035,8 @@ function renderQuant() {
     return;
   }
 
+  const rankingRows = Array.isArray(block.rankings) ? block.rankings : [];
+  const rankings = filterItems(rankingRows);
   const metrics = block.strategy_metrics || {};
   const alphaGate = block.alpha_gate || {};
   const malvGate = block.malv_gate || {};
@@ -4226,7 +4249,7 @@ function renderQuant() {
     topIrRows.length ? quantTopIrTable(topIrRows) : empty("Top IR book unavailable — rerun postmarket/weekly quant refresh.")
   );
   const portfolioII = quantPortfolioIIBlock(block);
-  const rawPortfolioIIRows = quantPortfolioIIRows(block, rankings);
+  const rawPortfolioIIRows = quantPortfolioIIRows(block, rankingRows);
   const portfolioIIRows = filterItems(rawPortfolioIIRows);
   setHtml(
     "quantPortfolioIITable",
@@ -4237,7 +4260,7 @@ function renderQuant() {
         : empty(portfolioII.reason || "Portfolio II will appear after the next quant snapshot.")
   );
 
-  const rawGwRows = quantCurrentPortfolioRows(block, rankings);
+  const rawGwRows = quantCurrentPortfolioRows(block, rankingRows);
   const gwRows = filterItems(rawGwRows);
   setHtml(
     "quantGwTable",
@@ -4280,7 +4303,6 @@ function renderQuant() {
       : empty(turb.reason || "Turbulence unavailable.")
   );
 
-  const rankings = filterItems(block.rankings || []);
   renderQuantMetricExplorer(block, rankings);
   renderQuantSignalContext(block, rankings);
   setHtml(
