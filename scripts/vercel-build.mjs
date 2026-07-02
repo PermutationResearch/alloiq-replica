@@ -27,12 +27,12 @@ async function readJsonFromFirstAvailable(paths) {
   throw new Error(`Missing required JSON file. Tried: ${misses.join(", ")}`);
 }
 
-let latest = await readJsonFromFirstAvailable(["data/latest.json", "public/data/latest.json"]);
+let latest = await readJsonFromFirstAvailable(["public/data/latest.json", "data/latest.json"]);
 const dataDir = "public/data";
 const FLOW_PORTFOLIO_NAME = "Flow + Signals Portfolio";
 const CURRENT_PORTFOLIO_NAME = "Geoffrey Woo Portfolio";
 const BEST_PERFORMING_NAME = "Best Performing";
-const MAX_VIEW_CHUNK_BYTES = Number(process.env.THELMA_MAX_VIEW_CHUNK_BYTES || 2_000_000);
+const MAX_VIEW_CHUNK_BYTES = Number(process.env.THELMA_MAX_VIEW_CHUNK_BYTES || 5_000_000);
 const ACCESS_TIER = (process.env.THELMA_PUBLIC_ACCESS_TIER || "free").toLowerCase();
 const PAID_ACCESS_TIERS = new Set(["pro", "internal"]);
 const HAS_PAID_ACCESS = PAID_ACCESS_TIERS.has(ACCESS_TIER);
@@ -128,6 +128,64 @@ function assertFreshLatest(payload) {
 }
 
 assertFreshLatest(latest);
+
+function finiteNumber(...values) {
+  for (const value of values) {
+    if (value === null || value === undefined || value === "") continue;
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return null;
+}
+
+function riskReturnIndex(payload) {
+  const rows = payload?.risk_model?.symbols || [];
+  return new Map(
+    rows
+      .filter((row) => row?.symbol)
+      .map((row) => [
+        String(row.symbol).toUpperCase(),
+        finiteNumber(row.five_day_pct, row.returns?.["5d"], row.price_returns?.["5d"]),
+      ]),
+  );
+}
+
+function backfillFiveDayReturns(payload) {
+  const returnsBySymbol = riskReturnIndex(payload);
+  const modelTargets = payload?.model_targets?.rows || payload?.research_alpha?.model_targets?.rows || [];
+  const targetBySymbol = new Map(modelTargets.map((row) => [String(row.symbol || "").toUpperCase(), row]));
+
+  function resolve(row) {
+    if (!row?.symbol) return null;
+    const sym = String(row.symbol).toUpperCase();
+    const target = targetBySymbol.get(sym) || {};
+    const riskValue = returnsBySymbol.get(sym);
+    return finiteNumber(
+      row.five_day_pct,
+      row.returns?.["5d"],
+      row.price_returns?.["5d"],
+      target.five_day_pct,
+      target.returns?.["5d"],
+      target.price_returns?.["5d"],
+      riskValue,
+    );
+  }
+
+  for (const collection of [
+    modelTargets,
+    payload?.portfolio_benchmark?.action_queue || [],
+    payload?.recommended_moves || [],
+    payload?.portfolio_benchmark?.study_queue || [],
+    payload?.portfolio_benchmark?.exposure_gaps || [],
+  ]) {
+    for (const row of collection) {
+      const value = resolve(row);
+      if (value !== null) row.five_day_pct = Number(value.toFixed(4));
+    }
+  }
+}
+
+backfillFiveDayReturns(latest);
 
 function collectSymbolContext(value, context = {}) {
   if (!value || typeof value !== "object") return;

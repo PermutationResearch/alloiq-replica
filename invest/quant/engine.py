@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import warnings
+from datetime import date, datetime
 from typing import Any
 
 import numpy as np
@@ -45,7 +46,7 @@ from invest.quant.scoring import (
     run_factor_engine,
     sleeve_weight_table,
 )
-from invest.quant.factor_signs import direction_label, factor_sleeve
+from invest.quant.factor_signs import direction_label, factor_ascending, factor_sleeve
 from invest.quant.fundamentals_cache import install_fundamentals_cache
 from invest.quant.validation import (
     apply_score_gate_to_results_df,
@@ -61,6 +62,16 @@ def _qa():
 def _json_num(value: Any) -> Any:
     if value is None:
         return None
+    if isinstance(value, pd.Timestamp):
+        if pd.isna(value):
+            return None
+        return value.isoformat()
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    if isinstance(value, np.datetime64):
+        if np.isnat(value):
+            return None
+        return pd.Timestamp(value).isoformat()
     if isinstance(value, (np.floating, float)):
         if np.isnan(value) or np.isnan(float(value)):
             return None
@@ -77,6 +88,267 @@ def _df_records(df: pd.DataFrame | None, limit: int | None = None) -> list[dict[
     if limit is not None:
         out = out[:limit]
     return [{str(k): _json_num(v) for k, v in row.items()} for row in out]
+
+
+def _weighted_rank_score(
+    results_df: pd.DataFrame,
+    weights: dict[str, float],
+) -> tuple[pd.Series | None, list[dict[str, Any]]]:
+    score = pd.Series(0.0, index=results_df.index, dtype=float)
+    total_weight = 0.0
+    factor_rows: list[dict[str, Any]] = []
+    for factor, raw_weight in weights.items():
+        try:
+            weight = float(raw_weight)
+        except (TypeError, ValueError):
+            weight = 0.0
+        available = factor in results_df.columns
+        factor_rows.append(
+            {
+                "factor": factor,
+                "label": _core.METRIC_NAME_MAP.get(factor, factor),
+                "weight": weight,
+                "direction": direction_label(factor),
+                "available": available,
+            }
+        )
+        if weight <= 0 or not available:
+            continue
+        series = pd.to_numeric(results_df[factor], errors="coerce")
+        ranks = series.rank(pct=True, ascending=factor_ascending(factor)).fillna(0.5)
+        score += ranks * weight
+        total_weight += weight
+    if total_weight <= 0:
+        return None, factor_rows
+    return (score / total_weight) * 100.0, factor_rows
+
+
+def _score_weight_fallback(rows: pd.DataFrame, score_col: str) -> pd.Series:
+    scores = pd.to_numeric(rows[score_col], errors="coerce").clip(lower=0)
+    if scores.sum() > 0:
+        return scores / scores.sum()
+    return pd.Series(1.0 / len(rows), index=rows.index, dtype=float) if len(rows) else pd.Series(dtype=float)
+
+
+def _portfolio_ii_block(
+    qa,
+    results_df: pd.DataFrame,
+    winsorized_returns_dict: dict[str, pd.Series],
+    top_n: int = 20,
+) -> dict[str, Any]:
+    weights = getattr(qa, "portfolio_ii_weights", {})
+    score, factor_rows = _weighted_rank_score(results_df, weights)
+    profile = dict(getattr(qa, "portfolio_ii_profile", {}) or {})
+    profile.setdefault("name", "Portfolio II")
+    profile.setdefault("style", "Alpha Vol Target Momentum")
+    if score is None:
+        return {
+            "status": "unavailable",
+            "profile": profile,
+            "reason": "No Portfolio II factors were available in this quant run.",
+            "factor_weights": factor_rows,
+            "holdings": [],
+        }
+
+    results_df["Portfolio_II_Score"] = score
+    results_df["Portfolio_II_Rank"] = score.rank(ascending=False, method="min").astype(int)
+    eligible = results_df[results_df["Ticker"].astype(str).isin(winsorized_returns_dict)].copy()
+    if eligible.empty:
+        eligible = results_df.copy()
+    eligible = eligible.sort_values("Portfolio_II_Score", ascending=False).head(top_n)
+
+    p2_weights = pd.Series(dtype=float)
+    tickers = eligible["Ticker"].astype(str).tolist()
+    simple_rets_dict = {
+        ticker: np.expm1(returns)
+        for ticker, returns in winsorized_returns_dict.items()
+        if ticker in tickers
+    }
+    if simple_rets_dict:
+        returns_df = pd.DataFrame(simple_rets_dict).reindex(columns=tickers).dropna(how="all")
+        if not returns_df.empty:
+            try:
+                p2_weights = qa.calculate_weights(returns_df, method="inv_vol")
+            except Exception:
+                p2_weights = pd.Series(dtype=float)
+    if p2_weights.empty:
+        p2_weights = _score_weight_fallback(eligible, "Portfolio_II_Score")
+        p2_weights.index = eligible["Ticker"].astype(str).to_list()
+
+    results_df["Portfolio_II_Weight"] = results_df["Ticker"].astype(str).map(p2_weights).fillna(0.0)
+    holdings = []
+    for _, row in eligible.iterrows():
+        ticker = str(row.get("Ticker") or "")
+        holdings.append(
+            {
+                "symbol": ticker,
+                "name": row.get("Name"),
+                "sector": row.get("Sector"),
+                "rank": _json_num(row.get("Portfolio_II_Rank")),
+                "score": _json_num(row.get("Portfolio_II_Score")),
+                "weight": _json_num(float(p2_weights.get(ticker, 0.0))),
+                "sharpe": _json_num(row.get("Sharpe_Ratio")),
+                "relative_z_score": _json_num(row.get("Relative_Z_Score")),
+                "piotroski_f_score": _json_num(row.get("Piotroski_F-Score")),
+                "fcf_yield": _json_num(row.get("FCF_Yield")),
+                "return_63d": _json_num(row.get("Return_63d")),
+            }
+        )
+
+    return {
+        "status": "ok",
+        "profile": profile,
+        "method": "weighted_economic_rank_plus_inverse_vol",
+        "top_n": int(top_n),
+        "factor_weight_count": int(len([r for r in factor_rows if r["weight"] > 0])),
+        "available_factor_count": int(len([r for r in factor_rows if r["weight"] > 0 and r["available"]])),
+        "missing_factors": [r for r in factor_rows if r["weight"] > 0 and not r["available"]],
+        "factor_weights": factor_rows,
+        "holdings": holdings,
+    }
+
+
+QUANT_FRONT_COLUMNS = [
+    "Ticker", "Name", "Sector", "Industry", "Exchange", "Currency",
+    "Rank_Overall", "Universe_Rank_Count", "Rank_In_Sector", "Sector_Rank_Count",
+    "Rank_In_Industry", "Industry_Rank_Count", "Rank_In_Peer_Group", "Peer_Group_Rank_Count",
+    "Rank_In_Portfolio", "Portfolio_Rank_Count", "Portfolio_Weight",
+    "Portfolio_II_Score", "Portfolio_II_Rank", "Portfolio_II_Weight",
+    "Score", "Alpha_Score", "Factor_Score", "Quality_Value_Score", "Momentum_Score", "Risk_Flag",
+    "Best_Factor", "Top_Correlated_ETF", "Top_Correlated_ETF_Correlation",
+    "Analyst_Recommendation_Label", "Analyst_Recommendation_Mean", "Analyst_Opinion_Count",
+    "Analyst_Price_Target", "Analyst_Target_Median_Price", "Analyst_Target_High_Price",
+    "Analyst_Target_Low_Price", "Analyst_Price_Target_Distance_Pct",
+    "Piotroski_F-Score", "Z_Score_Absolute_2Y", "Z_Score_Relative_2Y",
+    "Z_Score_Absolute_3M", "Z_Score_Relative_3M", "Regression_Z_Score_2Y",
+    "Medium_Term_Trend_CAGR", "Medium_Term_Trend_Label",
+    "Return_1d", "Return_Relative_1d", "Return_1w", "Return_3m", "Return_Relative_3m",
+    "Return_6m", "Return_Relative_6m", "Return_1y", "Return_Relative_1y",
+    "Return_2y", "Return_Relative_2y", "Return_YTD",
+    "Sales_Growth_TTM", "Assets_Growth_TTM", "Earnings_Growth_TTM", "FCF_Growth_TTM",
+    "Cash_Ratio", "Equity_to_Total_Assets", "ROCE",
+    "Revenue_Growth_2Y_Avg", "Gross_Profit_Margin_2Y_Avg",
+    "Operating_Expenses_To_Revenue_2Y_Avg", "Latest_Share_Count", "Share_Count_Growth_YOY",
+    "EPS_Growth_5Y_Avg", "Long_Term_EPS_Growth_Rate", "EPS_Growth_Target_PE",
+    "EPS_Growth_Price_Target", "EPS_Growth_Price_Target_Distance_Pct",
+    "PS_Ratio", "Price_To_Sales_Median_5Y", "Price_To_Sales_Trend_Midpoint_5Y",
+    "EV_Sales", "EV_Sales_Median_Proxy", "EV_Sales_Lower_Trend_5Y",
+    "EV_Sales_Trend_Midpoint_5Y", "EV_Sales_Upper_Trend_5Y", "EV_Sales_Implied_Target_Line",
+    "EV_EBITDA", "EV_EBITDA_Median_Proxy", "EV_EBITDA_Lower_Trend_5Y",
+    "EV_EBITDA_Trend_Midpoint_5Y", "EV_EBITDA_Upper_Trend_5Y", "EV_EBITDA_Implied_Target_Line",
+    "PE_Ratio", "EV_FCF",
+    "Current_Drawdown_2Y", "Max_Drawdown_2Y", "Average_Drawdown_Days_2Y",
+    "Current_Drawdown_Days_2Y", "Median_Drawdown_5Y",
+    "SPY_Correlation_200D", "SPY_Correlation_90D", "SPY_Correlation_60D",
+    "SPY_Correlation_20D", "SPY_Correlation_5D",
+    "GLD_Correlation_200D", "TLT_Correlation_200D", "DBC_Correlation_200D",
+]
+
+EPOCH_COLUMN_HINTS = ("date", "time", "timestamp", "epoch")
+
+
+def _semantic_reorder(df: pd.DataFrame) -> pd.DataFrame:
+    front = [c for c in QUANT_FRONT_COLUMNS if c in df.columns]
+    return df[front + [c for c in df.columns if c not in front]]
+
+
+def _series_missing_mask(series: pd.Series | pd.DataFrame) -> pd.Series:
+    if isinstance(series, pd.DataFrame):
+        if series.empty:
+            return pd.Series(False, index=series.index)
+        masks = [_series_missing_mask(series.iloc[:, idx]) for idx in range(series.shape[1])]
+        return pd.concat(masks, axis=1).all(axis=1)
+
+    mask = series.isna()
+    if series.dtype == object:
+        stripped = series.astype(str).str.strip()
+        mask = mask | stripped.isin({"", "None", "nan", "NaN", "N/A", "—"})
+    return mask
+
+
+def _missing_ratio(series: pd.Series | pd.DataFrame) -> float:
+    if series.empty:
+        return 0.0
+    return float(_series_missing_mask(series).mean())
+
+
+def _convert_epoch_columns(df: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
+    out = df.copy()
+    converted: list[str] = []
+    for col in out.columns:
+        if not any(hint in str(col).lower() for hint in EPOCH_COLUMN_HINTS):
+            continue
+        numeric = pd.to_numeric(out[col], errors="coerce")
+        valid = numeric.dropna()
+        if valid.empty:
+            continue
+        median_abs = abs(float(valid.median()))
+        if 1e8 <= median_abs < 1e11:
+            unit = "s"
+        elif 1e11 <= median_abs < 1e14:
+            unit = "ms"
+        elif 1e14 <= median_abs < 1e18:
+            unit = "ns"
+        else:
+            continue
+        dt = pd.to_datetime(numeric, unit=unit, errors="coerce", utc=True)
+        plausible = dt.dropna()
+        if plausible.empty:
+            continue
+        years = plausible.dt.year
+        if ((years >= 1990) & (years <= 2035)).mean() < 0.8:
+            continue
+        out[col] = dt.dt.strftime("%Y-%m-%dT%H:%M:%SZ").where(dt.notna(), None)
+        converted.append(str(col))
+    return out, converted
+
+
+def _prepare_published_rankings(
+    results_df: pd.DataFrame,
+    ranking_cols: list[str],
+    *,
+    sparse_threshold: float,
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    ordered_cols = list(dict.fromkeys(c for c in ranking_cols if c in results_df.columns))
+    publish = results_df[ordered_cols].copy()
+    publish, converted_epoch_columns = _convert_epoch_columns(publish)
+    if publish.columns.duplicated().any():
+        publish = publish.loc[:, ~publish.columns.duplicated()].copy()
+
+    raw_column_missing = results_df.attrs.get("missingness_by_column", {})
+    protected = {c for c in QUANT_FRONT_COLUMNS if c in publish.columns}
+    sparse_columns: list[dict[str, Any]] = []
+    drop_columns: list[str] = []
+    for col in publish.columns:
+        ratio = max(float(raw_column_missing.get(col, 0.0) or 0.0), _missing_ratio(publish[col]))
+        if ratio >= sparse_threshold and col not in protected:
+            drop_columns.append(col)
+            sparse_columns.append({"column": col, "missing_pct": round(ratio * 100, 2)})
+    if drop_columns:
+        publish = publish.drop(columns=drop_columns)
+
+    publish = _semantic_reorder(publish)
+    stock_missing = results_df.attrs.get("missingness_by_stock", [])
+    column_missing = sorted(
+        (
+            {"column": str(col), "missing_pct": round(float(ratio) * 100, 2)}
+            for col, ratio in raw_column_missing.items()
+        ),
+        key=lambda row: row["missing_pct"],
+        reverse=True,
+    )
+    audit = {
+        "source": "yfinance",
+        "column_order": "semantic_front_loaded",
+        "sparse_column_threshold_pct": round(sparse_threshold * 100, 2),
+        "dropped_sparse_columns": sparse_columns,
+        "epoch_columns_converted": converted_epoch_columns,
+        "stocks_most_missing": stock_missing[:20],
+        "columns_most_missing": column_missing[:30],
+        "published_column_count": int(len(publish.columns)),
+        "dropped_column_count": int(len(drop_columns)),
+    }
+    return publish, audit
 
 
 def _sector_panel_from_etfs(qa, etf_histories: dict) -> pd.DataFrame:
@@ -228,6 +500,8 @@ def run_quant_snapshot(
             "reason": "No tickers processed",
             "failed_tickers": sorted(failed_tickers),
         }
+    fetch_missingness_by_stock = list(results_df.attrs.get("missingness_by_stock", []))
+    fetch_missingness_by_column = dict(results_df.attrs.get("missingness_by_column", {}))
 
     if "Name" in results_df.columns:
         bad = results_df["Name"].astype(str).str.contains(
@@ -253,6 +527,23 @@ def run_quant_snapshot(
     results_df = rm.filter_liquid_results_df(results_df)
     liquid_tickers = set(results_df["Ticker"].astype(str))
     returns_dict = {k: v for k, v in returns_dict.items() if k in liquid_tickers}
+    sentiment_target_names = 750
+    sentiment_tickers = liquid_tickers
+    if "Dollar_Volume_90D" in results_df.columns:
+        volume_ranked = (
+            results_df.assign(_sentiment_volume=pd.to_numeric(results_df["Dollar_Volume_90D"], errors="coerce"))
+            .sort_values("_sentiment_volume", ascending=False, na_position="last")["Ticker"]
+            .astype(str)
+            .head(sentiment_target_names)
+            .tolist()
+        )
+        if volume_ranked:
+            sentiment_tickers = set(volume_ranked)
+    sentiment_returns_dict = {k: v for k, v in returns_dict.items() if k in sentiment_tickers}
+    market_sentiment = qa.calculate_market_sentiment_from_returns(
+        sentiment_returns_dict,
+        target_names=sentiment_target_names,
+    )
     winsorized_returns_dict = qa.winsorize_returns(returns_dict, lookback_T=126, d_max=7.0)
     results_df = qa.calculate_relative_carry(results_df)
     if winsorized_returns_dict:
@@ -355,6 +646,13 @@ def run_quant_snapshot(
         "score_sign_corrected": alpha_gate.get("score_sign_corrected"),
         "top_ir_book_mode": top_ir_book_mode,
     }
+    if market_sentiment.get("status") == "ok":
+        strategy_metrics["market_sentiment_latest"] = _json_num(market_sentiment.get("latest"))
+        strategy_metrics["market_sentiment_upper_limit"] = _json_num(market_sentiment.get("upper_limit"))
+        strategy_metrics["market_sentiment_lower_limit"] = _json_num(market_sentiment.get("lower_limit"))
+        strategy_metrics["market_sentiment_z_score"] = _json_num(market_sentiment.get("z_score"))
+        strategy_metrics["market_sentiment_sample_size"] = int(market_sentiment.get("sample_size") or 0)
+        strategy_metrics["market_sentiment_target_sample_size"] = int(market_sentiment.get("target_sample_size") or 0)
     if not alpha_gate.get("sizing_allowed"):
         strategy_metrics["sizing_blocked_reason"] = alpha_gate.get("reason")
 
@@ -463,11 +761,45 @@ def run_quant_snapshot(
         )
         strategy_metrics["ir_gw_overlay"] = _json_num(gw_ir)
 
+    portfolio_ii = _portfolio_ii_block(qa, results_df, winsorized_returns_dict, top_n=20)
+
+    results_df["Rank_Overall"] = results_df["Score"].rank(ascending=False, method="min").astype(int)
+    results_df["Universe_Rank_Count"] = int(len(results_df))
+    if "Sector" in results_df.columns:
+        results_df["Rank_In_Sector"] = results_df.groupby("Sector")["Score"].rank(ascending=False, method="min").astype(int)
+        results_df["Sector_Rank_Count"] = results_df.groupby("Sector")["Ticker"].transform("count").astype(int)
+    if "Industry" in results_df.columns:
+        industry_group = results_df["Industry"].fillna("Unknown")
+        results_df["Rank_In_Industry"] = results_df.groupby(industry_group)["Score"].rank(ascending=False, method="min").astype(int)
+        results_df["Industry_Rank_Count"] = results_df.groupby(industry_group)["Ticker"].transform("count").astype(int)
+        results_df["Rank_In_Peer_Group"] = results_df["Rank_In_Industry"]
+        results_df["Peer_Group_Rank_Count"] = results_df["Industry_Rank_Count"]
+    if gw_weights and "Ticker" in results_df.columns:
+        portfolio_weights = results_df["Ticker"].astype(str).map(lambda sym: float(gw_weights.get(sym, 0.0)))
+        portfolio_mask = portfolio_weights > 0
+        portfolio_count = int(portfolio_mask.sum())
+        results_df["Portfolio_Weight"] = portfolio_weights
+        results_df["Portfolio_Rank_Count"] = np.where(portfolio_mask, portfolio_count, np.nan)
+        results_df["Rank_In_Portfolio"] = np.nan
+        if portfolio_count:
+            results_df.loc[portfolio_mask, "Rank_In_Portfolio"] = (
+                results_df.loc[portfolio_mask, "Score"].rank(ascending=False, method="min").astype(int)
+            )
+    current_tickers = set(results_df["Ticker"].astype(str)) if "Ticker" in results_df.columns else set()
+    results_df.attrs["missingness_by_stock"] = [
+        row for row in fetch_missingness_by_stock
+        if not current_tickers or str(row.get("ticker") or "") in current_tickers
+    ]
+    results_df.attrs["missingness_by_column"] = fetch_missingness_by_column
+
     ranking_cols = [
         "Ticker",
         "Name",
         "Sector",
         "Score",
+        "Portfolio_II_Score",
+        "Portfolio_II_Rank",
+        "Portfolio_II_Weight",
         "Alpha_Score",
         "Quality_Value_Score",
         "Momentum_Score",
@@ -505,8 +837,21 @@ def run_quant_snapshot(
         "Return_21d",
         "Return_63d",
     ]
+    ranking_cols.extend(["Rank_In_Portfolio", "Portfolio_Rank_Count", "Portfolio_Weight"])
+    ranking_cols.extend(getattr(qa, "IMPLEMENTED_METRIC_COLUMNS", []))
+    ranking_cols.extend(getattr(qa, "REQUESTED_METRIC_COLUMNS", []))
     ranking_cols = [c for c in ranking_cols if c in results_df.columns]
-    rankings = _df_records(results_df.sort_values("Score", ascending=False)[ranking_cols])
+    try:
+        sparse_threshold = float(os.environ.get("QUANT_DROP_MISSING_COL_THRESHOLD", "0.92"))
+    except ValueError:
+        sparse_threshold = 0.92
+    sparse_threshold = min(max(sparse_threshold, 0.5), 1.0)
+    rankings_df, data_quality = _prepare_published_rankings(
+        results_df.sort_values("Score", ascending=False),
+        ranking_cols,
+        sparse_threshold=sparse_threshold,
+    )
+    rankings = _df_records(rankings_df)
 
     gw_holdings: list[dict[str, Any]] = []
     if gw_weights:
@@ -588,11 +933,14 @@ def run_quant_snapshot(
         "alpha_gate": alpha_gate,
         "sign_audit": sign_audit,
         "malv_gate": malv_gate,
+        "data_quality": data_quality,
         "rankings": rankings,
+        "portfolio_ii": portfolio_ii,
         "gw_holdings": gw_holdings,
         "factor_weights": factor_rows[:20],
         "portfolio_weights": weights_rows,
         "top_ir_book": top_ir_book,
+        "market_sentiment": market_sentiment,
         "vol_regime": _macro_vol_regime(qa, etf_histories),
         "turbulence": _turbulence_snapshot(qa, etf_histories),
     }

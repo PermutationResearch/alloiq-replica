@@ -3,8 +3,11 @@
 Quantitative portfolio analysis — pure Python.
 No Streamlit package required. The `st` name below is a local no-op shim only.
 """
+from __future__ import annotations
+
 from contextlib import contextmanager
 from types import SimpleNamespace
+from typing import Any
 
 
 class _QuantUI:
@@ -166,6 +169,7 @@ YF_MIN_REQUEST_INTERVAL = 0.55
 YF_MAX_WORKERS = 2
 _yf_lock = threading.Lock()
 _yf_last_request = 0.0
+_BATCH_TICKER_HISTORIES = {}
 
 
 def _is_yf_rate_limit_error(exc):
@@ -224,6 +228,411 @@ def _returns_perf_from_history(history, periods):
     return out
 
 
+def _pct_change_from_close(close: pd.Series, period: int) -> float:
+    if close is None or len(close) <= period:
+        return np.nan
+    current = close.iloc[-1]
+    prior = close.iloc[-(period + 1)]
+    return (current / prior - 1) * 100 if prior and prior > 0 else np.nan
+
+
+def _ytd_return_from_close(close: pd.Series) -> float:
+    if close is None or close.empty:
+        return np.nan
+    current_year = close[close.index.year == _analysis_year()]
+    if current_year.empty:
+        return np.nan
+    first = current_year.iloc[0]
+    return (close.iloc[-1] / first - 1) * 100 if first and first > 0 else np.nan
+
+
+def _tail_z_score(series: pd.Series, window: int) -> float:
+    if series is None or len(series) < max(20, window):
+        return np.nan
+    tail = pd.to_numeric(series.tail(window), errors="coerce").dropna()
+    if len(tail) < max(20, min(window, 60)):
+        return np.nan
+    std = tail.std()
+    if not std or pd.isna(std):
+        return np.nan
+    return (tail.iloc[-1] - tail.mean()) / std
+
+
+def _percent_to_dma(close: pd.Series, window: int) -> float:
+    if close is None or len(close) < window:
+        return np.nan
+    ma = close.rolling(window).mean().iloc[-1]
+    price = close.iloc[-1]
+    return (price / ma - 1) * 100 if ma and ma > 0 else np.nan
+
+
+def _realized_vol_pct(close: pd.Series, window: int) -> float:
+    if close is None or len(close) < window + 1:
+        return np.nan
+    returns = close.pct_change(fill_method=None).tail(window).dropna()
+    if returns.empty:
+        return np.nan
+    return returns.std() * np.sqrt(252) * 100
+
+
+def _atr_pct(history: pd.DataFrame, window: int) -> float:
+    required = {"High", "Low", "Close"}
+    if history is None or history.empty or not required.issubset(history.columns) or len(history) < window + 1:
+        return np.nan
+    high = history["High"]
+    low = history["Low"]
+    close = history["Close"]
+    tr = pd.concat(
+        [
+            high - low,
+            (high - close.shift(1)).abs(),
+            (low - close.shift(1)).abs(),
+        ],
+        axis=1,
+    ).max(axis=1)
+    atr = tr.rolling(window).mean().iloc[-1]
+    price = close.iloc[-1]
+    return (atr / price) * 100 if price and price > 0 else np.nan
+
+
+def _max_drawdown_pct(close: pd.Series, window: int) -> float:
+    if close is None or len(close) < 2:
+        return np.nan
+    tail = close.tail(min(window, len(close))).dropna()
+    if tail.empty:
+        return np.nan
+    drawdown = tail / tail.cummax() - 1
+    return drawdown.min() * 100
+
+
+def _median_drawdown_pct(close: pd.Series, window: int) -> float:
+    if close is None or len(close) < 2:
+        return np.nan
+    tail = close.tail(min(window, len(close))).dropna()
+    if tail.empty:
+        return np.nan
+    drawdown = tail / tail.cummax() - 1
+    return drawdown.median() * 100
+
+
+def _current_rally_pct(close: pd.Series, window: int) -> float:
+    if close is None or len(close) < 2:
+        return np.nan
+    tail = close.tail(min(window, len(close))).dropna()
+    trough = tail.cummin().iloc[-1]
+    current = tail.iloc[-1]
+    return (current / trough - 1) * 100 if trough and trough > 0 else np.nan
+
+
+def _max_rally_pct(close: pd.Series, window: int) -> float:
+    if close is None or len(close) < 2:
+        return np.nan
+    tail = close.tail(min(window, len(close))).dropna()
+    rally = tail / tail.cummin() - 1
+    return rally.max() * 100
+
+
+def _macd_signal(close: pd.Series, fast: int = 12, slow: int = 26, signal: int = 9) -> float:
+    if close is None or len(close) < slow + signal:
+        return np.nan
+    ema_fast = close.ewm(span=fast, adjust=False).mean()
+    ema_slow = close.ewm(span=slow, adjust=False).mean()
+    macd = ema_fast - ema_slow
+    signal_line = macd.ewm(span=signal, adjust=False).mean()
+    price = close.iloc[-1]
+    return ((macd.iloc[-1] - signal_line.iloc[-1]) / price) * 100 if price and price > 0 else np.nan
+
+
+def _stochastic_oscillator(close: pd.Series, window: int = 40) -> float:
+    if close is None or len(close) < window:
+        return np.nan
+    tail = close.tail(window)
+    low = tail.min()
+    high = tail.max()
+    if high == low:
+        return np.nan
+    return (tail.iloc[-1] - low) / (high - low) * 100
+
+
+def _rolling_corr_pct(stock_returns: pd.Series, benchmark_history: pd.DataFrame | None, window: int) -> float:
+    if benchmark_history is None or benchmark_history.empty or "Close" not in benchmark_history.columns:
+        return np.nan
+    benchmark_returns = benchmark_history["Close"].pct_change(fill_method=None).dropna()
+    common_idx = stock_returns.index.intersection(benchmark_returns.index)
+    if len(common_idx) < max(5, min(window, 20)):
+        return np.nan
+    s = stock_returns.loc[common_idx].tail(window)
+    b = benchmark_returns.loc[common_idx].tail(window)
+    if s.std() < 1e-8 or b.std() < 1e-8:
+        return np.nan
+    corr = s.corr(b)
+    return corr * 100 if pd.notna(corr) else np.nan
+
+
+def _current_drawdown_pct(close: pd.Series, window: int) -> float:
+    if close is None or len(close) < 2:
+        return np.nan
+    tail = close.tail(min(window, len(close))).dropna()
+    if tail.empty:
+        return np.nan
+    return (tail.iloc[-1] / tail.cummax().iloc[-1] - 1) * 100
+
+
+def _current_drawdown_days(close: pd.Series, window: int) -> float:
+    if close is None or len(close) < 2:
+        return np.nan
+    tail = close.tail(min(window, len(close))).dropna()
+    if tail.empty:
+        return np.nan
+    drawdown = tail / tail.cummax() - 1
+    current = 0
+    for is_drawdown in (drawdown < -1e-9).iloc[::-1]:
+        if not is_drawdown:
+            break
+        current += 1
+    return float(current)
+
+
+def _average_drawdown_days(close: pd.Series, window: int) -> float:
+    if close is None or len(close) < 2:
+        return np.nan
+    tail = close.tail(min(window, len(close))).dropna()
+    if tail.empty:
+        return np.nan
+    drawdown = tail / tail.cummax() - 1
+    runs: list[int] = []
+    current = 0
+    for is_drawdown in drawdown < -1e-9:
+        if is_drawdown:
+            current += 1
+        elif current:
+            runs.append(current)
+            current = 0
+    if current:
+        runs.append(current)
+    return float(np.mean(runs)) if runs else 0.0
+
+
+def _regression_z_score(close: pd.Series, window: int = 714) -> tuple[float, float]:
+    if close is None or len(close) < 60:
+        return np.nan, np.nan
+    tail = pd.to_numeric(close.tail(min(window, len(close))), errors="coerce").dropna()
+    tail = tail[tail > 0]
+    if len(tail) < 60:
+        return np.nan, np.nan
+    y = np.log(tail.to_numpy(dtype=float))
+    x = np.arange(len(y), dtype=float)
+    slope, intercept, *_ = linregress(x, y)
+    fitted = intercept + slope * x
+    residuals = y - fitted
+    std = np.std(residuals, ddof=1)
+    z_score = residuals[-1] / std if std and np.isfinite(std) else np.nan
+    cagr = (np.exp(slope * 252) - 1) * 100 if np.isfinite(slope) else np.nan
+    return z_score, cagr
+
+
+def _finite_float(value: Any) -> float:
+    try:
+        val = float(value)
+    except (TypeError, ValueError):
+        return np.nan
+    return val if np.isfinite(val) else np.nan
+
+
+def _first_finite(*values: Any) -> float:
+    for value in values:
+        val = _finite_float(value)
+        if np.isfinite(val):
+            return val
+    return np.nan
+
+
+def _growth_to_pct(value: Any) -> float:
+    val = _finite_float(value)
+    if not np.isfinite(val):
+        return np.nan
+    return val * 100 if abs(val) <= 3 else val
+
+
+def _average_statement_growth(df: pd.DataFrame | None, possible_keys: list[str], max_cols: int = 6) -> float:
+    values = _statement_values(df, possible_keys, max_cols=max_cols)
+    if len(values) < 2:
+        return np.nan
+    growth: list[float] = []
+    for idx in range(len(values) - 1):
+        current = _finite_float(values.iloc[idx])
+        prior = _finite_float(values.iloc[idx + 1])
+        if np.isfinite(current) and np.isfinite(prior) and prior > 0 and current > 0:
+            growth.append((current / prior - 1) * 100)
+    return float(np.mean(growth)) if growth else np.nan
+
+
+def _valuation_trend_snapshot(series: pd.Series, implied_target: Any = np.nan) -> dict[str, float]:
+    clean = pd.to_numeric(series, errors="coerce").replace([np.inf, -np.inf], np.nan).dropna()
+    clean = clean[clean > 0]
+    if clean.empty:
+        return {
+            "lower": np.nan,
+            "midpoint": np.nan,
+            "upper": np.nan,
+            "implied_target": _finite_float(implied_target),
+        }
+    values = clean.to_numpy(dtype=float)
+    if len(values) >= 20:
+        x = np.arange(len(values), dtype=float)
+        slope, intercept = np.polyfit(x, values, 1)
+        fitted = intercept + slope * x
+        midpoint = float(fitted[-1])
+        band = float(np.std(values - fitted, ddof=1)) if len(values) > 1 else 0.0
+    else:
+        midpoint = float(np.median(values))
+        q25, q75 = np.percentile(values, [25, 75])
+        band = float((q75 - q25) / 2)
+    target = _finite_float(implied_target)
+    return {
+        "lower": midpoint - band if np.isfinite(band) else np.nan,
+        "midpoint": midpoint,
+        "upper": midpoint + band if np.isfinite(band) else np.nan,
+        "implied_target": target if np.isfinite(target) else midpoint,
+    }
+
+
+def _implied_ev_multiple(price_target: Any, shares_outstanding: Any, net_debt: Any, denominator: Any) -> float:
+    target = _finite_float(price_target)
+    shares = _finite_float(shares_outstanding)
+    debt = _finite_float(net_debt)
+    denom = _finite_float(denominator)
+    if not all(np.isfinite(v) for v in [target, shares, debt, denom]) or target <= 0 or shares <= 0 or denom <= 0:
+        return np.nan
+    return (target * shares + debt) / denom
+
+
+def _statement_values(df: pd.DataFrame | None, possible_keys: list[str], max_cols: int = 8) -> pd.Series:
+    if df is None or getattr(df, "empty", True):
+        return pd.Series(dtype=float)
+    for key in possible_keys:
+        if key in df.index:
+            values = pd.to_numeric(df.loc[key], errors="coerce").dropna()
+            return values.iloc[:max_cols]
+    return pd.Series(dtype=float)
+
+
+def _average_statement_ratio(
+    numerator_df: pd.DataFrame | None,
+    denominator_df: pd.DataFrame | None,
+    numerator_keys: list[str],
+    denominator_keys: list[str],
+    max_cols: int = 8,
+) -> float:
+    numerator = _statement_values(numerator_df, numerator_keys, max_cols=max_cols)
+    denominator = _statement_values(denominator_df, denominator_keys, max_cols=max_cols)
+    common = numerator.index.intersection(denominator.index)
+    if common.empty:
+        return np.nan
+    denom = denominator.loc[common].replace(0, np.nan)
+    ratios = (numerator.loc[common] / denom).replace([np.inf, -np.inf], np.nan).dropna()
+    return ratios.mean() * 100 if not ratios.empty else np.nan
+
+
+def _statement_ratio_series(
+    numerator_df: pd.DataFrame | None,
+    denominator_df: pd.DataFrame | None,
+    numerator_keys: list[str],
+    denominator_keys: list[str],
+    max_cols: int = 20,
+) -> pd.Series:
+    numerator = _statement_values(numerator_df, numerator_keys, max_cols=max_cols)
+    denominator = _statement_values(denominator_df, denominator_keys, max_cols=max_cols)
+    common = numerator.index.intersection(denominator.index)
+    if common.empty:
+        return pd.Series(dtype=float)
+    denom = denominator.loc[common].replace(0, np.nan)
+    ratios = (numerator.loc[common] / denom).replace([np.inf, -np.inf], np.nan).dropna()
+    if ratios.empty:
+        return pd.Series(dtype=float)
+    if isinstance(ratios.index, pd.DatetimeIndex):
+        return ratios.sort_index()
+    return ratios.iloc[::-1]
+
+
+def _current_statement_ratio_drawdown_pct(
+    numerator_df: pd.DataFrame | None,
+    denominator_df: pd.DataFrame | None,
+    numerator_keys: list[str],
+    denominator_keys: list[str],
+    max_cols: int = 20,
+) -> float:
+    ratios = _statement_ratio_series(
+        numerator_df,
+        denominator_df,
+        numerator_keys,
+        denominator_keys,
+        max_cols=max_cols,
+    )
+    return _current_drawdown_pct(ratios, len(ratios)) if len(ratios) >= 2 else np.nan
+
+
+def _average_quarterly_yoy_growth(df: pd.DataFrame | None, possible_keys: list[str], max_pairs: int = 4) -> float:
+    values = _statement_values(df, possible_keys, max_cols=max_pairs + 4)
+    if len(values) < 5:
+        return np.nan
+    growth: list[float] = []
+    for idx in range(min(max_pairs, len(values) - 4)):
+        current = values.iloc[idx]
+        prior = values.iloc[idx + 4]
+        if pd.notna(current) and pd.notna(prior) and prior != 0:
+            growth.append((current / abs(prior) - 1) * 100)
+    return float(np.mean(growth)) if growth else np.nan
+
+
+def calculate_market_sentiment_from_returns(
+    returns_dict: dict[str, pd.Series],
+    window: int = 40,
+    min_names: int = 25,
+    target_names: int = 750,
+) -> dict[str, Any]:
+    """Median 40-day stochastic across the processed quant liquidity universe."""
+    meta = {
+        "target_sample_size": int(target_names),
+        "source": "processed_quant_liquidity_universe",
+    }
+    if not returns_dict:
+        return {"status": "unavailable", "reason": "no_returns", **meta}
+    panel = pd.DataFrame({
+        ticker: np.exp(pd.to_numeric(returns, errors="coerce").dropna().cumsum()) * 100
+        for ticker, returns in returns_dict.items()
+        if returns is not None and not getattr(returns, "empty", True)
+    }).dropna(how="all")
+    if panel.shape[1] < min_names or len(panel) < window:
+        return {
+            "status": "insufficient",
+            "sample_size": int(panel.shape[1]),
+            "reason": f"need at least {min_names} names and {window} days",
+            **meta,
+        }
+    low = panel.rolling(window).min()
+    high = panel.rolling(window).max()
+    stochastic = ((panel - low) / (high - low).replace(0, np.nan) * 100).replace([np.inf, -np.inf], np.nan)
+    median = stochastic.median(axis=1).dropna()
+    if median.empty:
+        return {"status": "unavailable", "sample_size": int(panel.shape[1]), "reason": "empty_median", **meta}
+    mean = float(median.mean())
+    std = float(median.std())
+    latest = float(median.iloc[-1])
+    return {
+        "status": "ok",
+        "sample_size": int(panel.shape[1]),
+        "latest": latest,
+        "historical_mean": mean,
+        "historical_std": std,
+        "upper_limit": mean + std,
+        "lower_limit": mean - std,
+        "z_score": (latest - mean) / std if std else np.nan,
+        "lookback_days": int(len(median)),
+        **meta,
+    }
+
+
 def fetch_fred_series(series_id, start=None, end=None):
     """
     Fetch one FRED series via the public graph CSV endpoint.
@@ -257,7 +666,7 @@ sector_etf_map = {
     'Energy': 'XLE', 'Real Estate': 'XLRE', 'Healthcare': 'XLV',
     'Consumer Defensive': 'XLP', 'Utilities': 'XLU'
 }
-factor_etfs = ['QQQ', 'IWM', 'DIA', 'EEM', 'EFA', 'IVE', 'IVW', 'MDY', 'MTUM', 'RSP', 'SPY', 'QUAL', 'SIZE', 'USMV']
+factor_etfs = ['QQQ', 'IWM', 'DIA', 'EEM', 'EFA', 'IVE', 'IVW', 'MDY', 'MTUM', 'RSP', 'SPY', 'QUAL', 'SIZE', 'USMV', 'GLD', 'TLT', 'DBC']
 etf_list = list(set(sector_etf_map.values()) | set(factor_etfs))
 default_weights = {
     "(Dividends + Share Buyback) / FCF": 5.0, "CapEx / (Depr + Amor)": 4.5, "Debt Ratio": 6.0,
@@ -312,8 +721,83 @@ columns = [
     "Momentum", "Growth",
     "Earnings_Price_Ratio","Book_to_Market_Ratio",
     "Beta_Down_Market", "Beta_Up_Market",
-    "Carry", "Relative_Carry", "CS_Mean_Reversion","Return_5d", "Return_10d",
+"Carry", "Relative_Carry", "CS_Mean_Reversion","Return_5d", "Return_10d",
 ]
+REQUESTED_METRIC_COLUMNS = [
+    "Industry", "Exchange", "Currency",
+    "Rank_Overall", "Universe_Rank_Count", "Rank_In_Sector", "Sector_Rank_Count",
+    "Rank_In_Industry", "Industry_Rank_Count", "Rank_In_Peer_Group",
+    "Peer_Group_Rank_Count",
+    "Analyst_Price_Target", "Analyst_Target_High_Price", "Analyst_Target_Low_Price",
+    "Analyst_Target_Median_Price", "Analyst_Price_Target_Distance_Pct",
+    "Analyst_Recommendation_Mean", "Analyst_Recommendation_Label",
+    "Analyst_Opinion_Count", "Analyst_Strong_Buy_Rating", "Analyst_Buy_Rating",
+    "Analyst_Hold_Rating", "Analyst_Sell_Rating", "Analyst_Strong_Sell_Rating",
+    "Piotroski_F-Score",
+    "Sales_Growth_TTM", "Assets_Growth_TTM", "Earnings_Growth_TTM",
+    "FCF_Growth_TTM", "Revenue_Growth_2Y_Avg", "Gross_Profit_Margin_2Y_Avg",
+    "Operating_Expenses_To_Revenue_2Y_Avg", "Latest_Share_Count",
+    "Share_Count_Growth_YOY",
+    "Revenue", "Cost_Of_Revenue", "Gross_Profit", "Operating_Expenses",
+    "Selling_General_Administrative", "Research_And_Development",
+    "Operating_Income_Loss", "EBITDA", "EPS_Diluted", "Total_Current_Assets",
+    "Total_Noncurrent_Assets", "Total_Current_Liabilities",
+    "Total_Noncurrent_Liabilities", "Total_Assets", "Total_Liabilities",
+    "Total_Liabilities_And_Equity", "PS_Ratio", "Price_To_Sales_Max_5Y",
+    "Price_To_Sales_Median_5Y", "Price_To_Sales_Min_5Y", "EV_EBITDA", "Price_To_Book_Value",
+    "PE_Ratio", "EV_Sales", "EV_Sales_Median_Proxy", "EV_EBITDA_Median_Proxy",
+    "EV_FCF", "Top_Correlated_ETF", "Top_Correlated_ETF_Correlation",
+    "Return_1d", "Return_Relative_1d", "Return_1w", "Return_3m",
+    "Return_Relative_3m", "Return_6m", "Return_Relative_6m",
+    "Return_1y", "Return_Relative_1y", "Return_2y",
+    "Return_Relative_2y", "Return_YTD", "MACD_Signal_Daily",
+    "MACD_Signal_Weekly", "Stochastic_Oscillator_40D",
+    "Sigma_Score_20D", "Sigma_Score_50D", "Sigma_Score_200D",
+    "Z_Score_Absolute_3M", "Z_Score_Relative_3M",
+    "Z_Score_Absolute_2Y", "Z_Score_Relative_2Y",
+    "Gross_Profit_Margin_Current_Drawdown_5Y", "Max_Drawdown_2Y",
+    "Current_Drawdown_2Y", "Average_Drawdown_Days_2Y", "Current_Drawdown_Days_2Y",
+    "Max_Drawdown_5Y", "Median_Drawdown_5Y", "Current_Rally_5Y",
+    "Max_Rally_5Y", "Percent_To_20_DMA", "Percent_To_50_DMA",
+    "Percent_To_100_DMA", "Percent_To_200_DMA", "Realized_Vol_1M",
+    "Realized_Vol_3M", "Realized_Vol_1Y", "ATR_14D_Pct",
+    "ATR_30D_Pct", "SPY_Correlation_200D", "SPY_Correlation_90D",
+    "SPY_Correlation_60D", "SPY_Correlation_20D", "SPY_Correlation_5D",
+    "Net_Profit_Margin", "ROA", "ROE", "Operating_Margin", "ROIC",
+    "Regression_Z_Score_2Y", "Medium_Term_Trend_CAGR", "Medium_Term_Trend_Label",
+    "GLD_Correlation_200D", "GLD_Correlation_90D", "GLD_Correlation_60D",
+    "GLD_Correlation_20D", "GLD_Correlation_5D", "TLT_Correlation_200D",
+    "TLT_Correlation_90D", "TLT_Correlation_60D", "TLT_Correlation_20D",
+    "TLT_Correlation_5D", "DBC_Correlation_200D", "DBC_Correlation_90D",
+    "DBC_Correlation_60D", "DBC_Correlation_20D", "DBC_Correlation_5D",
+]
+for _metric_column in REQUESTED_METRIC_COLUMNS:
+    if _metric_column not in columns:
+        columns.append(_metric_column)
+
+IMPLEMENTED_METRIC_COLUMNS = [
+    "Cash_And_Equivalents",
+    "Cash_Ratio",
+    "Equity_to_Total_Assets",
+    "ROCE",
+    "EPS_Growth_5Y_Avg",
+    "Long_Term_EPS_Growth_Rate",
+    "EPS_Growth_Target_PE",
+    "EPS_Growth_Price_Target",
+    "EPS_Growth_Price_Target_Distance_Pct",
+    "Price_To_Sales_Trend_Midpoint_5Y",
+    "EV_Sales_Lower_Trend_5Y",
+    "EV_Sales_Trend_Midpoint_5Y",
+    "EV_Sales_Upper_Trend_5Y",
+    "EV_Sales_Implied_Target_Line",
+    "EV_EBITDA_Lower_Trend_5Y",
+    "EV_EBITDA_Trend_Midpoint_5Y",
+    "EV_EBITDA_Upper_Trend_5Y",
+    "EV_EBITDA_Implied_Target_Line",
+]
+for _metric_column in IMPLEMENTED_METRIC_COLUMNS:
+    if _metric_column not in columns:
+        columns.append(_metric_column)
 tickers = ["KLAC", "NVDA", "NEU", "APH", "MSFT", "UI", "CME", "HLI", "EXEL", "HWM", "LRCX", "APP", "SCCO", "NFLX", "LLY", "EHC", "VRSK", "MCO", "RMD", "ALLE", "CTAS", "META", "CRS", "AGX", "INTU", "HALO", "RCL", "HEI", "CF", "GOOG", "EME", "DRI", "WWD", "TT", "TMUS", "BR", "BAH", "FTDR", "TDG", "FCFS", "CBOE", "VST", "JNJ", "AVGO", "BLK", "EAT", "NTAP", "IESC", "COP", "MTDR", "AIT", "AMAT", "SFM", "CW", "TPR", "STX", "RL", "HIMS", "WTS", "HCA", "NDAQ", "VRT", "AMGN", "COST", "ESE", "ROL", "MPLX", "FAST", "NVT", "CTRA", "BMI", "COR", "MELI", "WING", "NEM", "NSC", "FIX", "LRN", "BWXT", "EXPE", "POWL", "WELL", "SXT", "MA", "UTHR", "GD", "USFD", "PM", "ETN", "QDEL", "EVR", "MDT", "VEEV", "BKNG", "WINA", "FICO", "FSS", "FTNT", "PATK", "LECO", "GILD", "RSG", "MCK", "ICE", "CAKE", "PWR", "PLTR", "ALSN", "IPAR", "HESM", "GWW", "SYY", "ITW", "AWI", "PKG", "IBM", "QCOM", "CSCO", "CAH", "ITT", "LII", "DPZ", "URI", "TXRH", "TXN", "MO", "GSHD", "EBAY", "AJG", "FTI", "MSI", "ZTS", "CTRE", "IMO", "IDXX", "ORCL", "ITRI", "DY", "V", "GRMN", "PPC", "SPGI", "LEU", "UBER", "ALV", "LNG", "ADP", "SNPS", "TGLS", "GE", "PRIM", "UNP", "BSY", "MWA", "AXON", "TRGP", "EA", "ABT", "PH", "WAB", "FFIV", "JCI", "LIN", "VRSN", "MPWR", "TEL", "HD", "MAR", "MORN", "CACC", "NYT", "UHS", "QLYS", "SSNC", "CPRX", "LCII", "CL", "JBL", "OVV", "BX", "PJT", "YUM", "CVNA", "NXST", "FOX", "RRR", "DTE", "NTES", "WM", "LMT", "ACN", "DGX", "ROP", "MRK", "UGI", "BYD", "CR", "XOM", "DUOL", "MCD", "NDSN", "KTB", "LAD", "WMB", "APO", "MGY", "REVG", "ADI", "FN", "DE", "DLB", "GEN", "MNST", "HLT", "SBAC", "ENB", "ADT", "SYK", "CTSH", "EW", "BRO", "FLR", "CHTR", "VZ", "ARMK", "PLNT", "EXPD", "PNR", "PAYX", "MSA", "CHE", "GGG", "CDNS", "T", "AON", "CDW", "NRG", "IDCC", "CAT", "PTC", "TNL", "DIS", "UNH", "BRBR", "ATI", "DOCS", "LPLA", "JHG", "BJ", "SANM", "CCK", "ANSS", "PAG", "PR", "AMD", "XEL", "TW", "PIPR", "ATMU", "VMI", "WEC", "KMI", "RTX", "LULU", "HUBB","CORZ", "SHW", "OSK","RDDT", "PCAR", "CPA", "RS", "CACI", "AZO", "AROC", "PINS", "SNEX", "DORM", "PTCT", "MSCI", "PODD", "ECL", "ROK", "WDFC", "JKHY", "MTN", "HAL", "NOW", "TROW", "IRDM", "STE", "FDS", "MLI", "SBRA", "EXE", "PAYC", "HURN", "SCI", "GDDY", "BABA", "TSCO", "EMR", "ESAB", "CSL", "VICI", "DG", "SNA", "TDY", "GVA", "ORLY", "CHEF", "BMRN", "CIVI", "CHDN", "DK", "FHI", "EXR", "SU", "ENS", "MC", "HOOD", "DELL", "NXPI", "VRTX", "HON", "HAS", "UFPT", "KRYS", "CMCSA", "BDC", "ENSG", "LVS", "ULTA", "PG", "HRB", "ISRG", "SPXC", "GLPI", "ABBV", "EOG", "TER", "KR", "VMC", "PEGA", "HES", "GFF", "HSY", "SSD", "CPRT", "CEG", "UPWK", "CROX", "ATR", "EPD", "DCI", "HQY", "LOPE", "CORT", "TJX", "BSX", "BCPC", "ELS", "FLO", "H", "G", "DKS", "AEIS", "COKE", "EQT", "ROAD", "AMP", "VC", "HAE", "CVX", "WSM", "AAPL", "DDS", "REGN", "INGR", "WH", "MEDP", "CMG", "JAZZ", "AMT", "AEE", "PEP", "ET", "NFG", "LAZ", "KFY", "OSIS", "PCTY", "DOV", "WDC", "LAMR", "MMSI", "NTNX", "ZBH", "IT", "GHC", "WMT", "PHM", "ATO", "ACMR", "MATX", "TKR", "MAIN", "OXY", "WCC", "NEE", "TTC", "OKE", "QSR", "HLNE", "TRU", "CRM", "BKR", "IBP", "AYI", "CNM", "EXP", "URBN", "SKYW", "SWKS", "DT", "AME", "WMG", "BOOT", "FLEX", "WES", "ELF", "F", "PBH", "MANH", "AOS", "OTIS", "APPF", "CPNG", "MKSI", "OLED", "XYL", "GPOR", "SLB", "TMO", "TTMI", "ADM", "TYL", "AMZN", "PEG", "EPR", "STAG", "FANG", "PAGP", "SMLR", "NOC", "CWH", "ADBE", "DECK", "TXT", "LOW", "NBIX", "AMCR", "MSM", "CVLT", "K", "CNP", "YUMC", "SPSC", "CRH", "A", "BRK-A", "LNTH", "MKTX", "RPRX", "CSX", "PII", "SAIC", "NET", "ADSK", "GMS", "CARR", "RMBS", "THC", "IVZ", "CTVA", "CRUS", "PAA", "NNN", "CBT", "AR", "WMS", "CHH", "WPC", "MMS", "ES", "TDW", "FDX", "OHI", "KMB", "WCN", "NKE", "POWI", "WAT", "CMI", "CLX", "LOGI", "OTEX", "BMY", "FIVE", "UPS", "YOU", "BBWI", "EXC", "PPL", "NUE", "EFX", "STRL", "AMG", "MPC", "WSO", "DXCM", "CVS", "IEX", "WHD", "DVN", "TRMB", "KAI", "AVY", "WST", "TMDX", "GM", "CIEN", "UAL", "NSP", "HXL", "ZM", "YELP", "KVUE", "TTD", "LNT", "FOUR", "MAT", "FLS", "ROST", "PSX", "RPM", "KEX", "LKQ", "CP", "LTH", "CARG", "DDOG", "CGNX", "BROS", "ANF", "LHX", "PFE", "NVR", "OC", "TMHC", "MARA", "PANW", "AL", "GTLS", "GNTX", "MIDD", "GPN", "EMN", "GLW", "AVT", "PEN", "INFA", "BCO", "STZ", "HST", "CBRE", "FTAI", "ASO", "THO", "D", "TRNO", "OWL", "ZBRA", "RRC", "NI", "CWEN", "BLD", "ABNB", "CHD", "ACIW", "SKX", "POOL", "SKY", "KO", "VAC", "ED", "DVA", "SLGN", "GPC", "RKLB", "AMED", "PSN", "IQV", "FUL", "WFRD", "LH", "CLH", "LPX", "MUSA", "FE", "SMCI", "VIRT", "GEHC", "MMM", "GTES", "LEA", "TDC", "MAS", "ACM", "GNRC", "CVCO", "DOCU", "DBX", "ESS", "COHR", "KDP", "PPG", "DOX", "GPI", "BDX", "VNT", "GIS", "FNF", "PGNY", "OPCH", "BOX", "UDR", "MOH", "RBA", "JLL", "SHOO", "SBUX", "EGP", "BXP", "MLM", "CRC", "TGTX", "MTD", "ODFL", "UFPI", "APA", "MYRG", "CELH", "FI", "VNOM", "GPK", "PARA", "TEX", "RVLV", "BRKR", "KEYS", "OMC", "CDE", "JBHT", "BIIB", "FCX", "SRE", "ACAD", "MDLZ", "CMS", "INCY", "MTZ", "OGN", "ST", "SPG", "BALL", "EPRT", "LFUS", "ATGE", "CUBE", "INSM", "HTHT", "GATX", "IP", "J", "EXLS", "VLO", "HOLX", "XPO", "MTCH", "DAL", "ALKS", "LYB", "ENTG", "SLM", "BL", "ARRY", "CNC", "LW", "FMC", "ELAN", "ARW", "KNF", "YETI", "CAVA", "ESI", "SITE", "TREX", "WEN", "ABG", "VNO", "TGT", "MKC", "HP", "RRX", "BFAM", "DHR", "AVB", "MHO", "R", "TTEK", "SEE", "CNXC", "CRI", "NOVT", "MGM", "AA", "TOST", "BG", "KIM", "MSTR", "SMPL", "LEVI", "REG", "VVV", "PINC", "WSC", "MSGS", "ROIV", "NVS", "ETR", "SMG", "TGNA", "HRI", "ZS", "VRNA", "CCJ", "ALGN", "AMH", "BLDR", "DX", "STLD", "SWX", "LYV", "PSTG", "INOD", "TGI", "PK", "HPE", "BEN", "LYFT", "BZ", "SON", "CHWY", "SHAK", "WDAY", "SO", "CBZ", "EVRG", "ROOT", "FRT", "AN", "GXO", "CHRW", "PYPL", "HR", "KHC", "CCL", "HL", "TCOM", "GDS", "MTSI", "LBRT", "VSEC", "COO", "WYNN", "HOG", "AXTA", "HRL", "INVH", "SR", "GWRE", "HSIC", "FTV", "BCC", "MGNI", "ACLS", "ZTO", "CCCS", "IDA", "BBY", "APTV", "MOG-A", "PZZA", "EQR", "MAA", "FND", "RBLX", "SKT", "LIVN", "DRS", "SWK", "BURL", "ARCC", "KBR", "SNX", "ON", "FIS", "VSCO", "WU", "CSGP", "AAOI", "EPAM", "TFX", "TAP", "BKH", "MOS", "SYNA", "JEF", "SM", "AKAM", "TSLA", "POST", "NSIT", "GOLF", "WHR", "TEAM", "ITGR", "RGC", "VOD", "AAON", "COIN", "FSLR", "DV", "ALNY", "SIG", "BC", "TECH", "BWA", "SAND", "DUK", "TNET", "M", "TRP", "TPH", "PLAY", "IRM", "MOD", "MAC", "TSSI", "NCLH", "NFE", "HGV", "QRVO", "BILL", "QTWO", "IPG", "REXR", "ETSY", "NE", "DASH", "CRGY", "INSP", "BE", "COTY", "PLD", "TMC", "AFRM", "DEI", "CBRL", "SMR", "EG", "DXC", "LSTR", "TIGR", "NJR", "CAG", "DAN", "AEO", "TSN", "HII", "COLM", "WY", "FCN", "KNX", "KRG", "HPQ", "ORA", "CRWD", "FR", "SOFI", "WRBY", "CLSK", "EIX", "OLN", "RYTM", "IONS", "RGLD", "CUZ", "WTRG", "AMKR", "GMED", "SNOW", "BRX", "ABR", "AXSM", "FROG", "WTW", "KTOS", "TDS", "VCYT", "OKTA", "DKNG", "APD", "ICLR", "AVDX", "O", "LSCC", "CRK", "RHI", "CNK", "IONQ", "EQIX", "BPMC", "GME", "CPB", "JXN", "SAIA", "B", "ENPH", "RIOT", "PTGX", "EYE", "APLE", "FUN", "MQ", "SIRI", "TTWO", "KSS", "TARS", "SAP", "BTU", "PNW", "ASGN", "NOK", "KRC", "WW", "GO", "MNDY", "SJM", "SYM", "VRNS", "AEM", "MHK", "MP", "VITL", "KKR", "PVH", "BBIO", "OGS", "KGC", "GEO", "NSA", "MASI", "CAR", "ABM", "GT", "MDB", "AMR", "CPT", "DAR", "APLD", "LITE", "IRTC", "FIVN", "LUV", "AVA", "HASI", "ARQT", "AVTR", "PRGO", "VTR", "HUBS", "CNX", "MCHP", "ROKU", "RXRX", "CENX", "ALK", "AVAV", "NVAX", "SPB", "DD", "CCI", "FRPT", "FUBO", "DOC", "EQH", "NOG", "AES", "PCG", "WBA", "TENB", "EL", "SMTC", "CUK", "PCOR", "OUST", "Z", "ARE", "SAM", "MIR", "XRAY", "CC", "BCRX", "ADMA", "SLAB", "ACHC", "DBRG", "NLY", "SOUN", "TWLO", "RDNT", "GRPN", "TNXP", "DOW", "CRL", "DINO", "BRZE", "BA", "RGTI", "PL", "UPST", "AGCO", "DLTR", "WK", "AKRO", "KYMR", "VERX", "TEVA", "UUUU", "ESTC", "PGY", "PI", "CE", "GH", "GTLB", "IR", "AAL", "STEP", "SGRY", "HSAI", "VTRS", "ICUI", "STLA", "ILMN", "COMP", "AEVA", "PRCT", "ACHR", "MRVL", "CPRI", "HCTI", "PARR", "NVST", "ALKT", "CWAN", "HTZ", "CYTK", "COMM", "MRCY", "TDOC", "CZR", "AMBA", "IFF", "SNAP", "QBTS", "ALGM", "CALX", "KD", "FL", "ZETA", "SLNO", "GKOS", "INTA", "BEAM", "LUMN", "AI", "ALC", "DNB", "RNA", "HCC", "NOV", "PTEN", "MRUS", "W", "CABO", "RNG", "FRSH", "CCOI", "PAAS", "MBLY", "SATS", "SITM", "KMX", "CFLT", "ENVX", "ALHC", "MAN", "MPW", "TVTX", "SG", "IREN", "INTC", "VSAT", "S", "CRNX", "BAX", "NCNO", "RDW", "CLF", "IOVA", "SUI", "CIFR", "PCT", "PATH", "FOLD", "PTON", "NGD", "RVMD", "AG", "VFC", "MUR", "TWST", "RIG", "AGI", "VERA", "FYBR", "DYN", "GENI", "ALB", "NUVL", "HUN", "ACVA", "ASH", "IRT", "CRSP", "EXAS", "NWL", "QS", "PENN", "SRPT", "ZLAB", "SPR", "ALIT", "JOBY", "RGEN", "WBD", "LCID", "IAC", "NVTS", "AAP", "MDGL", "VERV", "HBI", "APVO", "NIO", "TNDM", "VKTX", "APLS", "ACLX", "RELY", "RUN", "PCVX", "RKT", "U", "AMC", "RARE", "DOCN", "NEOG", "AUR", "TXG", "RHP", "OPEN", "CNR", "LUNR", "JBLU", "ASAN", "RIVN", "COLD", "BB", "ESLT", "NTLA", "DAVE", "JPM", "SEDG", "BTI", "GFL", "TME", "CRDO", "MRNA", "WFC", "CASY", "CLS", "QUBT", "TBBK", "PLUG", "SAN", "FUTU", "MS", "GS", "DB", "PFGC", "SEIC", "SRAD", "STT", "RXO", "MAG", "BMO", "NTRS", "FSK", "CCEP", "TIGO", "C", "IBKR", "COF", "ING", "ATAT", "RCAT", "EWBC", "URTH", "BBAI", "WBS", "BPOP", "BK", "OLLI", "BCS", "MT", "TGB", "SCHW", "BBVA", "UNM", "SF", "APG", "MKL", "OMF", "VNET", "SYF", "TCBI", "RYAAY", "AWK", "NVMI", "L", "RJF", "FERG", "BFH", "GRAB", "STWD", "ONB", "OZK", "UBS", "GRRR", "RNST", "GFI", "LYG", "TSM", "BAP", "BUD", "FNB", "NXT", "FHN", "RF", "CFG", "AER", "RITM", "STNE", "HBAN", "DTM", "ERJ", "FLUT", "CALM", "TTE", "CADE", "EQNR", "ZION", "QFIN", "GRND", "KEY", "GNW", "RY", "MTB", "ASND", "CBSH", "ITUB", "RELX", "TS", "CRBG", "LMND", "NWG", "WTFC", "QGEN", "MLGO", "SE", "ASB", "WRB", "CX", "CFR", "ARES", "PNFP", "HUT", "AXP", "SNV", "WULF", "VOYA", "SPHR", "XPEV", "HIG", "HDB", "PNC", "SHEL", "BKU", "BAM", "AXS", "GSK", "BILI", "WGS", "FCNCA", "NGG", "HMC", "BAC", "VLY", "TPL", "TAK", "CMA", "LDOS", "BTBT", "ALLY", "HWC", "UEC", "CINF", "HOLO", "TFC", "UL", "EOSE", "PLMR", "ACI", "FITB", "MUFG", "YMM", "SSRM", "HIW", "OGE", "MMYT", "USB", "DNN", "KC", "CYBR", "AIG", "UBSI", "IBN", "GLNG", "LNC", "TRV", "BOH", "GL", "CAMT", "BTDR", "MU", "STM", "WAL", "UMBF", "BNS", "PGR", "TPG", "CB", "ARGX", "AZN", "SLG", "SMFG", "THG", "WTM", "HMY", "CHKP", "CNO", "ORI", "ALL", "ZWS", "LEGN", "NTRA", "UMC", "KNSL", "AGO", "NU", "ONON", "AMX", "AIZ", "SSB", "PB", "BANC", "VAL", "MTG", "XP", "ZIM", "AEP", "PFSI", "PBF", "SNY", "MULN", "EH", "ABEV", "MET", "ACGL", "OSCR", "AFL", "AFG", "CHX", "RGA", "GFS", "GGB", "FRO", "WIX", "GBCI", "RIO", "CI", "TAL", "GMAB", "SIGI", "ERIE", "COLB", "PECO", "VIST", "PFG", "POR", "STNG", "NICE", "BHF", "WEX", "FMX", "AUB", "HUM", "MMC", "PBR-A", "TM", "SQM", "RNR", "ARR", "CWST", "RLI", "BIO", "JHX", "CMC", "ADC", "HLN", "PRU", "ESNT", "KMPR", "KNTK", "DHI", "DSGX", "DEO", "EEFT", "INFY", "ATKR", "GLBE", "KBH", "PSA", "JD", "WLK", "LEN", "RH", "FAF", "ELV", "PRGS", "GLOB", "AGNC", "ANET", "TRIP", "SRRK", "ASTS", "XENE", "TOL", "MTH", "BHVN", "SMMT"]
 #tickers = ["KLAC", "NVDA", "NEU", "APH", "MSFT", "UI", "CME", "HLI", "EXEL", "HWM", "LRCX", "APP", "SCCO", "NFLX", "LLY", "EHC", "VRSK", "MCO", "RMD", "ALLE", "CTAS", "META", "CRS", "AGX", "INTU", "HALO", "RCL", "HEI", "CF", "GOOG", "EME", "DRI", "WWD", "TT", "TMUS", "BR", "BAH", "FTDR", "TDG", "FCFS", "CBOE", "VST", "JNJ", "AVGO", "BLK", "EAT", "NTAP", "IESC", "COP", "MTDR", "AIT", "AMAT", "SFM", "CW", "TPR", "STX", "RL", "HIMS", "WTS", "HCA", "NDAQ", "VRT", "AMGN", "COST", "ESE", "ROL", "MPLX", "FAST", "NVT", "CTRA", "BMI", "COR", "MELI", "WING", "NEM", "NSC", "FIX", "LRN", "BWXT", "EXPE", "POWL", "WELL", "SXT", "MA", "UTHR", "GD", "USFD", "PM", "ETN", "QDEL", "EVR", "MDT", "VEEV", "BKNG", "WINA", "FICO", "FSS", "FTNT", "PATK", "LECO", "GILD", "RSG", "MCK", "ICE", "CAKE", "PWR", "PLTR", "ALSN", "IPAR", "HESM", "GWW", "SYY", "ITW", "AWI", "PKG", "IBM", "QCOM", "CSCO", "CAH", "ITT", "LII", "DPZ", "URI", "TXRH", "TXN", "MO", "GSHD", "EBAY", "AJG", "FTI", "MSI", "ZTS", "CTRE", "IMO", "IDXX", "ORCL", "ITRI", "DY", "V", "GRMN", "PPC", "SPGI", "LEU", "UBER", "ALV", "LNG", "ADP", "SNPS", "TGLS", "GE", "PRIM", "UNP", "BSY", "MWA", "AXON", "TRGP", "EA", "ABT", "PH", "WAB", "FFIV", "JCI", "LIN", "VRSN", "MPWR", "TEL", "HD", "MAR", "MORN", "CACC", "NYT", "UHS", "QLYS", "SSNC", "CPRX", "LCII", "CL", "JBL", "OVV", "BX", "PJT", "YUM", "CVNA", "NXST", "FOX", "RRR", "DTE", "NTES", "WM", "LMT", "ACN", "DGX", "ROP", "MRK", "UGI", "BYD", "CR", "XOM", "DUOL", "MCD", "NDSN", "KTB", "LAD"]
 # --- FULLY CORRECTED 'METRIC_NAME_MAP' ---
@@ -352,7 +836,87 @@ METRIC_NAME_MAP = {
     "CS_Mean_Reversion": "Cross-Sectional Mean Reversion","Return_5d": "5-Day Return", # <--- ADDED NEW MAPPING
     "Return_10d": "10-Day Return",
 }
+METRIC_NAME_MAP.update({
+    "Cash_And_Equivalents": "Cash and Equivalents",
+    "Cash_Ratio": "Cash Ratio",
+    "Equity_to_Total_Assets": "Equity-to-Total-Assets Ratio",
+    "ROCE": "Return on Capital Employed",
+    "EPS_Growth_5Y_Avg": "5Y EPS Growth",
+    "Long_Term_EPS_Growth_Rate": "Long-Term EPS Growth",
+    "EPS_Growth_Target_PE": "EPS Growth Target P/E",
+    "EPS_Growth_Price_Target": "EPS Growth Price Target",
+    "EPS_Growth_Price_Target_Distance_Pct": "Distance to EPS Growth Target",
+    "EV_Sales_Lower_Trend_5Y": "EV/Sales Lower Trend Band 5Y",
+    "EV_Sales_Trend_Midpoint_5Y": "EV/Sales Trend Midpoint 5Y",
+    "EV_Sales_Upper_Trend_5Y": "EV/Sales Upper Trend Band 5Y",
+    "EV_Sales_Implied_Target_Line": "EV/Sales Implied Target Line",
+    "EV_EBITDA_Lower_Trend_5Y": "EV/EBITDA Lower Trend Band 5Y",
+    "EV_EBITDA_Trend_Midpoint_5Y": "EV/EBITDA Trend Midpoint 5Y",
+    "EV_EBITDA_Upper_Trend_5Y": "EV/EBITDA Upper Trend Band 5Y",
+    "EV_EBITDA_Implied_Target_Line": "EV/EBITDA Implied Target Line",
+})
 REVERSE_METRIC_NAME_MAP = {v: k for k, v in METRIC_NAME_MAP.items()}
+
+portfolio_ii_profile = {
+    "id": "portfolio_ii",
+    "name": "Portfolio II",
+    "style": "Alpha Vol Target Momentum",
+    "description": "Static metric-weight profile supplied for the second quant portfolio.",
+}
+
+portfolio_ii_metric_weights = {
+    "(Dividends + Share Buyback) / FCF": 5.5,
+    "Asset Turnover": 5.0,
+    "CapEx / (Depr + Amor)": 5.0,
+    "Current Ratio": 6.5,
+    "Debt Ratio": 6.5,
+    "Dividends / FCF": 6.0,
+    "Gross Profit Margin": 8.0,
+    "Interest Coverage": 3.0,
+    "Inventory Turnover": 5.0,
+    "Net Profit Margin": 7.0,
+    "Quick Ratio": 5.0,
+    "Return on Assets": 6.5,
+    "Return on Equity": 7.5,
+    "Share Buyback / FCF": 6.0,
+    "Assets Growth TTM": 6.0,
+    "Earnings Growth TTM": 6.0,
+    "Assets Growth QOQ": 7.5,
+    "Earnings Growth QOQ": 7.0,
+    "Assets Growth YOY": 6.0,
+    "Earnings Growth YOY": 7.0,
+    "FCF Growth TTM": 5.5,
+    "Sales Growth TTM": 6.0,
+    "FCF Growth QOQ": 6.5,
+    "Sales Growth QOQ": 6.0,
+    "FCF Growth YOY": 6.5,
+    "Sales Growth YOY": 7.0,
+    "Dividend Yield": 4.5,
+    "Earnings Yield": 7.0,
+    "FCF Yield": 7.0,
+    "Market-Cap": 5.0,
+    "P/E": 5.0,
+    "P/Sales": 5.0,
+    "Free Cash Flow": 4.0,
+    "Operating Margin": 5.0,
+    "Free Cash Flow to Net Income": 6.0,
+    "Liabilities to Equity Ratio": 5.0,
+    "Earnings Per Share, Diluted": 5.0,
+    "Sales Per Share": 5.0,
+    "Piotroski F-Score": 7.0,
+    "Free Cash Flow Per Share": 6.0,
+    "Dividend Payout Ratio": 0.0,
+    "Operating Leverage": 6.0,
+    "Sharpe Ratio": 20.0,
+    "Relative Z-Score": 20.0,
+    "Cash Return On Invested Capital": 6.5,
+    "Return On Invested Capital": 6.5,
+}
+
+portfolio_ii_weights = {
+    REVERSE_METRIC_NAME_MAP.get(name, name): weight
+    for name, weight in portfolio_ii_metric_weights.items()
+}
 
 # Columns excluded from IC / dynamic factor weighting (targets, composites, identifiers).
 IC_EXCLUDED_FACTOR_COLUMNS = frozenset({
@@ -824,6 +1388,12 @@ def fit_garch_model(returns_series):
         model = arch_model(scaled, vol='Garch', p=1, q=1, rescale=False)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", ConvergenceWarning)
+            warnings.filterwarnings(
+                "ignore",
+                category=RuntimeWarning,
+                message=".*Values in x were outside bounds.*",
+                module=r"scipy\.optimize\._slsqp_py",
+            )
             res = model.fit(disp='off', show_warning=False)
         if getattr(res, "convergence_flag", 0) not in (0, None):
             return None, "GARCH optimizer did not converge."
@@ -1885,6 +2455,75 @@ def fetch_all_etf_histories(_etf_list, period="3y"):
     return {k: etf_histories[k] for k in sorted(etf_histories)}
 
 
+def _normalize_yf_history_frame(hist):
+    if hist is None or hist.empty or "Close" not in hist.columns:
+        return pd.DataFrame()
+    out = hist.copy().dropna(subset=["Close"])
+    if hasattr(out.index, "tz_localize"):
+        try:
+            out.index = out.index.tz_localize(None)
+        except TypeError:
+            out.index = out.index.tz_convert(None)
+    return out
+
+
+def prime_ticker_history_cache(_tickers, period="5y"):
+    """Batch-download stock histories once, then let per-ticker fundamentals run separately."""
+    global _BATCH_TICKER_HISTORIES
+    symbols = sorted({str(sym).upper().strip() for sym in _tickers if sym})
+    _BATCH_TICKER_HISTORIES = {}
+    if not symbols:
+        return _BATCH_TICKER_HISTORIES
+    try:
+        _yf_throttle()
+        raw = yf.download(
+            symbols,
+            period=period,
+            interval="1d",
+            auto_adjust=True,
+            progress=False,
+            group_by="ticker",
+            threads=True,
+        )
+    except Exception as e:
+        logging.warning(f"Batch stock history download failed; falling back per ticker: {e}")
+        return _BATCH_TICKER_HISTORIES
+
+    if raw is None or raw.empty:
+        return _BATCH_TICKER_HISTORIES
+
+    histories = {}
+    if isinstance(raw.columns, pd.MultiIndex):
+        first_level = set(raw.columns.get_level_values(0))
+        last_level = set(raw.columns.get_level_values(-1))
+        for sym in symbols:
+            sub = pd.DataFrame()
+            try:
+                if sym in first_level:
+                    sub = raw[sym]
+                elif sym in last_level:
+                    sub = raw.xs(sym, axis=1, level=-1)
+            except (KeyError, TypeError):
+                sub = pd.DataFrame()
+            hist = _normalize_yf_history_frame(sub)
+            if not hist.empty:
+                histories[sym] = hist
+    elif len(symbols) == 1:
+        hist = _normalize_yf_history_frame(raw)
+        if not hist.empty:
+            histories[symbols[0]] = hist
+
+    _BATCH_TICKER_HISTORIES = {k: histories[k] for k in sorted(histories)}
+    logging.info("Batch stock history cache loaded %s/%s symbols", len(_BATCH_TICKER_HISTORIES), len(symbols))
+    return _BATCH_TICKER_HISTORIES
+
+
+def _cached_ticker_history(ticker_symbol):
+    symbol = str(ticker_symbol).upper().strip()
+    hist = _BATCH_TICKER_HISTORIES.get(symbol)
+    return hist.copy() if hist is not None and not hist.empty else pd.DataFrame()
+
+
 
 @retry(
     stop=stop_after_attempt(6),
@@ -1893,9 +2532,11 @@ def fetch_all_etf_histories(_etf_list, period="3y"):
     reraise=True,
 )
 def fetch_ticker_data(ticker_symbol):
-    _yf_throttle()
     ticker = yf.Ticker(ticker_symbol)
-    history = ticker.history(period="3y", auto_adjust=True, interval="1d").tz_localize(None)
+    history = _cached_ticker_history(ticker_symbol)
+    if history.empty:
+        _yf_throttle()
+        history = ticker.history(period="5y", auto_adjust=True, interval="1d").tz_localize(None)
     info = ticker.info
     financials = ticker.financials
     balancesheet = ticker.balance_sheet
@@ -2413,6 +3054,12 @@ def calculate_garch_volatility(returns, window=252, dist='t'):
         model = arch_model(scaled_returns, vol='Garch', p=1, q=1, dist=dist, rescale=False)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", ConvergenceWarning)
+            warnings.filterwarnings(
+                "ignore",
+                category=RuntimeWarning,
+                message=".*Values in x were outside bounds.*",
+                module=r"scipy\.optimize\._slsqp_py",
+            )
             res = model.fit(disp='off', last_obs=None, options={'maxiter': 500}, show_warning=False)
         if getattr(res, "convergence_flag", 0) not in (0, None):
             return returns[-window:].std() * np.sqrt(252)
@@ -3367,7 +4014,7 @@ def _is_failed_ticker_name(name: object) -> bool:
 
 def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
     try:
-        _, history, info, financials, balancesheet, cashflow, _, _, _ = fetch_ticker_data(ticker_symbol)
+        _, history, info, financials, balancesheet, cashflow, quarterly_financials, quarterly_balancesheet, quarterly_cashflow = fetch_ticker_data(ticker_symbol)
         
         if history.empty or not info: # Improved initial data check
             logging.warning("Quant skip %s: no history or yfinance info", ticker_symbol)
@@ -3377,6 +4024,9 @@ def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
         data['Ticker'] = ticker_symbol
         data['Name'] = info.get('longName', 'N/A')
         data['Sector'] = info.get('sector', 'Unknown')
+        data['Industry'] = info.get('industry', 'Unknown')
+        data['Exchange'] = info.get('exchange', info.get('fullExchangeName', ''))
+        data['Currency'] = info.get('currency', '')
         
         data['Market_Cap'] = info.get('marketCap')
         data['Dividend_Yield'] = info.get('dividendYield', 0) * 100
@@ -3384,6 +4034,26 @@ def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
         data['EPS_Diluted'] = info.get('trailingEps')
         shares_outstanding = info.get('sharesOutstanding')
         current_price = info.get('currentPrice', info.get('regularMarketPrice'))
+        data['Latest_Share_Count'] = shares_outstanding
+        data['Analyst_Price_Target'] = info.get('targetMeanPrice')
+        data['Analyst_Target_High_Price'] = info.get('targetHighPrice')
+        data['Analyst_Target_Low_Price'] = info.get('targetLowPrice')
+        data['Analyst_Target_Median_Price'] = info.get('targetMedianPrice')
+        data['Analyst_Recommendation_Mean'] = info.get('recommendationMean')
+        data['Analyst_Opinion_Count'] = info.get('numberOfAnalystOpinions')
+        recommendation_key = str(info.get('recommendationKey') or '').strip().lower().replace("-", "_").replace(" ", "_")
+        recommendation_label = recommendation_key.replace("_", " ").title() if recommendation_key else ""
+        data['Analyst_Recommendation_Label'] = recommendation_label
+        data['Analyst_Strong_Buy_Rating'] = 1 if recommendation_key == "strong_buy" else 0
+        data['Analyst_Buy_Rating'] = 1 if recommendation_key == "buy" else 0
+        data['Analyst_Hold_Rating'] = 1 if recommendation_key == "hold" else 0
+        data['Analyst_Sell_Rating'] = 1 if recommendation_key == "sell" else 0
+        data['Analyst_Strong_Sell_Rating'] = 1 if recommendation_key == "strong_sell" else 0
+        data['Analyst_Price_Target_Distance_Pct'] = (
+            (data['Analyst_Price_Target'] / current_price - 1) * 100
+            if current_price and current_price > 0 and data['Analyst_Price_Target']
+            else np.nan
+        )
         data['Insider_Ownership_Ratio'] = info.get('heldPercentInsiders', 0) * 100
         data['Institutional_Ownership_Ratio'] = info.get('heldPercentInstitutions', 0) * 100
         data['Audit_Risk'], data['Board_Risk'], data['Compensation_Risk'], data['Shareholder_Rights_Risk'], data['Overall_Risk'] = \
@@ -3397,11 +4067,38 @@ def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
         interest_expense = get_value(financials, ['Interest Expense', 'InterestExpense']) or 0
         ebit = get_value(financials, ['Ebit', 'EBIT']) or 0
         total_assets = get_value(balancesheet, ['Total Assets', 'TotalAssets']) or 0
-        total_liabilities = get_value(balancesheet, ['Total Liabilities', 'TotalLiab']) or 0
+        total_liabilities = get_value(balancesheet, ['Total Liabilities Net Minority Interest', 'Total Liabilities', 'TotalLiab']) or 0
         intangibles = (get_value(balancesheet, ['Intangible Assets', 'IntangibleAssets']) or 0) + (get_value(balancesheet, ['Goodwill']) or 0)
-        total_equity = get_value(balancesheet, ['Total Stockholder Equity', 'TotalStockholderEquity']) or 0
-        current_assets = get_value(balancesheet, ['Total Current Assets', 'CurrentAssets']) or 0
-        current_liabilities = get_value(balancesheet, ['Total Current Liabilities', 'CurrentLiabilities']) or 0
+        total_equity = get_value(
+            balancesheet,
+            [
+                'Stockholders Equity',
+                'Total Stockholder Equity',
+                'Total Stockholder Equity Gross Minority Interest',
+                'Total Equity Gross Minority Interest',
+                'Common Stock Equity',
+                'TotalStockholderEquity',
+            ],
+        ) or 0
+        current_assets = get_value(balancesheet, ['Current Assets', 'Total Current Assets', 'CurrentAssets']) or 0
+        current_liabilities = get_value(
+            balancesheet,
+            ['Current Liabilities', 'Total Current Liabilities', 'CurrentLiabilities'],
+        ) or 0
+        cash_and_equivalents = _first_finite(
+            get_value(
+                balancesheet,
+                [
+                    'Cash And Cash Equivalents',
+                    'Cash Cash Equivalents And Short Term Investments',
+                    'Cash And Cash Equivalents And Short Term Investments',
+                    'Cash Financial',
+                    'Cash',
+                    'CashAndCashEquivalents',
+                ],
+            ),
+            info.get('totalCash'),
+        )
         inventory = get_value(balancesheet, ['Inventory']) or 0
         cogs = get_value(financials, ['Cost Of Revenue', 'CostOfRevenue']) or 0
         operating_cash_flow = get_value(cashflow, ['Operating Cash Flow', 'TotalCashFromOperatingActivities']) or 0
@@ -3410,12 +4107,65 @@ def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
         dividends_paid = get_value(cashflow, ['Dividends Paid', 'DividendsPaid']) or 0
         buybacks = get_value(cashflow, ['Repurchase Of Capital Stock', 'RepurchaseOfStock']) or 0
         fcf = operating_cash_flow + capex # Capex is usually negative, so this is OCF - |CapEx|
+        operating_expenses = get_value(financials, ['Operating Expense', 'OperatingExpenses', 'Total Operating Expenses'])
+        sga = get_value(financials, ['Selling General And Administration', 'SellingGeneralAndAdministration'])
+        rnd = get_value(financials, ['Research And Development', 'ResearchDevelopment'])
+        ebitda = info.get('ebitda') or (ebit + depreciation if pd.notna(ebit) and pd.notna(depreciation) else np.nan)
+
+        data['Revenue'] = revenue
+        data['Cost_Of_Revenue'] = cogs
+        data['Gross_Profit'] = gross_profit
+        data['Operating_Expenses'] = operating_expenses
+        data['Selling_General_Administrative'] = sga
+        data['Research_And_Development'] = rnd
+        data['Operating_Income_Loss'] = operating_income
+        data['EBITDA'] = ebitda
+        data['Cash_And_Equivalents'] = cash_and_equivalents
+        data['Total_Current_Assets'] = current_assets
+        data['Total_Noncurrent_Assets'] = total_assets - current_assets if total_assets and current_assets is not None else np.nan
+        data['Total_Current_Liabilities'] = current_liabilities
+        data['Total_Noncurrent_Liabilities'] = total_liabilities - current_liabilities if total_liabilities and current_liabilities is not None else np.nan
+        data['Total_Assets'] = total_assets
+        data['Total_Liabilities'] = total_liabilities
+        data['Total_Liabilities_And_Equity'] = total_liabilities + total_equity if total_liabilities is not None and total_equity is not None else np.nan
+        data['EV_EBITDA'] = info.get('enterpriseToEbitda')
+        data['Price_To_Book_Value'] = info.get('priceToBook')
+        data['EV_Sales'] = info.get('enterpriseToRevenue')
+        enterprise_value = info.get('enterpriseValue')
+        data['EV_FCF'] = enterprise_value / fcf if enterprise_value and fcf else np.nan
+        data['Revenue_Growth_2Y_Avg'] = _average_quarterly_yoy_growth(
+            quarterly_financials,
+            ['Total Revenue', 'TotalRevenue'],
+        )
+        data['Gross_Profit_Margin_2Y_Avg'] = _average_statement_ratio(
+            quarterly_financials,
+            quarterly_financials,
+            ['Gross Profit', 'GrossProfit'],
+            ['Total Revenue', 'TotalRevenue'],
+        )
+        data['Operating_Expenses_To_Revenue_2Y_Avg'] = _average_statement_ratio(
+            quarterly_financials,
+            quarterly_financials,
+            ['Operating Expense', 'OperatingExpenses', 'Total Operating Expenses'],
+            ['Total Revenue', 'TotalRevenue'],
+        )
+        share_values = _statement_values(
+            quarterly_balancesheet,
+            ['Ordinary Shares Number', 'Share Issued', 'Common Stock Shares Outstanding'],
+            max_cols=8,
+        )
+        if not share_values.empty and pd.notna(share_values.iloc[0]):
+            data['Latest_Share_Count'] = share_values.iloc[0]
+        if len(share_values) > 4 and share_values.iloc[4] != 0:
+            data['Share_Count_Growth_YOY'] = (share_values.iloc[0] / abs(share_values.iloc[4]) - 1) * 100
 
         # Safeguard divisions
         data['Current_Ratio'] = current_assets / current_liabilities if current_liabilities > 0 else np.nan # Safeguarded division
         data['Quick_Ratio'] = (current_assets - inventory) / current_liabilities if current_liabilities > 0 else np.nan # Safeguarded division
+        data['Cash_Ratio'] = cash_and_equivalents / current_liabilities if current_liabilities > 0 else np.nan
         data['Debt_Ratio'] = total_liabilities / total_assets if total_assets > 0 else np.nan # Safeguarded division
         data['Liabilities_to_Equity'] = total_liabilities / total_equity if total_equity > 0 else np.nan # Safeguarded division
+        data['Equity_to_Total_Assets'] = total_equity / total_assets if total_assets > 0 else np.nan
         data['Gross_Profit_Margin'] = (gross_profit / revenue) * 100 if revenue > 0 else np.nan # Safeguarded division
         data['Operating_Margin'] = (operating_income / revenue) * 100 if revenue > 0 else np.nan # Safeguarded division
         data['Net_Profit_Margin'] = (net_income / revenue) * 100 if revenue > 0 else np.nan # Safeguarded division
@@ -3436,11 +4186,49 @@ def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
         data['FCF_to_Net_Income'] = fcf / net_income if net_income > 0 else np.nan # Safeguarded division
         data['Tangible_Book_Value'] = total_assets - intangibles - total_liabilities if all(pd.notna([total_assets, intangibles, total_liabilities])) else np.nan
         data['Return_On_Tangible_Equity'] = (net_income / data['Tangible_Book_Value']) * 100 if pd.notna(data['Tangible_Book_Value']) and data['Tangible_Book_Value'] != 0 else np.nan
-        data['Earnings_Growth_Rate_5y'] = info.get('earningsGrowth', np.nan) * 100 # Used np.nan for missing info values
-        data['Revenue_Growth_Rate_5y'] = info.get('revenueGrowth', np.nan) * 100 # Used np.nan for missing info values
+        info_earnings_growth = _growth_to_pct(info.get('earningsGrowth'))
+        info_quarterly_earnings_growth = _growth_to_pct(info.get('earningsQuarterlyGrowth'))
+        eps_growth_5y_avg = _average_statement_growth(
+            financials,
+            ['Diluted EPS', 'DilutedEPS', 'Basic EPS', 'BasicEPS'],
+            max_cols=6,
+        )
+        peg_ratio = _first_finite(info.get('trailingPegRatio'), info.get('pegRatio'))
+        peg_implied_growth = (
+            data['PE_Ratio'] / peg_ratio
+            if pd.notna(data.get('PE_Ratio')) and data['PE_Ratio'] > 0 and pd.notna(peg_ratio) and peg_ratio > 0
+            else np.nan
+        )
+        long_term_eps_growth = _first_finite(eps_growth_5y_avg, peg_implied_growth, info_earnings_growth, info_quarterly_earnings_growth)
+        data['EPS_Growth_5Y_Avg'] = eps_growth_5y_avg
+        data['Long_Term_EPS_Growth_Rate'] = long_term_eps_growth
+        data['Earnings_Growth_Rate_5y'] = long_term_eps_growth
+        data['Revenue_Growth_Rate_5y'] = _growth_to_pct(info.get('revenueGrowth'))
+        target_pe = _first_finite(data.get('PE_Ratio'), info.get('forwardPE'), 15)
+        target_pe = float(np.clip(target_pe, 5, 35)) if pd.notna(target_pe) else np.nan
+        data['EPS_Growth_Target_PE'] = target_pe
+        eps_base = _finite_float(data.get('EPS_Diluted'))
+        growth_for_target = _finite_float(long_term_eps_growth)
+        if (
+            pd.notna(eps_base)
+            and eps_base > 0
+            and pd.notna(growth_for_target)
+            and pd.notna(target_pe)
+            and current_price
+            and current_price > 0
+        ):
+            target_growth_decimal = float(np.clip(growth_for_target / 100, -0.5, 0.35))
+            target_eps = eps_base * ((1 + target_growth_decimal) ** 5)
+            data['EPS_Growth_Price_Target'] = target_eps * target_pe if target_eps > 0 else np.nan
+            data['EPS_Growth_Price_Target_Distance_Pct'] = (
+                (data['EPS_Growth_Price_Target'] / current_price - 1) * 100
+                if pd.notna(data['EPS_Growth_Price_Target'])
+                else np.nan
+            )
         data['Piotroski_F-Score'] = calculate_piotroski_f_score(financials, balancesheet, cashflow, total_assets, data['ROA'], net_income)
         nopat = operating_income * (1 - 0.25) if operating_income else np.nan
         invested_capital = total_assets - current_liabilities if all(pd.notna([total_assets, current_liabilities])) else np.nan
+        data['ROCE'] = (ebit / invested_capital) * 100 if invested_capital and invested_capital > 0 else np.nan
         data['ROIC'] = (nopat / invested_capital) * 100 if invested_capital and invested_capital > 0 else np.nan
         data['Cash_ROIC'] = (fcf / invested_capital) * 100 if invested_capital and invested_capital > 0 else np.nan
         
@@ -3519,6 +4307,145 @@ def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
         # Update the tuple of periods passed to calculate_returns_cached
         returns_perf = _returns_perf_from_history(history, [5, 10, 21, 63, 126, 252])
         data.update(returns_perf)
+        if not history.empty and "Close" in history.columns:
+            close = pd.to_numeric(history["Close"], errors="coerce").dropna()
+            stock_simple_returns = close.pct_change(fill_method=None).dropna()
+            spy_hist_for_returns = etf_histories.get("SPY")
+            spy_close = (
+                pd.to_numeric(spy_hist_for_returns["Close"], errors="coerce").dropna()
+                if spy_hist_for_returns is not None and not spy_hist_for_returns.empty and "Close" in spy_hist_for_returns.columns
+                else pd.Series(dtype=float)
+            )
+
+            data["Return_1d"] = _pct_change_from_close(close, 1)
+            spy_return_1d = _pct_change_from_close(spy_close, 1)
+            data["Return_Relative_1d"] = (
+                data["Return_1d"] - spy_return_1d
+                if pd.notna(data["Return_1d"]) and pd.notna(spy_return_1d)
+                else np.nan
+            )
+            data["Return_1w"] = data.get("Return_5d")
+            data["Return_3m"] = data.get("Return_63d")
+            data["Return_6m"] = data.get("Return_126d")
+            data["Return_1y"] = data.get("Return_252d")
+            data["Return_2y"] = _pct_change_from_close(close, 504)
+            data["Return_YTD"] = _ytd_return_from_close(close)
+            regression_z, trend_cagr = _regression_z_score(close, 714)
+            data["Regression_Z_Score_2Y"] = regression_z
+            data["Medium_Term_Trend_CAGR"] = trend_cagr
+            data["Medium_Term_Trend_Label"] = (
+                "Positive" if pd.notna(trend_cagr) and trend_cagr > 0
+                else "Negative" if pd.notna(trend_cagr) and trend_cagr < 0
+                else "Flat"
+            )
+            market_cap_current = data.get("Market_Cap")
+            net_debt_proxy = (
+                enterprise_value - market_cap_current
+                if pd.notna(enterprise_value) and pd.notna(market_cap_current)
+                else 0
+            )
+            eps_growth_price_target = data.get("EPS_Growth_Price_Target")
+            if shares_outstanding and revenue and revenue > 0:
+                ps_history = (close * shares_outstanding / revenue).replace([np.inf, -np.inf], np.nan).dropna()
+                if not ps_history.empty:
+                    data["Price_To_Sales_Max_5Y"] = ps_history.max()
+                    data["Price_To_Sales_Median_5Y"] = ps_history.median()
+                    data["Price_To_Sales_Min_5Y"] = ps_history.min()
+                    ps_trend = _valuation_trend_snapshot(ps_history)
+                    data["Price_To_Sales_Trend_Midpoint_5Y"] = ps_trend["midpoint"]
+                if pd.notna(data.get("EV_Sales")) and pd.notna(data.get("PS_Ratio")) and data.get("PS_Ratio"):
+                    ev_sales_history = (
+                        ps_history * (data["EV_Sales"] / data["PS_Ratio"])
+                    ).replace([np.inf, -np.inf], np.nan).dropna()
+                    if not ev_sales_history.empty:
+                        data["EV_Sales_Median_Proxy"] = ev_sales_history.median()
+                        ev_sales_target = _implied_ev_multiple(
+                            eps_growth_price_target,
+                            shares_outstanding,
+                            net_debt_proxy,
+                            revenue,
+                        )
+                        ev_sales_trend = _valuation_trend_snapshot(ev_sales_history, implied_target=ev_sales_target)
+                        data["EV_Sales_Lower_Trend_5Y"] = ev_sales_trend["lower"]
+                        data["EV_Sales_Trend_Midpoint_5Y"] = ev_sales_trend["midpoint"]
+                        data["EV_Sales_Upper_Trend_5Y"] = ev_sales_trend["upper"]
+                        data["EV_Sales_Implied_Target_Line"] = ev_sales_trend["implied_target"]
+            if shares_outstanding and pd.notna(ebitda) and ebitda > 0:
+                ev_ebitda_history = ((close * shares_outstanding + net_debt_proxy) / ebitda).replace([np.inf, -np.inf], np.nan).dropna()
+                if not ev_ebitda_history.empty:
+                    data["EV_EBITDA_Median_Proxy"] = ev_ebitda_history.median()
+                    ev_ebitda_target = _implied_ev_multiple(
+                        eps_growth_price_target,
+                        shares_outstanding,
+                        net_debt_proxy,
+                        ebitda,
+                    )
+                    ev_ebitda_trend = _valuation_trend_snapshot(ev_ebitda_history, implied_target=ev_ebitda_target)
+                    data["EV_EBITDA_Lower_Trend_5Y"] = ev_ebitda_trend["lower"]
+                    data["EV_EBITDA_Trend_Midpoint_5Y"] = ev_ebitda_trend["midpoint"]
+                    data["EV_EBITDA_Upper_Trend_5Y"] = ev_ebitda_trend["upper"]
+                    data["EV_EBITDA_Implied_Target_Line"] = ev_ebitda_trend["implied_target"]
+
+            for label, period in [("3m", 63), ("6m", 126), ("1y", 252), ("2y", 504)]:
+                stock_return = _pct_change_from_close(close, period)
+                spy_return = _pct_change_from_close(spy_close, period)
+                data[f"Return_Relative_{label}"] = stock_return - spy_return if pd.notna(stock_return) and pd.notna(spy_return) else np.nan
+
+            data["MACD_Signal_Daily"] = _macd_signal(close)
+            weekly_close = close.resample("W-FRI").last() if isinstance(close.index, pd.DatetimeIndex) else pd.Series(dtype=float)
+            data["MACD_Signal_Weekly"] = _macd_signal(weekly_close)
+            data["Stochastic_Oscillator_40D"] = _stochastic_oscillator(close, 40)
+            data["Sigma_Score_20D"] = _tail_z_score(close, 20)
+            data["Sigma_Score_50D"] = _tail_z_score(close, 50)
+            data["Sigma_Score_200D"] = _tail_z_score(close, 200)
+            data["Z_Score_Absolute_3M"] = _tail_z_score(close, 63)
+            data["Z_Score_Absolute_2Y"] = _tail_z_score(close, 504)
+
+            if data.get("Best_Factor"):
+                best_etf_hist = etf_histories.get(data["Best_Factor"])
+                if best_etf_hist is not None and not best_etf_hist.empty and "Close" in best_etf_hist.columns:
+                    common_relative_idx = close.index.intersection(best_etf_hist.index)
+                    if len(common_relative_idx) >= 63:
+                        relative_close = close.loc[common_relative_idx] / best_etf_hist["Close"].loc[common_relative_idx]
+                        data["Z_Score_Relative_3M"] = _tail_z_score(relative_close, 63)
+                        data["Z_Score_Relative_2Y"] = _tail_z_score(relative_close, 504)
+
+            data["Gross_Profit_Margin_Current_Drawdown_5Y"] = _current_statement_ratio_drawdown_pct(
+                quarterly_financials,
+                quarterly_financials,
+                ["Gross Profit", "GrossProfit"],
+                ["Total Revenue", "TotalRevenue"],
+                max_cols=20,
+            )
+            data["Current_Drawdown_2Y"] = _current_drawdown_pct(close, 504)
+            data["Max_Drawdown_2Y"] = _max_drawdown_pct(close, 504)
+            data["Average_Drawdown_Days_2Y"] = _average_drawdown_days(close, 504)
+            data["Current_Drawdown_Days_2Y"] = _current_drawdown_days(close, 504)
+            data["Max_Drawdown_5Y"] = _max_drawdown_pct(close, 1260)
+            data["Median_Drawdown_5Y"] = _median_drawdown_pct(close, 1260)
+            data["Current_Rally_5Y"] = _current_rally_pct(close, 1260)
+            data["Max_Rally_5Y"] = _max_rally_pct(close, 1260)
+            data["Percent_To_20_DMA"] = _percent_to_dma(close, 20)
+            data["Percent_To_50_DMA"] = _percent_to_dma(close, 50)
+            data["Percent_To_100_DMA"] = _percent_to_dma(close, 100)
+            data["Percent_To_200_DMA"] = _percent_to_dma(close, 200)
+            data["Realized_Vol_1M"] = _realized_vol_pct(close, 21)
+            data["Realized_Vol_3M"] = _realized_vol_pct(close, 63)
+            data["Realized_Vol_1Y"] = _realized_vol_pct(close, 252)
+            data["ATR_14D_Pct"] = _atr_pct(history, 14)
+            data["ATR_30D_Pct"] = _atr_pct(history, 30)
+
+            for benchmark in ["SPY", "GLD", "TLT", "DBC"]:
+                benchmark_history = etf_histories.get(benchmark)
+                for window in [200, 90, 60, 20, 5]:
+                    data[f"{benchmark}_Correlation_{window}D"] = _rolling_corr_pct(
+                        stock_simple_returns, benchmark_history, window
+                    )
+            data["Top_Correlated_ETF"] = data.get("Best_Factor")
+            corr_score = data.get("Correlation_Score")
+            data["Top_Correlated_ETF_Correlation"] = (
+                corr_score * 100 if pd.notna(corr_score) and abs(corr_score) <= 1 else corr_score
+            )
 
         data['Growth'] = data.get('Sales_Growth_YOY')
         
@@ -3562,6 +4489,7 @@ def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
 
 def process_tickers(_tickers, _etf_histories, _sector_etf_map):
     results, returns_dict, failed_tickers = [], {}, []
+    prime_ticker_history_cache(_tickers)
     with ThreadPoolExecutor(max_workers=max(1, YF_MAX_WORKERS)) as executor:
         future_to_ticker = {
             executor.submit(process_single_ticker, ticker, _etf_histories, _sector_etf_map): ticker
@@ -3587,8 +4515,45 @@ def process_tickers(_tickers, _etf_histories, _sector_etf_map):
     # Sort by ticker for deterministic row order after concurrent fetch
     results.sort(key=lambda row: row[columns.index('Ticker')] if row else '')
     results_df = pd.DataFrame(results, columns=columns)
+
+    missing_frame = results_df.replace([np.inf, -np.inf], np.nan).isna()
+    for col in results_df.select_dtypes(include=["object"]).columns:
+        stripped = results_df[col].astype(str).str.strip()
+        missing_frame[col] = missing_frame[col] | stripped.isin({"", "None", "nan", "NaN", "N/A", "—"})
+
+    row_missing_pct = missing_frame.mean(axis=1).fillna(0.0)
+    row_missing_count = missing_frame.sum(axis=1).fillna(0).astype(int)
+    tickers_for_missing = results_df["Ticker"].astype(str) if "Ticker" in results_df.columns else pd.Series("", index=results_df.index)
+    names_for_missing = results_df["Name"].astype(str) if "Name" in results_df.columns else pd.Series("", index=results_df.index)
+    missing_rows = [
+        {
+            "ticker": str(tickers_for_missing.iloc[idx]),
+            "name": str(names_for_missing.iloc[idx]),
+            "missing_count": int(row_missing_count.iloc[idx]),
+            "missing_pct": round(float(row_missing_pct.iloc[idx]) * 100, 2),
+        }
+        for idx in row_missing_pct.sort_values(ascending=False).index
+    ]
+    results_df.attrs["missingness_by_stock"] = missing_rows
+    results_df.attrs["missingness_by_column"] = {
+        str(col): float(value)
+        for col, value in missing_frame.mean(axis=0).fillna(0.0).sort_values(ascending=False).items()
+    }
     
-    numeric_cols = [c for c in columns if c not in ['Ticker', 'Name', 'Sector', 'Best_Factor', 'Risk_Flag']]
+    text_cols = {
+        'Ticker',
+        'Name',
+        'Sector',
+        'Industry',
+        'Exchange',
+        'Currency',
+        'Best_Factor',
+        'Risk_Flag',
+        'Analyst_Recommendation_Label',
+        'Top_Correlated_ETF',
+        'Medium_Term_Trend_Label',
+    }
+    numeric_cols = [c for c in columns if c not in text_cols]
     results_df[numeric_cols] = results_df[numeric_cols].apply(pd.to_numeric, errors='coerce')
     
     skip_all_nan_zero = {
@@ -3598,6 +4563,7 @@ def process_tickers(_tickers, _etf_histories, _sector_etf_map):
         "Rolling_Market_Correlation",
         "Correlation_Score",
     }
+    skip_all_nan_zero.update(REQUESTED_METRIC_COLUMNS)
     for col in results_df.select_dtypes(include=np.number).columns:
         if results_df[col].isna().all():
             if col not in skip_all_nan_zero:

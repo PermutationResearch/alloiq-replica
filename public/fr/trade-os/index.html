@@ -359,6 +359,33 @@
             </div>
             <p id="quantStatus" class="notice"></p>
             <div id="quantKpis" class="kpi-grid"></div>
+            <section class="panel quant-metric-panel">
+              <div class="panel-head">
+                <h3>Quant Metric Explorer</h3>
+                <span>Piotroski, Z-score, growth, valuation, return, volatility, and correlation fields</span>
+              </div>
+              <div id="quantMetricHighlights" class="metric-chip-grid"></div>
+              <div class="metric-axis-grid">
+                <label>
+                  <span>Select metric for X-Axis</span>
+                  <select id="quantMetricXSelect"></select>
+                </label>
+                <label>
+                  <span>Select metric for Y-Axis</span>
+                  <select id="quantMetricYSelect"></select>
+                </label>
+              </div>
+              <div id="quantMetricSummary" class="metric-summary-grid"></div>
+              <div id="quantMetricTable"></div>
+            </section>
+            <section class="panel quant-context-panel">
+              <div class="panel-head">
+                <h3>Quant Signal Context</h3>
+                <span>Analyst posture, ranks, market sentiment, valuation, drawdown, and 2-year fundamentals</span>
+              </div>
+              <div id="quantContextKpis" class="metric-summary-grid"></div>
+              <div id="quantContextTable"></div>
+            </section>
             <section class="panel">
               <div class="panel-head">
                 <h3>Top 20 Risk-Adjusted Names
@@ -374,6 +401,13 @@
               </div>
               <div id="quantTopIrKpis" class="kpi-grid"></div>
               <div id="quantTopIrTable"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h3>Portfolio II</h3>
+                <span>Alpha Vol Target Momentum · weighted fundamentals, quality, growth, Sharpe, and relative Z-score</span>
+              </div>
+              <div id="quantPortfolioIITable"></div>
             </section>
             <section class="panel">
               <div class="panel-head">
@@ -646,6 +680,16 @@
                 <div id="marketPerformanceChart" class="market-performance-chart" role="img" aria-label="Portfolio backtest performance chart"></div>
               </div>
               <div id="marketChartLegend" class="market-chart-legend"></div>
+            </section>
+            <section class="panel chart-panel market-wall-panel">
+              <div class="panel-head">
+                <h3>Wall / Vol Exhaustion</h3>
+                <span>Sectors % to call wall, SPY vol ratio, and topping-pattern triggers</span>
+              </div>
+              <div id="marketWallSignalKpis" class="market-signal-strip"></div>
+              <div id="marketWallSignalChart" class="market-wall-signal-chart"></div>
+              <div id="marketWallSignalLegend" class="market-chart-legend"></div>
+              <p id="marketWallSignalNote" class="curve-note"></p>
             </section>
             <section class="panel">
               <div class="panel-head">

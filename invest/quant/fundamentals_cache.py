@@ -104,7 +104,7 @@ def store(ticker: str, fundamentals: dict[str, Any]) -> None:
 
 @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=8), reraise=True)
 def _fetch_history(ticker_obj: "yf.Ticker"):
-    return ticker_obj.history(period="3y", auto_adjust=True, interval="1d").tz_localize(None)
+    return ticker_obj.history(period="5y", auto_adjust=True, interval="1d").tz_localize(None)
 
 
 def install_fundamentals_cache(core, ttl_days: float = DEFAULT_TTL_DAYS) -> None:
@@ -114,10 +114,19 @@ def install_fundamentals_cache(core, ttl_days: float = DEFAULT_TTL_DAYS) -> None
 
     def cached_fetch_ticker_data(ticker_symbol: str):
         cached = load_cached(ticker_symbol, ttl_days)
-        core._yf_throttle()
         ticker = yf.Ticker(ticker_symbol)
-        history = _fetch_history(ticker)
+        history = pd.DataFrame()
+        cached_history = getattr(core, "_cached_ticker_history", None)
+        if callable(cached_history):
+            try:
+                history = cached_history(ticker_symbol)
+            except Exception:
+                history = pd.DataFrame()
+        if history.empty:
+            core._yf_throttle()
+            history = _fetch_history(ticker)
         if cached is None:
+            core._yf_throttle()
             cached = {
                 "info": ticker.info,
                 "financials": ticker.financials,

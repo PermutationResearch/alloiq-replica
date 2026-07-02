@@ -27,6 +27,49 @@ datacenter_supply_chain:
   - DELL
   - HPE
 
+# Names explicitly requested for ongoing quant monitoring.
+ai_market_watchlist:
+  - NGVT
+  - NEE
+  - NXPI
+  - MSFT
+  - CRM
+  - AVGO
+  - AI
+  - HPQ
+  - SO
+  - DELL
+  - SMCI
+  - META
+  - PLTR
+  - CRWD
+  - TYL
+  - NVDA
+  - AMZN
+  - AMD
+  - CDNS
+  - MU
+  - NET
+  - ADBE
+  - JCI
+  - RGTI
+  - IBM
+  - FTNT
+  - ETR
+  - NI
+  - PANW
+  - CEG
+  - INTC
+  - PEG
+  - VST
+  - SNOW
+  - QCOM
+  - TSLA
+  - UBER
+  - AAPL
+  - ORCL
+  - GOOG
+
 supplemental_by_bucket:
   ai_platforms:
     - GOOGL

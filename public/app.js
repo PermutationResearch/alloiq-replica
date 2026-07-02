@@ -3476,6 +3476,497 @@ function formatQuantMetric(value, detailFallback = "") {
   return number.format(n);
 }
 
+const QUANT_REQUESTED_WATCHLIST = [
+  "NGVT", "NEE", "NXPI", "MSFT", "CRM", "AVGO", "AI", "HPQ", "SO", "DELL",
+  "SMCI", "META", "PLTR", "CRWD", "TYL", "NVDA", "AMZN", "AMD", "CDNS", "MU",
+  "NET", "ADBE", "JCI", "RGTI", "IBM", "FTNT", "ETR", "NI", "PANW", "CEG",
+  "INTC", "PEG", "VST", "SNOW", "QCOM", "TSLA", "UBER", "AAPL", "ORCL", "GOOG",
+];
+
+const QUANT_METRIC_CATALOG = [
+  { key: "Portfolio_II_Score", label: "Portfolio II Score", group: "Portfolio II", note: "Alpha Vol Target Momentum score" },
+  { key: "Portfolio_II_Rank", label: "Portfolio II Rank", group: "Portfolio II" },
+  { key: "Portfolio_II_Weight", label: "Portfolio II Weight", group: "Portfolio II" },
+  { key: "Rank_In_Portfolio", label: "Rank in Portfolio", group: "Rank" },
+  { key: "Portfolio_Rank_Count", label: "Portfolio Rank Count", group: "Rank" },
+  { key: "Portfolio_Weight", label: "Portfolio Weight", group: "Rank" },
+  { key: "Piotroski_F-Score", label: "Piotroski F-Score", group: "Quality", note: "6.00-9.00 quality band" },
+  { key: "Z_Score_Relative_2Y", label: "Z-S Rel 2Y", group: "Z-score", note: "2Y relative to top ETF" },
+  { key: "Relative_Z_Score", label: "Relative Z-Score", group: "Z-score", note: "Legacy relative strength z" },
+  { key: "Sales_Growth_TTM", label: "Sales Growth TTM", group: "Growth" },
+  { key: "Assets_Growth_TTM", label: "Assets Growth TTM", group: "Growth" },
+  { key: "Earnings_Growth_TTM", label: "Earnings Growth TTM", group: "Growth" },
+  { key: "FCF_Growth_TTM", label: "FCF Growth TTM", group: "Growth" },
+  { key: "Revenue", label: "Revenue", group: "Statement" },
+  { key: "Cost_Of_Revenue", label: "Cost of Revenue", group: "Statement" },
+  { key: "Gross_Profit", label: "Gross Profit", group: "Statement" },
+  { key: "Operating_Expenses", label: "Operating Expenses", group: "Statement" },
+  { key: "Selling_General_Administrative", label: "SG&A", group: "Statement" },
+  { key: "Research_And_Development", label: "Research & Development", group: "Statement" },
+  { key: "Operating_Income_Loss", label: "Operating Income (Loss)", group: "Statement" },
+  { key: "EBITDA", label: "EBITDA", group: "Statement" },
+  { key: "EPS_Diluted", label: "EPS, Diluted", group: "Statement" },
+  { key: "Cash_And_Equivalents", label: "Cash and Equivalents", group: "Balance Sheet" },
+  { key: "Total_Current_Assets", label: "Total Current Assets", group: "Balance Sheet" },
+  { key: "Total_Noncurrent_Assets", label: "Total Noncurrent Assets", group: "Balance Sheet" },
+  { key: "Total_Current_Liabilities", label: "Total Current Liabilities", group: "Balance Sheet" },
+  { key: "Total_Noncurrent_Liabilities", label: "Total Noncurrent Liabilities", group: "Balance Sheet" },
+  { key: "Total_Assets", label: "Total Assets", group: "Balance Sheet" },
+  { key: "Total_Liabilities", label: "Total Liabilities", group: "Balance Sheet" },
+  { key: "Total_Liabilities_And_Equity", label: "Total Liabilities & Equity", group: "Balance Sheet" },
+  { key: "Cash_Ratio", label: "Cash Ratio", group: "Balance Sheet" },
+  { key: "Equity_to_Total_Assets", label: "Equity-to-Total-Assets Ratio", group: "Balance Sheet" },
+  { key: "PS_Ratio", label: "P/Sales", group: "Valuation" },
+  { key: "Price_To_Sales_Max_5Y", label: "Price to Sales Max 5Y", group: "Valuation" },
+  { key: "Price_To_Sales_Min_5Y", label: "Price to Sales Min 5Y", group: "Valuation" },
+  { key: "Price_To_Sales_Trend_Midpoint_5Y", label: "Price to Sales Trend Midpoint 5Y", group: "Valuation" },
+  { key: "EPS_Growth_5Y_Avg", label: "5Y EPS Growth", group: "Valuation" },
+  { key: "Long_Term_EPS_Growth_Rate", label: "Long-Term EPS Growth", group: "Valuation" },
+  { key: "EPS_Growth_Target_PE", label: "EPS Growth Target P/E", group: "Valuation" },
+  { key: "EPS_Growth_Price_Target", label: "EPS Growth Price Target", group: "Valuation" },
+  { key: "EPS_Growth_Price_Target_Distance_Pct", label: "Distance to EPS Growth Target", group: "Valuation" },
+  { key: "EV_EBITDA", label: "EV/EBITDA", group: "Valuation" },
+  { key: "EV_EBITDA_Lower_Trend_5Y", label: "EV/EBITDA Lower Trend 5Y", group: "Valuation" },
+  { key: "EV_EBITDA_Trend_Midpoint_5Y", label: "EV/EBITDA Trend Midpoint 5Y", group: "Valuation" },
+  { key: "EV_EBITDA_Upper_Trend_5Y", label: "EV/EBITDA Upper Trend 5Y", group: "Valuation" },
+  { key: "EV_EBITDA_Implied_Target_Line", label: "EV/EBITDA Implied Target Line", group: "Valuation" },
+  { key: "Price_To_Book_Value", label: "Price to Book Value", group: "Valuation" },
+  { key: "PE_Ratio", label: "P/E", group: "Valuation" },
+  { key: "EV_Sales", label: "EV/Sales", group: "Valuation" },
+  { key: "EV_Sales_Lower_Trend_5Y", label: "EV/Sales Lower Trend 5Y", group: "Valuation" },
+  { key: "EV_Sales_Trend_Midpoint_5Y", label: "EV/Sales Trend Midpoint 5Y", group: "Valuation" },
+  { key: "EV_Sales_Upper_Trend_5Y", label: "EV/Sales Upper Trend 5Y", group: "Valuation" },
+  { key: "EV_Sales_Implied_Target_Line", label: "EV/Sales Implied Target Line", group: "Valuation" },
+  { key: "EV_FCF", label: "EV/FCF", group: "Valuation" },
+  { key: "Return_1w", label: "Returns Absolute 1W", group: "Returns" },
+  { key: "Return_3m", label: "Returns Absolute 3M", group: "Returns" },
+  { key: "Return_Relative_3m", label: "Returns Relative 3M", group: "Returns" },
+  { key: "Return_6m", label: "Returns Absolute 6M", group: "Returns" },
+  { key: "Return_Relative_6m", label: "Returns Relative 6M", group: "Returns" },
+  { key: "Return_1y", label: "Returns Absolute 1Y", group: "Returns" },
+  { key: "Return_Relative_1y", label: "Returns Relative 1Y", group: "Returns" },
+  { key: "Return_2y", label: "Returns Absolute 2Y", group: "Returns" },
+  { key: "Return_Relative_2y", label: "Returns Relative 2Y", group: "Returns" },
+  { key: "Return_YTD", label: "Returns Absolute YTD", group: "Returns" },
+  { key: "Return_1d", label: "Returns Absolute 1D", group: "Returns" },
+  { key: "MACD_Signal_Daily", label: "MACD Signal Daily", group: "Technical" },
+  { key: "MACD_Signal_Weekly", label: "MACD Signal Weekly", group: "Technical" },
+  { key: "Stochastic_Oscillator_40D", label: "Stochastic Oscillator 40D", group: "Technical" },
+  { key: "Sigma_Score_20D", label: "Sigma Score 20 Days", group: "Technical" },
+  { key: "Sigma_Score_200D", label: "Sigma Score 200 Days", group: "Technical" },
+  { key: "Sigma_Score_50D", label: "Sigma Score 50 Days", group: "Technical" },
+  { key: "Z_Score_Absolute_3M", label: "Z-Score Absolute 3M", group: "Z-score" },
+  { key: "Z_Score_Relative_3M", label: "Z-Score Relative 3M", group: "Z-score" },
+  { key: "Z_Score_Absolute_2Y", label: "Z-Score Absolute 2Y", group: "Z-score" },
+  { key: "Gross_Profit_Margin_Current_Drawdown_5Y", label: "Gross Profit Margin Current Drawdown 5Y", group: "Drawdown" },
+  { key: "Max_Drawdown_2Y", label: "Max Drawdown 2Y", group: "Drawdown" },
+  { key: "Max_Drawdown_5Y", label: "Max Drawdown 5Y", group: "Drawdown" },
+  { key: "Median_Drawdown_5Y", label: "Median Drawdown 5Y", group: "Drawdown" },
+  { key: "Current_Rally_5Y", label: "Current Rally 5Y", group: "Drawdown" },
+  { key: "Max_Rally_5Y", label: "Max Rally 5Y", group: "Drawdown" },
+  { key: "Percent_To_20_DMA", label: "Percent to 20-DMA", group: "Distance" },
+  { key: "Percent_To_50_DMA", label: "Percent to 50-DMA", group: "Distance" },
+  { key: "Percent_To_100_DMA", label: "Percent to 100-DMA", group: "Distance" },
+  { key: "Percent_To_200_DMA", label: "Percent to 200-DMA", group: "Distance" },
+  { key: "Realized_Vol_1M", label: "Realized Vol 1M", group: "Volatility" },
+  { key: "Realized_Vol_3M", label: "Realized Vol 3M", group: "Volatility" },
+  { key: "Realized_Vol_1Y", label: "Realized Vol 1Y", group: "Volatility" },
+  { key: "ATR_14D_Pct", label: "Average True Range 14-Days Percent", group: "Volatility" },
+  { key: "ATR_30D_Pct", label: "Average True Range 30-Days Percent", group: "Volatility" },
+  { key: "Net_Profit_Margin", label: "Net Profit Margin", group: "Profitability" },
+  { key: "ROA", label: "Return on Assets", group: "Profitability" },
+  { key: "ROE", label: "Return on Equity", group: "Profitability" },
+  { key: "Operating_Margin", label: "Operating Margin", group: "Profitability" },
+  { key: "ROIC", label: "Return on Invested Capital", group: "Profitability" },
+  { key: "ROCE", label: "Return on Capital Employed", group: "Profitability" },
+  { key: "SPY_Correlation_200D", label: "SPY Correlation 200D", group: "Correlation" },
+  { key: "SPY_Correlation_90D", label: "SPY Correlation 90D", group: "Correlation" },
+  { key: "SPY_Correlation_60D", label: "SPY Correlation 60D", group: "Correlation" },
+  { key: "SPY_Correlation_20D", label: "SPY Correlation 20D", group: "Correlation" },
+  { key: "SPY_Correlation_5D", label: "SPY Correlation 5D", group: "Correlation" },
+  { key: "GLD_Correlation_200D", label: "GLD Correlation 200D", group: "Correlation" },
+  { key: "GLD_Correlation_90D", label: "GLD Correlation 90D", group: "Correlation" },
+  { key: "GLD_Correlation_60D", label: "GLD Correlation 60D", group: "Correlation" },
+  { key: "GLD_Correlation_20D", label: "GLD Correlation 20D", group: "Correlation" },
+  { key: "GLD_Correlation_5D", label: "GLD Correlation 5D", group: "Correlation" },
+  { key: "TLT_Correlation_200D", label: "TLT Correlation 200D", group: "Correlation" },
+  { key: "TLT_Correlation_90D", label: "TLT Correlation 90D", group: "Correlation" },
+  { key: "TLT_Correlation_60D", label: "TLT Correlation 60D", group: "Correlation" },
+  { key: "TLT_Correlation_20D", label: "TLT Correlation 20D", group: "Correlation" },
+  { key: "TLT_Correlation_5D", label: "TLT Correlation 5D", group: "Correlation" },
+  { key: "DBC_Correlation_200D", label: "DBC Correlation 200D", group: "Correlation" },
+  { key: "DBC_Correlation_90D", label: "DBC Correlation 90D", group: "Correlation" },
+  { key: "DBC_Correlation_60D", label: "DBC Correlation 60D", group: "Correlation" },
+  { key: "DBC_Correlation_20D", label: "DBC Correlation 20D", group: "Correlation" },
+  { key: "DBC_Correlation_5D", label: "DBC Correlation 5D", group: "Correlation" },
+];
+
+[
+  { key: "Industry", label: "Industry", group: "Identity" },
+  { key: "Rank_Overall", label: "Rank in Universe", group: "Rank" },
+  { key: "Rank_In_Sector", label: "Rank in Sector", group: "Rank" },
+  { key: "Rank_In_Industry", label: "Rank in Industry", group: "Rank" },
+  { key: "Rank_In_Peer_Group", label: "Rank in Peer Group", group: "Rank" },
+  { key: "Analyst_Price_Target", label: "Analyst Price Target", group: "Analyst" },
+  { key: "Analyst_Target_High_Price", label: "Analyst Target High", group: "Analyst" },
+  { key: "Analyst_Target_Low_Price", label: "Analyst Target Low", group: "Analyst" },
+  { key: "Analyst_Target_Median_Price", label: "Analyst Target Median", group: "Analyst" },
+  { key: "Analyst_Price_Target_Distance_Pct", label: "Distance to Analyst PT", group: "Analyst" },
+  { key: "Analyst_Recommendation_Mean", label: "Analyst Recommendation Mean", group: "Analyst" },
+  { key: "Analyst_Strong_Buy_Rating", label: "Analyst Strong Buy Rating", group: "Analyst" },
+  { key: "Analyst_Buy_Rating", label: "Analyst Buy Rating", group: "Analyst" },
+  { key: "Analyst_Hold_Rating", label: "Analyst Hold Rating", group: "Analyst" },
+  { key: "Analyst_Sell_Rating", label: "Analyst Sell Rating", group: "Analyst" },
+  { key: "Analyst_Strong_Sell_Rating", label: "Analyst Strong Sell Rating", group: "Analyst" },
+  { key: "Revenue_Growth_2Y_Avg", label: "2Y Avg Revenue Growth", group: "Fundamental Baseline" },
+  { key: "Gross_Profit_Margin_2Y_Avg", label: "2Y Avg Gross Profit % Revenue", group: "Fundamental Baseline" },
+  { key: "Operating_Expenses_To_Revenue_2Y_Avg", label: "2Y Avg OpEx % Revenue", group: "Fundamental Baseline" },
+  { key: "Latest_Share_Count", label: "Latest Share Count", group: "Fundamental Baseline" },
+  { key: "Share_Count_Growth_YOY", label: "Share Count Growth YoY", group: "Fundamental Baseline" },
+  { key: "Price_To_Sales_Median_5Y", label: "Price to Sales Median 5Y", group: "Valuation" },
+  { key: "EV_Sales_Median_Proxy", label: "EV/Sales Median Proxy", group: "Valuation" },
+  { key: "EV_EBITDA_Median_Proxy", label: "EV/EBITDA Median Proxy", group: "Valuation" },
+  { key: "Top_Correlated_ETF_Correlation", label: "Top Correlated ETF Correlation", group: "Correlation" },
+  { key: "Return_Relative_1d", label: "Returns Relative 1D", group: "Returns" },
+  { key: "Current_Drawdown_2Y", label: "Current Drawdown 2Y", group: "Drawdown" },
+  { key: "Average_Drawdown_Days_2Y", label: "Average Drawdown Days 2Y", group: "Drawdown" },
+  { key: "Current_Drawdown_Days_2Y", label: "Current Drawdown Days 2Y", group: "Drawdown" },
+  { key: "Regression_Z_Score_2Y", label: "Standard Deviation From Trend", group: "Trend" },
+  { key: "Medium_Term_Trend_CAGR", label: "Medium-Term Trend CAGR", group: "Trend" },
+].forEach((metric) => {
+  if (!QUANT_METRIC_CATALOG.some((existing) => existing.key === metric.key)) {
+    QUANT_METRIC_CATALOG.push(metric);
+  }
+});
+
+const QUANT_METRIC_BY_KEY = new Map(QUANT_METRIC_CATALOG.map((metric) => [metric.key, metric]));
+
+function quantMetricLabel(key) {
+  return QUANT_METRIC_BY_KEY.get(key)?.label || labelize(key);
+}
+
+function quantMetricValue(row, key) {
+  const value = row?.[key];
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
+}
+
+function quantMetricRows(rows, key) {
+  return rows.filter((row) => quantMetricValue(row, key) != null);
+}
+
+function quantMetricFormat(key, value) {
+  if (value == null || !Number.isFinite(Number(value))) return "—";
+  const n = Number(value);
+  if (/Z_Score|Relative_Z|Sigma|Regression_Z/.test(key)) {
+    return number.format(n);
+  }
+  if (/Share_Count|Shares|Latest_Share_Count/.test(key) && !/Growth/.test(key)) {
+    return compactNumber.format(n);
+  }
+  if (/Days|Rank|Count/.test(key) && !/Growth/.test(key)) {
+    return formatQuantNumber(n, 0);
+  }
+  if (/PE_Ratio|PS_Ratio|EV_EBITDA|EV_Sales|EV_FCF|Price_To_Sales|Price_To_Book_Value|Cash_Ratio|Equity_to_Total_Assets|EPS_Growth_Target_PE/.test(key)) {
+    return formatQuantNumber(n, Math.abs(n) >= 100 ? 1 : 2);
+  }
+  if (/^EPS_Growth_Price_Target$/.test(key)) {
+    return moneyCompact.format(n);
+  }
+  if (/Return|Growth|Margin|Yield|DMA|Vol|ATR|Drawdown|Rally|Correlation|ROA|ROE|ROIC|ROCE|Stochastic|Medium_Term_Trend_CAGR|To_Revenue/.test(key)) {
+    return `${n.toFixed(Math.abs(n) >= 100 ? 1 : 2)}%`;
+  }
+  if (/Revenue|Gross_Profit$|Assets|Liabilities|Cash_And_Equivalents|Free_Cash_Flow|Cost_Of_Revenue|Operating_Expenses|Operating_Income_Loss|Research_And_Development|Selling_General|^EBITDA$|EPS_Diluted|Analyst_Price_Target|Analyst_Target|EPS_Growth_Price_Target/.test(key)) {
+    return moneyCompact.format(n);
+  }
+  return formatQuantNumber(n, Math.abs(n) >= 100 ? 1 : 2);
+}
+
+function quantMetricStats(rows, key) {
+  const vals = quantMetricRows(rows, key).map((row) => quantMetricValue(row, key));
+  if (!vals.length) return { count: 0, avg: null, min: null, max: null };
+  const sorted = [...vals].sort((a, b) => a - b);
+  return {
+    count: vals.length,
+    avg: vals.reduce((sum, value) => sum + value, 0) / vals.length,
+    min: sorted[0],
+    max: sorted[sorted.length - 1],
+  };
+}
+
+function renderQuantMetricExplorer(block, rows) {
+  const chips = document.getElementById("quantMetricHighlights");
+  const xSelect = document.getElementById("quantMetricXSelect");
+  const ySelect = document.getElementById("quantMetricYSelect");
+  const summary = document.getElementById("quantMetricSummary");
+  const table = document.getElementById("quantMetricTable");
+  if (!chips && !xSelect && !ySelect && !summary && !table) return;
+
+  const rankingRows = filterItems(rows || []);
+  const keySet = new Set(rankingRows.flatMap((row) => Object.keys(row || {})));
+  const pinnedMetricKeys = new Set([
+    "Z_Score_Absolute_2Y",
+    "Z_Score_Relative_2Y",
+    "Sales_Growth_TTM",
+    "Earnings_Growth_TTM",
+    "Piotroski_F-Score",
+  ]);
+  const options = QUANT_METRIC_CATALOG.filter((metric) => keySet.has(metric.key) || pinnedMetricKeys.has(metric.key));
+  const optionHtml = options
+    .map((metric) => `<option value="${escapeAttribute(metric.key)}">${escapeHtml(metric.label)} · ${escapeHtml(metric.group)}</option>`)
+    .join("");
+
+  const defaultX = options.some((metric) => metric.key === "Z_Score_Absolute_2Y") ? "Z_Score_Absolute_2Y" : "Relative_Z_Score";
+  const defaultY = options.some((metric) => metric.key === "Z_Score_Relative_2Y") ? "Z_Score_Relative_2Y" : "Piotroski_F-Score";
+  state.quantMetricX = state.quantMetricX || defaultX;
+  state.quantMetricY = state.quantMetricY || defaultY;
+
+  [xSelect, ySelect].forEach((select, index) => {
+    if (!select) return;
+    const selected = index === 0 ? state.quantMetricX : state.quantMetricY;
+    select.innerHTML = optionHtml;
+    select.value = options.some((metric) => metric.key === selected) ? selected : (index === 0 ? defaultX : defaultY);
+    if (!select.dataset.wired) {
+      select.dataset.wired = "1";
+      select.addEventListener("change", () => {
+        state.quantMetricX = xSelect?.value || defaultX;
+        state.quantMetricY = ySelect?.value || defaultY;
+        renderQuantMetricExplorer(block, rankingRows);
+      });
+    }
+  });
+
+  const loadedWatch = QUANT_REQUESTED_WATCHLIST.filter((symbol) => rankingRows.some((row) => row.Ticker === symbol));
+  const highlightKeys = ["Piotroski_F-Score", "Z_Score_Relative_2Y", "Sales_Growth_TTM", "Earnings_Growth_TTM", "FCF_Growth_TTM", "SPY_Correlation_200D"];
+  if (chips) {
+    chips.innerHTML = [
+      `<article class="metric-chip metric-chip-watch"><span>Tracked names loaded</span><strong>${loadedWatch.length}/${QUANT_REQUESTED_WATCHLIST.length}</strong><small>${escapeHtml(loadedWatch.slice(0, 8).join(", ") || "Next quant run will fill this watchlist")}</small></article>`,
+      ...highlightKeys.map((key) => {
+        const stats = quantMetricStats(rankingRows, key);
+        const metric = QUANT_METRIC_BY_KEY.get(key);
+        return `
+          <button class="metric-chip" type="button" data-metric="${escapeAttribute(key)}">
+            <span>${escapeHtml(metric?.label || key)}</span>
+            <strong>${quantMetricFormat(key, stats.avg)}</strong>
+            <small>${stats.count ? `${stats.count} names · avg` : "Not in current snapshot"}</small>
+          </button>
+        `;
+      }),
+    ].join("");
+    chips.querySelectorAll("button[data-metric]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.quantMetricY = button.dataset.metric || defaultY;
+        renderQuantMetricExplorer(block, rankingRows);
+      });
+    });
+  }
+
+  const xKey = xSelect?.value || state.quantMetricX || defaultX;
+  const yKey = ySelect?.value || state.quantMetricY || defaultY;
+  const xStats = quantMetricStats(rankingRows, xKey);
+  const yStats = quantMetricStats(rankingRows, yKey);
+  if (summary) {
+    summary.innerHTML = [
+      { label: `X · ${quantMetricLabel(xKey)}`, value: quantMetricFormat(xKey, xStats.avg), detail: `${xStats.count} names with data` },
+      { label: `Y · ${quantMetricLabel(yKey)}`, value: quantMetricFormat(yKey, yStats.avg), detail: `${yStats.count} names with data` },
+      { label: "Piotroski quality band", value: "6.00 - 9.00", detail: "Higher quality filter" },
+      { label: "Watchlist coverage", value: `${loadedWatch.length}/${QUANT_REQUESTED_WATCHLIST.length}`, detail: "Requested names in current score run" },
+    ].map(kpiTemplate).join("");
+  }
+
+  if (table) {
+    const candidateRows = rankingRows
+      .filter((row) => QUANT_REQUESTED_WATCHLIST.includes(row.Ticker) || quantMetricValue(row, yKey) != null || quantMetricValue(row, xKey) != null)
+      .sort((a, b) => {
+        const aWatch = QUANT_REQUESTED_WATCHLIST.includes(a.Ticker) ? 1 : 0;
+        const bWatch = QUANT_REQUESTED_WATCHLIST.includes(b.Ticker) ? 1 : 0;
+        if (aWatch !== bWatch) return bWatch - aWatch;
+        return (quantMetricValue(b, yKey) ?? -Infinity) - (quantMetricValue(a, yKey) ?? -Infinity);
+      })
+      .slice(0, 80);
+    table.innerHTML = candidateRows.length
+      ? `
+        <div class="core-table-wrap">
+          <table class="core-position-table">
+            <thead>
+              <tr>
+                <th>Ticker</th>
+                <th>Name</th>
+                <th>Sector</th>
+                <th>${escapeHtml(quantMetricLabel(xKey))}</th>
+                <th>${escapeHtml(quantMetricLabel(yKey))}</th>
+                <th>Piotroski</th>
+                <th>Z-S Rel 2Y</th>
+                <th>Top ETF</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${candidateRows.map((row) => `
+                <tr class="searchable${QUANT_REQUESTED_WATCHLIST.includes(row.Ticker) ? " row-highlight" : ""}" data-search="${searchAttribute(row)}">
+                  <td><strong>${escapeHtml(row.Ticker || "")}</strong></td>
+                  <td>${escapeHtml(row.Name || "")}</td>
+                  <td>${escapeHtml(labelize(row.Sector || ""))}</td>
+                  <td>${quantMetricFormat(xKey, quantMetricValue(row, xKey))}</td>
+                  <td>${quantMetricFormat(yKey, quantMetricValue(row, yKey))}</td>
+                  <td>${quantMetricFormat("Piotroski_F-Score", quantMetricValue(row, "Piotroski_F-Score"))}</td>
+                  <td>${quantMetricFormat("Z_Score_Relative_2Y", quantMetricValue(row, "Z_Score_Relative_2Y"))}</td>
+                  <td>${escapeHtml(row.Best_Factor || "—")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `
+      : empty("No metric rows available in this snapshot.");
+  }
+}
+
+function quantTextValue(row, key, fallback = "—") {
+  const value = row?.[key];
+  if (value == null || value === "") return fallback;
+  return String(value);
+}
+
+function quantRankValue(row, rankKey, countKey) {
+  const rank = quantMetricValue(row, rankKey);
+  const count = quantMetricValue(row, countKey);
+  if (rank == null) return "—";
+  return count == null ? `#${formatQuantNumber(rank, 0)}` : `${formatQuantNumber(rank, 0)} / ${formatQuantNumber(count, 0)}`;
+}
+
+function quantAverage(rows, key) {
+  const values = rows.map((row) => quantMetricValue(row, key)).filter((value) => value != null);
+  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+}
+
+function quantMode(rows, key) {
+  const counts = new Map();
+  rows.forEach((row) => {
+    const value = quantTextValue(row, key, "");
+    if (!value) return;
+    counts.set(value, (counts.get(value) || 0) + 1);
+  });
+  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
+}
+
+function renderQuantSignalContext(block, rows) {
+  const kpis = document.getElementById("quantContextKpis");
+  const table = document.getElementById("quantContextTable");
+  if (!kpis && !table) return;
+
+  const rankingRows = filterItems(rows || []);
+  const watchRows = rankingRows.filter((row) => QUANT_REQUESTED_WATCHLIST.includes(row.Ticker));
+  const contextRows = (watchRows.length ? watchRows : rankingRows)
+    .slice()
+    .sort((a, b) => {
+      const aWatch = QUANT_REQUESTED_WATCHLIST.includes(a.Ticker) ? 0 : 1;
+      const bWatch = QUANT_REQUESTED_WATCHLIST.includes(b.Ticker) ? 0 : 1;
+      if (aWatch !== bWatch) return aWatch - bWatch;
+      return (quantMetricValue(a, "Rank_Overall") ?? Infinity) - (quantMetricValue(b, "Rank_Overall") ?? Infinity);
+    })
+    .slice(0, 80);
+
+  const sentiment = block.market_sentiment || {};
+  const dataQuality = block.data_quality || {};
+  const mostMissingStock = Array.isArray(dataQuality.stocks_most_missing) ? dataQuality.stocks_most_missing[0] : null;
+  const missingByTicker = new Map(
+    (dataQuality.stocks_most_missing || []).map((row) => [String(row.ticker || "").toUpperCase(), row])
+  );
+  const sentimentLatest = sentiment.latest == null ? null : Number(sentiment.latest);
+  const analystRows = rankingRows.filter((row) => quantMetricValue(row, "Analyst_Price_Target_Distance_Pct") != null);
+  const drawdownRows = rankingRows.filter((row) => quantMetricValue(row, "Current_Drawdown_2Y") != null);
+  const strongSellCount = rankingRows.filter((row) => Number(row.Analyst_Strong_Sell_Rating || 0) > 0).length;
+
+  if (kpis) {
+    kpis.innerHTML = [
+      {
+        label: "Median sentiment",
+        value: sentimentLatest == null ? "—" : `${sentimentLatest.toFixed(1)}%K`,
+        detail: sentiment.status === "ok"
+          ? `Top ${sentiment.sample_size || 0}/${sentiment.target_sample_size || 750} processed names · upper ${quantMetricFormat("Stochastic_Oscillator_40D", sentiment.upper_limit)} · lower ${quantMetricFormat("Stochastic_Oscillator_40D", sentiment.lower_limit)}`
+          : (sentiment.reason || "Pending next quant run"),
+      },
+      {
+        label: "Analyst PT gap",
+        value: quantMetricFormat("Analyst_Price_Target_Distance_Pct", quantAverage(analystRows, "Analyst_Price_Target_Distance_Pct")),
+        detail: `${analystRows.length} names with target data · ${strongSellCount} strong-sell flags`,
+      },
+      {
+        label: "Median drawdown",
+        value: quantMetricFormat("Current_Drawdown_2Y", quantAverage(drawdownRows, "Current_Drawdown_2Y")),
+        detail: `${drawdownRows.length} names with 2Y drawdown context`,
+      },
+      {
+        label: "Dominant top ETF",
+        value: quantMode(contextRows, "Top_Correlated_ETF"),
+        detail: "Top absolute rolling correlation in the quant ETF set",
+      },
+      {
+        label: "Sparse columns dropped",
+        value: String(dataQuality.dropped_column_count || 0),
+        detail: `Missing threshold ${dataQuality.sparse_column_threshold_pct == null ? "n/a" : `${dataQuality.sparse_column_threshold_pct}%`} · epoch fields ${dataQuality.epoch_columns_converted?.length || 0}`,
+      },
+      {
+        label: "Most missing stock",
+        value: mostMissingStock?.ticker || "—",
+        detail: mostMissingStock ? `${mostMissingStock.missing_pct}% missing before cleanup` : "No missingness audit in this snapshot",
+      },
+    ].map(kpiTemplate).join("");
+  }
+
+  if (!table) return;
+  table.innerHTML = contextRows.length
+    ? `
+      <div class="core-table-wrap quant-context-wrap">
+        <table class="core-position-table quant-context-table">
+          <thead>
+            <tr>
+              <th>Ticker</th>
+              <th>Analyst</th>
+              <th>PT Gap</th>
+              <th>Top ETF</th>
+              <th>Rank</th>
+              <th>Sector Rank</th>
+              <th>Z Abs 2Y</th>
+              <th>Z Rel 2Y</th>
+              <th>Rev 2Y</th>
+              <th>Gross %</th>
+              <th>OpEx %</th>
+              <th>Drawdown</th>
+              <th>DD Days</th>
+              <th>EV/Sales</th>
+              <th>Trend</th>
+              <th>Missing</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${contextRows.map((row) => `
+              <tr class="searchable${QUANT_REQUESTED_WATCHLIST.includes(row.Ticker) ? " row-highlight" : ""}" data-search="${searchAttribute(row)}">
+                <td><strong>${escapeHtml(row.Ticker || "")}</strong></td>
+                <td>${escapeHtml(quantTextValue(row, "Analyst_Recommendation_Label"))}</td>
+                <td>${quantMetricFormat("Analyst_Price_Target_Distance_Pct", quantMetricValue(row, "Analyst_Price_Target_Distance_Pct"))}</td>
+                <td>${escapeHtml(quantTextValue(row, "Top_Correlated_ETF"))}</td>
+                <td>${escapeHtml(quantRankValue(row, "Rank_Overall", "Universe_Rank_Count"))}</td>
+                <td>${escapeHtml(quantRankValue(row, "Rank_In_Sector", "Sector_Rank_Count"))}</td>
+                <td>${quantMetricFormat("Z_Score_Absolute_2Y", quantMetricValue(row, "Z_Score_Absolute_2Y"))}</td>
+                <td>${quantMetricFormat("Z_Score_Relative_2Y", quantMetricValue(row, "Z_Score_Relative_2Y"))}</td>
+                <td>${quantMetricFormat("Revenue_Growth_2Y_Avg", quantMetricValue(row, "Revenue_Growth_2Y_Avg"))}</td>
+                <td>${quantMetricFormat("Gross_Profit_Margin_2Y_Avg", quantMetricValue(row, "Gross_Profit_Margin_2Y_Avg"))}</td>
+                <td>${quantMetricFormat("Operating_Expenses_To_Revenue_2Y_Avg", quantMetricValue(row, "Operating_Expenses_To_Revenue_2Y_Avg"))}</td>
+                <td>${quantMetricFormat("Current_Drawdown_2Y", quantMetricValue(row, "Current_Drawdown_2Y"))}</td>
+                <td>${quantMetricFormat("Current_Drawdown_Days_2Y", quantMetricValue(row, "Current_Drawdown_Days_2Y"))}</td>
+                <td>${quantMetricFormat("EV_Sales", quantMetricValue(row, "EV_Sales"))}</td>
+                <td>${escapeHtml(quantTextValue(row, "Medium_Term_Trend_Label"))}</td>
+                <td>${escapeHtml(missingByTicker.get(String(row.Ticker || "").toUpperCase())?.missing_pct == null ? "—" : `${formatQuantNumber(missingByTicker.get(String(row.Ticker || "").toUpperCase()).missing_pct, 1)}%`)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `
+    : empty("Signal context will appear after the next quant snapshot includes the expanded fields.");
+}
+
 function renderQuant() {
   const block = state.payload?.quant || {};
   const statusEl = document.getElementById("quantStatus");
@@ -3507,8 +3998,14 @@ function renderQuant() {
     setHtml("quantRankTable", msg);
     setHtml("quantFactorTable", msg);
     setHtml("quantWeightsTable", msg);
+    setHtml("quantMetricHighlights", "");
+    setHtml("quantMetricSummary", "");
+    setHtml("quantMetricTable", msg);
+    setHtml("quantContextKpis", "");
+    setHtml("quantContextTable", msg);
     setHtml("quantTopIrKpis", "");
     setHtml("quantTopIrTable", msg);
+    setHtml("quantPortfolioIITable", msg);
     return;
   }
 
@@ -3723,6 +4220,14 @@ function renderQuant() {
     "quantTopIrTable",
     topIrRows.length ? quantTopIrTable(topIrRows) : empty("Top IR book unavailable — rerun postmarket/weekly quant refresh.")
   );
+  const portfolioII = block.portfolio_ii || {};
+  const portfolioIIRows = filterItems(portfolioII.holdings || []);
+  setHtml(
+    "quantPortfolioIITable",
+    portfolioIIRows.length
+      ? quantPortfolioIITable(portfolioIIRows, portfolioII)
+      : empty(portfolioII.reason || "Portfolio II will appear after the next quant snapshot.")
+  );
 
   const gwRows = filterItems(block.gw_holdings || []);
   setHtml(
@@ -3763,6 +4268,8 @@ function renderQuant() {
   );
 
   const rankings = filterItems(block.rankings || []);
+  renderQuantMetricExplorer(block, rankings);
+  renderQuantSignalContext(block, rankings);
   setHtml(
     "quantRankTable",
     rankings.length ? quantRankingTable(rankings) : empty("No ranking rows match this search.")
@@ -3952,6 +4459,52 @@ function quantTopIrTable(rows) {
       </table>
     </div>
     <p class="curve-note">IR is per-name vs SPY over the aligned return window inside the risk book. DPI and buy pressure come from FINRA TRF flow (SqueezeMetrics bands; same fields as Flow Portfolio).</p>`;
+}
+
+function quantPortfolioIITable(rows, portfolioII = {}) {
+  const profile = portfolioII.profile || {};
+  const available = portfolioII.available_factor_count ?? 0;
+  const total = portfolioII.factor_weight_count ?? 0;
+  return `
+    <p class="table-mode-banner">${escapeHtml(profile.style || "Alpha Vol Target Momentum")} · ${available}/${total} weighted factors available · inverse-vol basket weights</p>
+    <div class="core-table-wrap">
+      <table class="core-position-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Ticker</th>
+            <th>Weight</th>
+            <th>Score</th>
+            <th>Sharpe</th>
+            <th>Rel Z</th>
+            <th>Piotroski</th>
+            <th>FCF Yield</th>
+            <th>63d</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows
+            .map(
+              (row) => `
+                <tr class="searchable" data-search="${searchAttribute(row)}">
+                  <td>${escapeHtml(row.rank || "")}</td>
+                  <td>
+                    <strong class="table-cell-main">${escapeHtml(row.symbol || "")}</strong>
+                    <span class="table-cell-sub">${escapeHtml(row.name || row.sector || "Portfolio II")}</span>
+                  </td>
+                  <td>${formatWeight(row.weight || 0)}</td>
+                  <td>${formatQuantNumber(row.score, 2)}</td>
+                  <td>${formatQuantNumber(row.sharpe, 2)}</td>
+                  <td>${formatQuantNumber(row.relative_z_score, 2)}</td>
+                  <td>${formatQuantNumber(row.piotroski_f_score, 1)}</td>
+                  <td>${row.fcf_yield == null ? "—" : formatPct(row.fcf_yield)}</td>
+                  <td>${row.return_63d == null ? "—" : formatPct(row.return_63d)}</td>
+                </tr>`
+            )
+            .join("")}
+        </tbody>
+      </table>
+    </div>`;
 }
 
 function quantGwTable(rows) {
@@ -5035,7 +5588,17 @@ function renderMarketOverview() {
         ? "Run postmarket or weekly pipeline to populate market overview: python3 -m invest pipeline --mode live --scope all --kind postmarket"
         : block.reason || `Market overview unavailable (${block.status}).`;
     if (summary) summary.textContent = message;
-    ["marketKpis", "marketAllocationTable", "marketSummaryTable", "marketRiskTable", "marketNotes"].forEach((id) => {
+    [
+      "marketKpis",
+      "marketAllocationTable",
+      "marketSummaryTable",
+      "marketRiskTable",
+      "marketNotes",
+      "marketWallSignalKpis",
+      "marketWallSignalChart",
+      "marketWallSignalLegend",
+      "marketWallSignalNote",
+    ].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.innerHTML = empty(message);
     });
@@ -5132,7 +5695,10 @@ function renderMarketOverview() {
       : empty("Backtest summary unavailable in this snapshot.");
   }
 
-  window.requestAnimationFrame(() => drawMarketPerformanceChart(block, activeName));
+  window.requestAnimationFrame(() => {
+    drawMarketPerformanceChart(block, activeName);
+    drawMarketWallSignalChart(block);
+  });
 
   const riskTable = document.getElementById("marketRiskTable");
   const risks = filterItems((block.risk_by_strategy || {})[activeName] || []);
@@ -5289,6 +5855,391 @@ function drawMarketPerformanceChart(block, highlighted) {
       `<span><i style="background:${brandColors.blue}"></i>${escapeHtml(displayStrategyName(highlighted) || "Highlighted")}</span>`,
       `<span><i class="dashed" style="color:${brandColors.red}"></i>S&amp;P 500</span>`,
       `<span><i style="background:${brandColors.muted};opacity:0.5"></i>Other strategies</span>`,
+    ]
+      .filter(Boolean)
+      .join("");
+  }
+}
+
+function marketWallRawSignals(block) {
+  return (
+    block.wall_vol_signals ||
+    block.wallVolSignals ||
+    block.market_signals ||
+    block.marketSignals ||
+    state.payload?.wall_vol_signals ||
+    state.payload?.market_signals?.wall_vol_signals ||
+    null
+  );
+}
+
+function marketSignalNumber(...values) {
+  for (const value of values) {
+    const num = Number(value);
+    if (Number.isFinite(num)) return num;
+  }
+  return null;
+}
+
+function marketSignalDate(value) {
+  const parsed = value ? new Date(value) : null;
+  return parsed && Number.isFinite(parsed.getTime()) ? parsed : null;
+}
+
+function marketSignalStd(values) {
+  if (!values.length) return 0;
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length;
+  return Math.sqrt(variance);
+}
+
+function marketSignalMedian(values) {
+  if (!values.length) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+function marketSignalReturns(points, lookback, index) {
+  if (index < lookback) return 0;
+  const current = Number(points[index]?.value);
+  const prior = Number(points[index - lookback]?.value);
+  if (!Number.isFinite(current) || !Number.isFinite(prior) || prior === 0) return 0;
+  return (current / prior - 1) * 100;
+}
+
+function marketSignalRealizedVol(points, lookback, index) {
+  if (index < lookback + 1) return 0;
+  const returns = [];
+  for (let i = index - lookback + 1; i <= index; i += 1) {
+    const current = Number(points[i]?.value);
+    const prior = Number(points[i - 1]?.value);
+    if (Number.isFinite(current) && Number.isFinite(prior) && prior !== 0) {
+      returns.push((current / prior - 1) * 100);
+    }
+  }
+  return marketSignalStd(returns);
+}
+
+function normalizeMarketWallSeries(seriesLike) {
+  if (!Array.isArray(seriesLike)) return [];
+  return seriesLike
+    .map((row) => {
+      const date = marketSignalDate(row.date || row.as_of || row.timestamp);
+      const callWallPct = marketSignalNumber(
+        row.call_wall_pct,
+        row.sectors_pct_to_call_wall,
+        row.sector_pct_to_call_wall,
+        row.distance_pct,
+        row.value
+      );
+      if (!date || callWallPct == null) return null;
+      return {
+        date,
+        callWallPct,
+        median: marketSignalNumber(row.median, row.middle, row.average),
+        upper1sd: marketSignalNumber(row.upper_1sd, row.upper_1sigma, row.plus_1sd, row.plus_1sigma),
+        lower1sd: marketSignalNumber(row.lower_1sd, row.lower_1sigma, row.minus_1sd, row.minus_1sigma),
+        volRatio: marketSignalNumber(row.spy_vix3m_vix1m, row.spy_vol_ratio, row.vol_ratio),
+        volRatioZ: marketSignalNumber(row.spy_vix3m_vix1m_z, row.spy_vol_ratio_z, row.vol_ratio_z),
+        toppingCount: marketSignalNumber(row.topping_count, row.topping_pattern_count, row.top_count),
+        toppingThreshold: marketSignalNumber(row.topping_threshold, row.topping_high_threshold),
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.date - b.date);
+}
+
+function buildRealMarketWallSignals(block) {
+  const raw = marketWallRawSignals(block);
+  if (!raw) return null;
+  const series =
+    raw.sectors_to_call_wall_average ||
+    raw.sectors_pct_to_call_wall_average ||
+    raw.sector_call_wall_average ||
+    raw.call_wall_average ||
+    raw.series ||
+    [];
+  const points = normalizeMarketWallSeries(series);
+  if (!points.length) return null;
+  const values = points.map((point) => point.callWallPct).filter(Number.isFinite);
+  const fallbackMedian = marketSignalNumber(raw.median, raw.middle) ?? marketSignalMedian(values);
+  const fallbackStd = marketSignalNumber(raw.std, raw.stdev, raw.standard_deviation) ?? marketSignalStd(values);
+  const toppingThreshold = marketSignalNumber(raw.topping_threshold, raw.topping_high_threshold) ?? 400;
+  points.forEach((point) => {
+    point.median = point.median ?? fallbackMedian;
+    point.upper1sd = point.upper1sd ?? point.median + fallbackStd;
+    point.lower1sd = point.lower1sd ?? point.median - fallbackStd;
+    point.volRatio = point.volRatio ?? 1;
+    point.volRatioZ = point.volRatioZ ?? 0;
+    point.toppingCount = point.toppingCount ?? 0;
+    point.toppingThreshold = point.toppingThreshold ?? toppingThreshold;
+  });
+  return {
+    source: raw.source || "call-wall feed",
+    isProxy: false,
+    points,
+    note:
+      raw.note ||
+      "Sectors % to call wall averages ETF distance to call-wall resistance. Yellow fires on first cross below -1 sigma; purple marks topping clusters; red marks SPY vol sigma stress.",
+  };
+}
+
+function buildProxyMarketWallSignals(block) {
+  const spySeries = (block.backtest?.series || {})["S&P 500"] || [];
+  const sourcePoints = spySeries
+    .map((row) => ({
+      date: marketSignalDate(row.date),
+      value: Number(row.value),
+    }))
+    .filter((row) => row.date && Number.isFinite(row.value))
+    .sort((a, b) => a.date - b.date);
+  if (sourcePoints.length < 12) return null;
+
+  let rollingHigh = sourcePoints[0].value;
+  const seeded = sourcePoints.map((point, index) => {
+    rollingHigh = Math.max(rollingHigh, point.value);
+    const ret5 = marketSignalReturns(sourcePoints, 5, index);
+    const ret21 = marketSignalReturns(sourcePoints, 21, index);
+    const vol5 = marketSignalRealizedVol(sourcePoints, 5, index);
+    const vol21 = marketSignalRealizedVol(sourcePoints, 21, index);
+    const drawdownPct = rollingHigh ? (point.value / rollingHigh - 1) * 100 : 0;
+    const callWallPct = Math.max(-2.5, Math.min(9.5, 5.25 - Math.max(ret5, 0) * 0.72 - Math.max(ret21, 0) * 0.16 + Math.abs(Math.min(drawdownPct, 0)) * 0.22));
+    const volRatio = vol21 > 0 ? vol5 / vol21 : 1;
+    return { ...point, ret5, ret21, drawdownPct, callWallPct, volRatio };
+  });
+  const values = seeded.map((point) => point.callWallPct);
+  const median = marketSignalMedian(values);
+  const std = marketSignalStd(values) || 1;
+  const volRatios = seeded.map((point) => point.volRatio).filter(Number.isFinite);
+  const volMedian = marketSignalMedian(volRatios);
+  const volStd = marketSignalStd(volRatios) || 0.1;
+  const points = seeded.map((point) => {
+    const volRatioZ = (point.volRatio - volMedian) / volStd;
+    const toppingCount = Math.max(
+      0,
+      Math.min(1000, Math.round(245 + Math.max(point.ret21, 0) * 18 + Math.max(point.ret5, 0) * 24 + Math.max(volRatioZ, 0) * 62))
+    );
+    return {
+      date: point.date,
+      callWallPct: point.callWallPct,
+      median,
+      upper1sd: median + std,
+      lower1sd: median - std,
+      volRatio: point.volRatio,
+      volRatioZ,
+      toppingCount,
+      toppingThreshold: 400,
+    };
+  });
+  return {
+    source: "SPY-derived proxy",
+    isProxy: true,
+    points,
+    note:
+      "Proxy mode: using S&P 500 backtest history to shape the chart until the sector ETF call-wall and VIX1M/VIX3M feed is wired. Do not treat this as live options-wall data.",
+  };
+}
+
+function buildMarketWallSignals(block) {
+  return buildRealMarketWallSignals(block) || buildProxyMarketWallSignals(block);
+}
+
+function firstClusterIndexes(points, predicate) {
+  const indexes = [];
+  let wasActive = false;
+  points.forEach((point, index) => {
+    const active = Boolean(predicate(point, index));
+    if (active && !wasActive) indexes.push(index);
+    wasActive = active;
+  });
+  return indexes;
+}
+
+function formatMarketSignalPercent(value) {
+  return value == null || !Number.isFinite(Number(value)) ? "n/a" : `${Number(value).toFixed(2)}%`;
+}
+
+function formatMarketSignalRatio(value) {
+  return value == null || !Number.isFinite(Number(value)) ? "n/a" : Number(value).toFixed(2);
+}
+
+function renderMarketSignalKpis(signal) {
+  const target = document.getElementById("marketWallSignalKpis");
+  if (!target) return;
+  const latest = signal.points[signal.points.length - 1];
+  const callActive = latest.callWallPct <= latest.lower1sd;
+  const volActive = latest.volRatioZ >= 1.2;
+  const toppingActive = latest.toppingCount >= latest.toppingThreshold;
+  const cards = [
+    {
+      label: "Sectors % to call wall",
+      value: formatMarketSignalPercent(latest.callWallPct),
+      detail: callActive ? "Below -1 sigma sell rail" : "Upside distance still open",
+      className: callActive ? "signal-warning" : "",
+    },
+    {
+      label: "-1 sigma sell line",
+      value: formatMarketSignalPercent(latest.lower1sd),
+      detail: "Yellow fires on first cross below",
+      className: callActive ? "signal-warning" : "",
+    },
+    {
+      label: "SPY VIX3M / VIX1M",
+      value: formatMarketSignalRatio(latest.volRatio),
+      detail: `z ${formatMarketSignalRatio(latest.volRatioZ)}${volActive ? " · stress" : ""}`,
+      className: volActive ? "signal-danger" : "",
+    },
+    {
+      label: "Topping pattern count",
+      value: latest.toppingCount == null ? "n/a" : `${Math.round(latest.toppingCount)} / 1000`,
+      detail: `cluster threshold ${Math.round(latest.toppingThreshold || 400)}`,
+      className: toppingActive ? "signal-purple" : "",
+    },
+  ];
+  target.innerHTML = cards
+    .map(
+      (card) => `
+        <article class="market-signal-card ${card.className}">
+          <span>${escapeHtml(card.label)}</span>
+          <strong>${escapeHtml(card.value)}</strong>
+          <small>${escapeHtml(card.detail)}</small>
+        </article>
+      `
+    )
+    .join("");
+}
+
+function drawMarketWallSignalChart(block) {
+  const chart = document.getElementById("marketWallSignalChart");
+  const legend = document.getElementById("marketWallSignalLegend");
+  const note = document.getElementById("marketWallSignalNote");
+  if (!chart) return;
+  const signal = buildMarketWallSignals(block);
+  if (!signal || !signal.points.length) {
+    chart.innerHTML = `<div class="market-chart-empty">No call-wall or SPY proxy history available in this snapshot.</div>`;
+    if (legend) legend.innerHTML = "";
+    if (note) note.textContent = "";
+    const kpis = document.getElementById("marketWallSignalKpis");
+    if (kpis) kpis.innerHTML = "";
+    return;
+  }
+
+  renderMarketSignalKpis(signal);
+  if (note) note.textContent = signal.note;
+
+  const points = signal.points;
+  const width = 1100;
+  const height = 560;
+  const padLeft = 64;
+  const padRight = 40;
+  const padTop = 22;
+  const padBottom = 44;
+  const gap = 36;
+  const topH = 168;
+  const bottomTop = padTop + topH + gap;
+  const bottomH = height - bottomTop - padBottom;
+  const plotW = width - padLeft - padRight;
+  const minX = Math.min(...points.map((point) => point.date.getTime()));
+  const maxX = Math.max(...points.map((point) => point.date.getTime()));
+  const xFor = (date) => padLeft + ((date.getTime() - minX) / Math.max(maxX - minX, 1)) * plotW;
+
+  const bottomValues = points.flatMap((point) => [point.callWallPct, point.median, point.upper1sd, point.lower1sd]).filter(Number.isFinite);
+  let minY = Math.min(...bottomValues);
+  let maxY = Math.max(...bottomValues);
+  const yPad = Math.max((maxY - minY) * 0.16, 0.65);
+  minY -= yPad;
+  maxY += yPad;
+  const yBottom = (value) => bottomTop + (1 - (value - minY) / Math.max(maxY - minY, 1e-6)) * bottomH;
+
+  const topValues = points.flatMap((point) => [point.volRatioZ, (point.toppingCount - (point.toppingThreshold || 400)) / 160]).filter(Number.isFinite);
+  let topMin = Math.min(-1.5, ...topValues);
+  let topMax = Math.max(2.25, ...topValues);
+  const topPad = Math.max((topMax - topMin) * 0.12, 0.25);
+  topMin -= topPad;
+  topMax += topPad;
+  const yTop = (value) => padTop + (1 - (value - topMin) / Math.max(topMax - topMin, 1e-6)) * topH;
+
+  const pathFor = (series, yFor) =>
+    series
+      .map((point, index) => {
+        const x = xFor(point.date).toFixed(2);
+        const y = yFor(point.value).toFixed(2);
+        return `${index === 0 ? "M" : "L"}${x} ${y}`;
+      })
+      .join(" ");
+  const callSeries = points.map((point) => ({ date: point.date, value: point.callWallPct }));
+  const medianSeries = points.map((point) => ({ date: point.date, value: point.median }));
+  const upperSeries = points.map((point) => ({ date: point.date, value: point.upper1sd }));
+  const lowerSeries = points.map((point) => ({ date: point.date, value: point.lower1sd }));
+  const volSeries = points.map((point) => ({ date: point.date, value: point.volRatioZ }));
+  const toppingSeries = points.map((point) => ({
+    date: point.date,
+    value: (point.toppingCount - (point.toppingThreshold || 400)) / 160,
+  }));
+  const callSignalIndexes = firstClusterIndexes(points, (point, index) => {
+    const prior = index > 0 ? points[index - 1] : null;
+    return point.callWallPct <= point.lower1sd && (!prior || prior.callWallPct > prior.lower1sd);
+  });
+  const volSignalIndexes = firstClusterIndexes(points, (point) => point.volRatioZ >= 1.2);
+  const toppingIndexes = firstClusterIndexes(points, (point) => point.toppingCount >= (point.toppingThreshold || 400));
+  const dateFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+  const startLabel = dateFmt.format(new Date(minX));
+  const endLabel = dateFmt.format(new Date(maxX));
+  const midLabel = dateFmt.format(new Date(minX + (maxX - minX) / 2));
+
+  chart.innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-label="Wall and volatility exhaustion chart" role="img">
+      <rect x="0" y="0" width="${width}" height="${height}" rx="8" fill="transparent"></rect>
+      <rect x="${padLeft}" y="${padTop}" width="${plotW}" height="${topH}" rx="6" fill="${brandColors.surfaceAlt}" opacity="0.46"></rect>
+      <rect x="${padLeft}" y="${bottomTop}" width="${plotW}" height="${bottomH}" rx="6" fill="${brandColors.surfaceAlt}" opacity="0.56"></rect>
+      <line x1="${padLeft}" y1="${yTop(0).toFixed(2)}" x2="${width - padRight}" y2="${yTop(0).toFixed(2)}" stroke="${brandColors.line}" stroke-dasharray="4 5" opacity="0.6"></line>
+      <line x1="${padLeft}" y1="${yTop(1.2).toFixed(2)}" x2="${width - padRight}" y2="${yTop(1.2).toFixed(2)}" stroke="${brandColors.red}" stroke-dasharray="7 5" opacity="0.55"></line>
+      <path d="${pathFor(volSeries, yTop)}" fill="none" stroke="${brandColors.blue}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="${pathFor(toppingSeries, yTop)}" fill="none" stroke="${brandColors.plum}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="${pathFor(upperSeries, yBottom)}" fill="none" stroke="${brandColors.muted}" stroke-width="1.4" stroke-dasharray="8 6" opacity="0.58"></path>
+      <path d="${pathFor(medianSeries, yBottom)}" fill="none" stroke="${brandColors.ink}" stroke-width="1.4" stroke-dasharray="3 6" opacity="0.54"></path>
+      <path d="${pathFor(lowerSeries, yBottom)}" fill="none" stroke="${brandColors.yellow}" stroke-width="1.8" stroke-dasharray="8 5" opacity="0.9"></path>
+      <path d="${pathFor(callSeries, yBottom)}" fill="none" stroke="${brandColors.yellow}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+      ${callSignalIndexes
+        .map((index) => {
+          const point = points[index];
+          return `<circle cx="${xFor(point.date).toFixed(2)}" cy="${yBottom(point.callWallPct).toFixed(2)}" r="6.5" fill="${brandColors.yellow}" stroke="${brandColors.ink}" stroke-width="1.5"></circle>`;
+        })
+        .join("")}
+      ${volSignalIndexes
+        .map((index) => {
+          const point = points[index];
+          const x = xFor(point.date).toFixed(2);
+          const y = yTop(point.volRatioZ).toFixed(2);
+          return `<path d="M${x} ${Number(y) - 7} L${Number(x) + 7} ${y} L${x} ${Number(y) + 7} L${Number(x) - 7} ${y} Z" fill="${brandColors.red}" opacity="0.88"></path>`;
+        })
+        .join("")}
+      ${toppingIndexes
+        .map((index) => {
+          const point = points[index];
+          return `<circle cx="${xFor(point.date).toFixed(2)}" cy="${yTop((point.toppingCount - (point.toppingThreshold || 400)) / 160).toFixed(2)}" r="6" fill="${brandColors.plum}" opacity="0.92"></circle>`;
+        })
+        .join("")}
+      <text x="${padLeft}" y="${padTop - 7}">SPY vol sigma / topping cluster</text>
+      <text x="${padLeft}" y="${bottomTop - 10}">Sectors % to call wall average</text>
+      <text x="${padLeft - 10}" y="${yBottom(maxY - yPad).toFixed(2)}" text-anchor="end">+1σ</text>
+      <text x="${padLeft - 10}" y="${yBottom(points[points.length - 1].median).toFixed(2)}" text-anchor="end">mid</text>
+      <text x="${padLeft - 10}" y="${yBottom(points[points.length - 1].lower1sd).toFixed(2)}" text-anchor="end">-1σ</text>
+      <text x="${width - padRight + 8}" y="${yTop(1.2).toFixed(2)}">1.2σ</text>
+      <text x="${padLeft}" y="${height - 14}">${escapeHtml(startLabel)}</text>
+      <text x="${padLeft + plotW / 2}" y="${height - 14}" text-anchor="middle">${escapeHtml(midLabel)}</text>
+      <text x="${width - padRight}" y="${height - 14}" text-anchor="end">${escapeHtml(endLabel)}</text>
+    </svg>
+  `;
+
+  if (legend) {
+    legend.innerHTML = [
+      `<span><i style="background:${brandColors.yellow}"></i>Sectors % to call wall</span>`,
+      `<span><i class="dashed" style="color:${brandColors.yellow}"></i>-1σ yellow sell rail</span>`,
+      `<span><i style="background:${brandColors.blue}"></i>SPY VIX3M / VIX1M z</span>`,
+      `<span><i style="background:${brandColors.plum}"></i>Topping cluster</span>`,
+      signal.isProxy ? `<span><i style="background:${brandColors.muted};opacity:0.55"></i>${escapeHtml(signal.source)}</span>` : "",
     ]
       .filter(Boolean)
       .join("");

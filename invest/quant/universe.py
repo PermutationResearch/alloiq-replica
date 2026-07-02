@@ -20,7 +20,7 @@ _WARRANT_RE = re.compile(r"^[A-Z0-9]{2,6}((WW|WT|WS)$|-(WT|WW|WS)$)")
 
 from invest.thesis_buckets import AI_THESIS_BUCKETS  # canonical thesis bucket ids
 
-DEFAULT_QUANT_MAX_TICKERS = 320
+DEFAULT_QUANT_MAX_TICKERS = 750
 
 
 def normalize_quant_symbol(symbol: str | None) -> str | None:
@@ -88,6 +88,13 @@ def theme_supplemental_symbols() -> list[str]:
 
     for sym in cfg.get("datacenter_supply_chain") or []:
         add(sym)
+
+    for key, symbols in cfg.items():
+        if key in {"ai_thesis_buckets", "datacenter_supply_chain", "supplemental_by_bucket"}:
+            continue
+        if isinstance(symbols, list):
+            for sym in symbols:
+                add(sym)
 
     by_bucket = cfg.get("supplemental_by_bucket") or {}
     for bucket in AI_THESIS_BUCKETS:

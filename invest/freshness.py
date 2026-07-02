@@ -5,6 +5,38 @@ from datetime import datetime, timezone
 from typing import Any
 
 
+SCREEN_BLOCKS: dict[str, str | None] = {
+    "dashboard": None,
+    "moves": "model_targets",
+    "model-targets": "model_targets",
+    "flow": "institutional_flow",
+    "insiders": "insider_trading",
+    "flow-portfolio": "flow_signal_portfolio",
+    "research-alpha": "research_alpha",
+    "commodity-cycle": "commodity_cycle",
+    "quant": "quant",
+    "market": "market_overview",
+    "macro": "macro",
+    "calendar": "calendars",
+    "earnings": "earnings_events",
+    "managers": "manager_radar",
+    "research": "weekly_research",
+    "news": "news",
+    "audit": "audit",
+    "method": "methodology",
+    "engine": "engine",
+}
+
+ACCESS_GATED_SCREEN_BLOCKS = {
+    "flow": "institutional_flow",
+    "flow-portfolio": "flow_signal_portfolio",
+    "commodity-cycle": "commodity_cycle",
+    "quant": "quant",
+    "earnings": "earnings_events",
+    "managers": "manager_radar",
+}
+
+
 def stamp_payload_freshness(
     payload: dict[str, Any],
     *,
@@ -203,52 +235,19 @@ def _block_status(block: Any) -> str:
 
 
 def _block_statuses_for_overall(payload: dict[str, Any]) -> list[str]:
-    keys = (
-        "model_targets",
-        "institutional_flow",
-        "insider_trading",
-        "flow_signal_portfolio",
-        "research_alpha",
-        "commodity_cycle",
-        "quant",
-        "market_overview",
-        "macro",
-        "calendars",
-        "manager_radar",
-        "weekly_research",
-        "audit",
-        "methodology",
-        "engine",
-    )
-    return [_block_status(payload.get(key)) for key in keys]
+    statuses: list[str] = []
+    for screen, key in SCREEN_BLOCKS.items():
+        if key is None:
+            continue
+        statuses.append(_screen_block_status(payload, screen, key))
+    return statuses
 
 
 def _screen_freshness(payload: dict[str, Any], overall_status: str) -> dict[str, dict[str, Any]]:
-    screen_blocks = {
-        "dashboard": None,
-        "moves": "model_targets",
-        "model-targets": "model_targets",
-        "flow": "institutional_flow",
-        "insiders": "insider_trading",
-        "flow-portfolio": "flow_signal_portfolio",
-        "research-alpha": "research_alpha",
-        "commodity-cycle": "commodity_cycle",
-        "quant": "quant",
-        "market": "market_overview",
-        "macro": "macro",
-        "calendar": "calendars",
-        "earnings": "earnings_events",
-        "managers": "manager_radar",
-        "research": "weekly_research",
-        "news": "news",
-        "audit": "audit",
-        "method": "methodology",
-        "engine": "engine",
-    }
     out: dict[str, dict[str, Any]] = {}
-    for screen, key in screen_blocks.items():
+    for screen, key in SCREEN_BLOCKS.items():
         block = payload if key is None else payload.get(key)
-        status = overall_status if key is None else _block_status(block)
+        status = overall_status if key is None else _screen_block_status(payload, screen, key)
         if overall_status in {"stale", "failed"}:
             status = overall_status
         out[screen] = {
@@ -258,6 +257,22 @@ def _screen_freshness(payload: dict[str, Any], overall_status: str) -> dict[str,
             "confidence": {"ok": "high", "partial": "medium", "stale": "medium", "failed": "low"}.get(status, "low"),
         }
     return out
+
+
+def _screen_block_status(payload: dict[str, Any], screen: str, key: str) -> str:
+    block = payload.get(key)
+    if block is None and _is_access_gated_block(payload, screen, key):
+        return "ok"
+    return _block_status(block)
+
+
+def _is_access_gated_block(payload: dict[str, Any], screen: str, key: str) -> bool:
+    if ACCESS_GATED_SCREEN_BLOCKS.get(screen) != key:
+        return False
+    access = payload.get("access") if isinstance(payload.get("access"), dict) else {}
+    tier = str(access.get("tier") or "").strip().lower()
+    features = access.get("premium_features")
+    return tier in {"free", "public", "teaser"} and isinstance(features, list)
 
 
 def _block_as_of(block: Any) -> Any:
