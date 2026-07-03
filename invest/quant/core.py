@@ -467,6 +467,39 @@ def _average_statement_growth(df: pd.DataFrame | None, possible_keys: list[str],
     return float(np.mean(growth)) if growth else np.nan
 
 
+def _latest_series_growth(values: pd.Series, lag: int = 1) -> float:
+    if values is None or len(values) <= lag:
+        return np.nan
+    current = _finite_float(values.iloc[0])
+    prior = _finite_float(values.iloc[lag])
+    if not np.isfinite(current) or not np.isfinite(prior) or prior == 0:
+        return np.nan
+    return float((current / abs(prior) - 1) * 100)
+
+
+def _latest_statement_growth(
+    df: pd.DataFrame | None,
+    possible_keys: list[str],
+    *,
+    lag: int = 1,
+    max_cols: int = 8,
+) -> float:
+    values = _statement_values(df, possible_keys, max_cols=max(max_cols, lag + 1))
+    return _latest_series_growth(values, lag=lag)
+
+
+def _average_series_growth(values: pd.Series, lag: int = 1, max_pairs: int = 4) -> float:
+    if values is None or len(values) <= lag:
+        return np.nan
+    growth: list[float] = []
+    for idx in range(min(max_pairs, len(values) - lag)):
+        current = _finite_float(values.iloc[idx])
+        prior = _finite_float(values.iloc[idx + lag])
+        if np.isfinite(current) and np.isfinite(prior) and prior != 0:
+            growth.append((current / abs(prior) - 1) * 100)
+    return float(np.mean(growth)) if growth else np.nan
+
+
 def _valuation_trend_snapshot(series: pd.Series, implied_target: Any = np.nan) -> dict[str, float]:
     clean = pd.to_numeric(series, errors="coerce").replace([np.inf, -np.inf], np.nan).dropna()
     clean = clean[clean > 0]
@@ -515,6 +548,22 @@ def _statement_values(df: pd.DataFrame | None, possible_keys: list[str], max_col
             values = pd.to_numeric(df.loc[key], errors="coerce").dropna()
             return values.iloc[:max_cols]
     return pd.Series(dtype=float)
+
+
+def _free_cash_flow_values(df: pd.DataFrame | None, max_cols: int = 8) -> pd.Series:
+    direct = _statement_values(df, ["Free Cash Flow", "FreeCashFlow"], max_cols=max_cols)
+    if not direct.empty:
+        return direct
+    operating = _statement_values(
+        df,
+        ["Operating Cash Flow", "Total Cash From Operating Activities", "TotalCashFromOperatingActivities"],
+        max_cols=max_cols,
+    )
+    capex = _statement_values(df, ["Capital Expenditure", "CapitalExpenditures"], max_cols=max_cols)
+    common = operating.index.intersection(capex.index)
+    if common.empty:
+        return pd.Series(dtype=float)
+    return (operating.loc[common] + capex.loc[common]).replace([np.inf, -np.inf], np.nan).dropna().iloc[:max_cols]
 
 
 def _average_statement_ratio(
@@ -4186,6 +4235,41 @@ def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
         data['FCF_to_Net_Income'] = fcf / net_income if net_income > 0 else np.nan # Safeguarded division
         data['Tangible_Book_Value'] = total_assets - intangibles - total_liabilities if all(pd.notna([total_assets, intangibles, total_liabilities])) else np.nan
         data['Return_On_Tangible_Equity'] = (net_income / data['Tangible_Book_Value']) * 100 if pd.notna(data['Tangible_Book_Value']) and data['Tangible_Book_Value'] != 0 else np.nan
+        revenue_keys = ['Total Revenue', 'TotalRevenue']
+        assets_keys = ['Total Assets', 'TotalAssets']
+        earnings_keys = ['Net Income', 'NetIncome', 'Net Income Common Stockholders', 'NetIncomeCommonStockholders']
+        fcf_annual_values = _free_cash_flow_values(cashflow, max_cols=8)
+        fcf_quarterly_values = _free_cash_flow_values(quarterly_cashflow, max_cols=8)
+        data['Sales_Growth_TTM'] = _first_finite(
+            _growth_to_pct(info.get('revenueGrowth')),
+            _latest_statement_growth(financials, revenue_keys, lag=1, max_cols=4),
+        )
+        data['Assets_Growth_TTM'] = _latest_statement_growth(balancesheet, assets_keys, lag=1, max_cols=4)
+        data['Earnings_Growth_TTM'] = _first_finite(
+            _growth_to_pct(info.get('earningsGrowth')),
+            _latest_statement_growth(financials, earnings_keys, lag=1, max_cols=4),
+        )
+        data['FCF_Growth_TTM'] = _latest_series_growth(fcf_annual_values, lag=1)
+        data['Sales_Growth_QOQ'] = _latest_statement_growth(quarterly_financials, revenue_keys, lag=1, max_cols=8)
+        data['Assets_Growth_QOQ'] = _latest_statement_growth(quarterly_balancesheet, assets_keys, lag=1, max_cols=8)
+        data['Earnings_Growth_QOQ'] = _latest_statement_growth(quarterly_financials, earnings_keys, lag=1, max_cols=8)
+        data['FCF_Growth_QOQ'] = _latest_series_growth(fcf_quarterly_values, lag=1)
+        data['Sales_Growth_YOY'] = _first_finite(
+            _average_quarterly_yoy_growth(quarterly_financials, revenue_keys),
+            _latest_statement_growth(financials, revenue_keys, lag=1, max_cols=4),
+        )
+        data['Assets_Growth_YOY'] = _first_finite(
+            _average_quarterly_yoy_growth(quarterly_balancesheet, assets_keys),
+            _latest_statement_growth(balancesheet, assets_keys, lag=1, max_cols=4),
+        )
+        data['Earnings_Growth_YOY'] = _first_finite(
+            _average_quarterly_yoy_growth(quarterly_financials, earnings_keys),
+            _latest_statement_growth(financials, earnings_keys, lag=1, max_cols=4),
+        )
+        data['FCF_Growth_YOY'] = _first_finite(
+            _average_series_growth(fcf_quarterly_values, lag=4, max_pairs=4),
+            _latest_series_growth(fcf_annual_values, lag=1),
+        )
         info_earnings_growth = _growth_to_pct(info.get('earningsGrowth'))
         info_quarterly_earnings_growth = _growth_to_pct(info.get('earningsQuarterlyGrowth'))
         eps_growth_5y_avg = _average_statement_growth(

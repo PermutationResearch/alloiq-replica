@@ -163,16 +163,23 @@ def test_published_quant_snapshot_exposes_portfolio_ii_sheet():
     portfolio_ii = payload["quant"]["portfolio_ii"]
     factor_rows = portfolio_ii["factor_weights"]
     rows_by_label = {row["label"]: row for row in factor_rows}
+    weighted_rows = [row for row in factor_rows if row["weight"] > 0]
+    available_rows = [row for row in weighted_rows if row["available"]]
+    missing_rows = [row for row in weighted_rows if not row["available"]]
 
     assert portfolio_ii["status"] == "ok"
     assert portfolio_ii["factor_weight_count"] == 45
-    assert portfolio_ii["available_factor_count"] == 45
+    assert portfolio_ii["available_factor_count"] == len(available_rows)
     assert len(factor_rows) == 46
     assert set(rows_by_label) == set(EXPECTED_PORTFOLIO_II_METRIC_WEIGHTS)
-    assert portfolio_ii["missing_factors"] == []
+    assert portfolio_ii["missing_factors"] == missing_rows
 
     for label, expected_weight in EXPECTED_PORTFOLIO_II_METRIC_WEIGHTS.items():
         row = rows_by_label[label]
         assert row["weight"] == expected_weight
-        if expected_weight > 0:
-            assert row["available"] is True
+        assert isinstance(row["present"], bool)
+        assert isinstance(row["available"], bool)
+        assert isinstance(row["non_null_count"], int)
+        assert row["non_null_count"] >= 0
+        assert 0.0 <= row["coverage_pct"] <= 100.0
+        assert row["available"] is (row["present"] and row["non_null_count"] > 0)

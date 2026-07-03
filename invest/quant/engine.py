@@ -97,24 +97,34 @@ def _weighted_rank_score(
     score = pd.Series(0.0, index=results_df.index, dtype=float)
     total_weight = 0.0
     factor_rows: list[dict[str, Any]] = []
+    row_count = int(len(results_df.index))
     for factor, raw_weight in weights.items():
         try:
             weight = float(raw_weight)
         except (TypeError, ValueError):
             weight = 0.0
-        available = factor in results_df.columns
+        present = factor in results_df.columns
+        series = pd.Series(dtype=float)
+        non_null_count = 0
+        if present:
+            series = pd.to_numeric(results_df[factor], errors="coerce").replace([np.inf, -np.inf], np.nan)
+            non_null_count = int(series.notna().sum())
+        coverage_pct = round((non_null_count / row_count) * 100.0, 2) if row_count else 0.0
+        available = present and non_null_count > 0
         factor_rows.append(
             {
                 "factor": factor,
                 "label": _core.METRIC_NAME_MAP.get(factor, factor),
                 "weight": weight,
                 "direction": direction_label(factor),
+                "present": present,
                 "available": available,
+                "non_null_count": non_null_count,
+                "coverage_pct": coverage_pct,
             }
         )
         if weight <= 0 or not available:
             continue
-        series = pd.to_numeric(results_df[factor], errors="coerce")
         ranks = series.rank(pct=True, ascending=factor_ascending(factor)).fillna(0.5)
         score += ranks * weight
         total_weight += weight
@@ -252,6 +262,14 @@ def _semantic_reorder(df: pd.DataFrame) -> pd.DataFrame:
     return df[front + [c for c in df.columns if c not in front]]
 
 
+def _protected_published_columns() -> set[str]:
+    protected = set(QUANT_FRONT_COLUMNS)
+    protected.update(getattr(_core, "IMPLEMENTED_METRIC_COLUMNS", []) or [])
+    protected.update(getattr(_core, "REQUESTED_METRIC_COLUMNS", []) or [])
+    protected.update((getattr(_core, "portfolio_ii_weights", {}) or {}).keys())
+    return protected
+
+
 def _series_missing_mask(series: pd.Series | pd.DataFrame) -> pd.Series:
     if isinstance(series, pd.DataFrame):
         if series.empty:
@@ -309,18 +327,25 @@ def _prepare_published_rankings(
     *,
     sparse_threshold: float,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    ordered_cols = list(dict.fromkeys(c for c in ranking_cols if c in results_df.columns))
-    publish = results_df[ordered_cols].copy()
+    protected_all = _protected_published_columns()
+    source = results_df.copy()
+    synthetic_missing_columns: list[str] = []
+    for col in dict.fromkeys(ranking_cols):
+        if col not in source.columns and col in protected_all:
+            source[col] = np.nan
+            synthetic_missing_columns.append(str(col))
+    ordered_cols = list(dict.fromkeys(c for c in ranking_cols if c in source.columns))
+    publish = source[ordered_cols].copy()
     publish, converted_epoch_columns = _convert_epoch_columns(publish)
     if publish.columns.duplicated().any():
         publish = publish.loc[:, ~publish.columns.duplicated()].copy()
 
     raw_column_missing = results_df.attrs.get("missingness_by_column", {})
-    protected = {c for c in QUANT_FRONT_COLUMNS if c in publish.columns}
+    protected = {c for c in protected_all if c in publish.columns}
     sparse_columns: list[dict[str, Any]] = []
     drop_columns: list[str] = []
     for col in publish.columns:
-        ratio = max(float(raw_column_missing.get(col, 0.0) or 0.0), _missing_ratio(publish[col]))
+        ratio = _missing_ratio(publish[col])
         if ratio >= sparse_threshold and col not in protected:
             drop_columns.append(col)
             sparse_columns.append({"column": col, "missing_pct": round(ratio * 100, 2)})
@@ -331,8 +356,8 @@ def _prepare_published_rankings(
     stock_missing = results_df.attrs.get("missingness_by_stock", [])
     column_missing = sorted(
         (
-            {"column": str(col), "missing_pct": round(float(ratio) * 100, 2)}
-            for col, ratio in raw_column_missing.items()
+            {"column": str(col), "missing_pct": round(float(_missing_ratio(publish[col])) * 100, 2)}
+            for col in publish.columns
         ),
         key=lambda row: row["missing_pct"],
         reverse=True,
@@ -342,6 +367,7 @@ def _prepare_published_rankings(
         "column_order": "semantic_front_loaded",
         "sparse_column_threshold_pct": round(sparse_threshold * 100, 2),
         "dropped_sparse_columns": sparse_columns,
+        "synthetic_missing_columns": synthetic_missing_columns,
         "epoch_columns_converted": converted_epoch_columns,
         "stocks_most_missing": stock_missing[:20],
         "columns_most_missing": column_missing[:30],
@@ -837,10 +863,11 @@ def run_quant_snapshot(
         "Return_21d",
         "Return_63d",
     ]
+    ranking_cols.extend((getattr(qa, "portfolio_ii_weights", {}) or {}).keys())
     ranking_cols.extend(["Rank_In_Portfolio", "Portfolio_Rank_Count", "Portfolio_Weight"])
     ranking_cols.extend(getattr(qa, "IMPLEMENTED_METRIC_COLUMNS", []))
     ranking_cols.extend(getattr(qa, "REQUESTED_METRIC_COLUMNS", []))
-    ranking_cols = [c for c in ranking_cols if c in results_df.columns]
+    ranking_cols = list(dict.fromkeys(ranking_cols))
     try:
         sparse_threshold = float(os.environ.get("QUANT_DROP_MISSING_COL_THRESHOLD", "0.92"))
     except ValueError:
