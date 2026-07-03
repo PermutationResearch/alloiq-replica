@@ -16,8 +16,8 @@ def test_demo_pro_quant_top_ir_rows_publish_flow_context():
 
     assert len(rows) == 20
     assert coverage["total"] == len(rows)
-    assert coverage["with_dpi"] > 0
-    assert coverage["with_dpi"] <= coverage["total"]
+    assert coverage["with_dpi"] == coverage["total"]
+    assert coverage["missing_symbols"] == []
     assert coverage["source"] in {"institutional_flow", "cached_flow_artifact"}
     assert coverage["period_end"]
 
