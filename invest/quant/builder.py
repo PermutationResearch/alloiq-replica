@@ -148,6 +148,11 @@ def build_quant_block(
         if block.get("status") == "ok":
             hist = append_quant_metrics(block)
             block["metrics_history"] = hist
+            if extra_payload is not None:
+                block = enrich_quant_with_institutional_flow(
+                    block,
+                    extra_payload,
+                )
         return block
     except Exception as exc:
         return {

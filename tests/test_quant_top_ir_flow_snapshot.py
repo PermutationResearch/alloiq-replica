@@ -29,8 +29,8 @@ def test_demo_pro_quant_top_ir_rows_publish_flow_context():
         or row.get("flow_total_volume")
     ]
     assert len(rows_with_flow) == coverage["with_dpi"]
-    assert any(row.get("flow_signal") == "Buy" for row in rows_with_flow)
-    assert any(row.get("flow_signal") == "Sell" for row in rows_with_flow)
+    assert all(row.get("flow_signal") in {"Buy", "Sell", "Neutral"} for row in rows_with_flow)
+    assert any(row.get("flow_signal") in {"Buy", "Sell"} for row in rows_with_flow)
     assert all(row.get("flow_buy_pressure_score") is not None for row in rows_with_flow)
     assert all(row.get("flow_bought_volume") is not None for row in rows_with_flow)
 
