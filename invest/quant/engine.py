@@ -46,12 +46,13 @@ from invest.quant.scoring import (
     run_factor_engine,
     sleeve_weight_table,
 )
-from invest.quant.factor_signs import direction_label, factor_ascending, factor_sleeve
+from invest.quant.factor_signs import direction_label, factor_ascending, factor_sleeve, oriented_ic
 from invest.quant.fundamentals_cache import install_fundamentals_cache
 from invest.quant.validation import (
     apply_score_gate_to_results_df,
     audit_score_sign_decay,
     evaluate_alpha_gate,
+    evaluate_model_sizing_gate,
 )
 
 
@@ -520,11 +521,13 @@ def run_quant_snapshot(
 
     etf_histories = get_etf_histories(qa, tuple(sorted(qa.etf_list)))
     results_df, failed_tickers, returns_dict = process_universe(tickers, etf_histories)
+    failed_ticker_reasons = dict(results_df.attrs.get("failed_ticker_reasons", {}))
     if results_df.empty:
         return {
             "status": "error",
             "reason": "No tickers processed",
             "failed_tickers": sorted(failed_tickers),
+            "failed_ticker_reasons": failed_ticker_reasons,
         }
     fetch_missingness_by_stock = list(results_df.attrs.get("missingness_by_stock", []))
     fetch_missingness_by_column = dict(results_df.attrs.get("missingness_by_column", {}))
@@ -535,6 +538,8 @@ def run_quant_snapshot(
             regex=True,
             na=False,
         )
+        for ticker in results_df.loc[bad, "Ticker"].astype(str).tolist():
+            failed_ticker_reasons.setdefault(ticker, "failed_name")
         failed_tickers = sorted(
             set(failed_tickers) | set(results_df.loc[bad, "Ticker"].astype(str).tolist())
         )
@@ -545,6 +550,7 @@ def run_quant_snapshot(
             "status": "error",
             "reason": "No tickers scored after removing fetch/processing failures",
             "failed_tickers": sorted(failed_tickers),
+            "failed_ticker_reasons": failed_ticker_reasons,
         }
 
     rm = _rm
@@ -684,6 +690,11 @@ def run_quant_snapshot(
 
     weights_rows: list[dict[str, Any]] = []
     malv_gate: dict[str, Any] = {"pass": False, "reason": "not_computed"}
+    model_sizing_gate = evaluate_model_sizing_gate(
+        alpha_gate,
+        top_bottom_spread_pct=q_ic.get("mean_spread_21d"),
+        malv_gate=malv_gate,
+    )
     spy_simple = etf_histories["SPY"]["Close"].pct_change(fill_method=None).dropna()
     top_ir_book = rm.build_top_ir_book_rows(
         diagnostic_risk_tickers,
@@ -718,30 +729,22 @@ def run_quant_snapshot(
         strategy_metrics["malv_raw"] = malv_gate.get("malv_raw")
         strategy_metrics["malv_health"] = malv_gate.get("malv_health")
         strategy_metrics["malv_gate_pass"] = malv_gate.get("pass")
+        model_sizing_gate = evaluate_model_sizing_gate(
+            alpha_gate,
+            top_bottom_spread_pct=q_ic.get("mean_spread_21d"),
+            malv_gate=malv_gate,
+        )
 
         p_weights = pd.Series(dtype=float)
-        if malv_gate.get("pass"):
+        if model_sizing_gate.get("sizing_allowed"):
             # Healthy matrix: inverse-vol weights using the conditioned covariance.
             p_weights = qa.calculate_weights(
                 portfolio_returns_df, method="inv_vol", cov_matrix=cov_matrix
             )
             strategy_metrics["sizing_method"] = "inv_vol_conditioned"
         else:
-            # Degenerate matrix (MALV below threshold): fall back to inverse-vol
-            # risk parity. It ignores the noise-dominated off-diagonal correlations
-            # and needs no matrix inversion, so it is well-conditioned by
-            # construction (Ledoit–Wolf / Jagannathan–Ma / DeMiguel rationale).
-            # This keeps the book producing sane weights instead of going dark.
-            p_weights = qa.calculate_weights(portfolio_returns_df, method="inv_vol")
-            strategy_metrics["sizing_method"] = "inverse_vol_fallback"
-            strategy_metrics["weights_fallback"] = "inverse_vol_risk_parity"
-            strategy_metrics["portfolio_weights_blocked"] = malv_gate.get("reason")
-            malv_gate["fallback_method"] = "inverse_vol_risk_parity"
-            malv_gate["weights_available"] = not p_weights.empty
-            malv_gate["detail"] = (
-                f"MALV {malv_gate.get('malv_raw')} < {malv_gate.get('malv_min_required')} — "
-                "full-covariance optimizer disabled; using inverse-vol risk-parity fallback"
-            )
+            strategy_metrics["sizing_method"] = "diagnostic_only"
+            strategy_metrics["portfolio_weights_blocked"] = model_sizing_gate.get("reason")
 
         if not p_weights.empty:
             risk_meta = ranked_for_book.set_index("Ticker").loc[risk_tickers]
@@ -779,6 +782,27 @@ def run_quant_snapshot(
     elif not alpha_gate.get("sizing_allowed"):
         strategy_metrics["portfolio_weights_blocked"] = alpha_gate.get("reason")
         malv_gate = {"pass": False, "reason": "alpha_gate_blocked", "detail": alpha_gate.get("detail")}
+        model_sizing_gate = evaluate_model_sizing_gate(
+            alpha_gate,
+            top_bottom_spread_pct=q_ic.get("mean_spread_21d"),
+            malv_gate=malv_gate,
+        )
+
+    top_ir_book_mode = (
+        "sizing_approved"
+        if model_sizing_gate.get("sizing_allowed")
+        else "diagnostic_when_sizing_gated"
+    )
+    strategy_metrics["model_sizing_gate_pass"] = model_sizing_gate.get("pass")
+    strategy_metrics["model_sizing_gate_reason"] = model_sizing_gate.get("reason")
+    strategy_metrics["model_sizing_gate_detail"] = model_sizing_gate.get("detail")
+    strategy_metrics["top_ir_book_mode"] = top_ir_book_mode
+    if not model_sizing_gate.get("sizing_allowed"):
+        strategy_metrics["sizing_blocked_reason"] = model_sizing_gate.get("reason")
+    for row in top_ir_book:
+        row["mode"] = top_ir_book_mode
+        if not model_sizing_gate.get("sizing_allowed"):
+            row["sizing_blocked_reason"] = model_sizing_gate.get("reason")
 
     if gw_weights:
         spy_simple = etf_histories["SPY"]["Close"].pct_change(fill_method=None).dropna()
@@ -922,12 +946,25 @@ def run_quant_snapshot(
             if w is None or (isinstance(w, (int, float)) and w <= 0.1):
                 continue
             row = active_rationale.loc[idx] if idx in active_rationale.index else {}
+            raw_avg_ic = _json_num(row.get("avg_ic") if hasattr(row, "get") else None)
+            oriented_avg_ic = (
+                _json_num(oriented_ic(str(idx), float(raw_avg_ic)))
+                if raw_avg_ic is not None
+                else None
+            )
             factor_rows.append(
                 {
                     "factor": str(idx),
                     "weight_pct": w,
                     "alpha_sharpe": _json_num(row.get("ic_ir") if hasattr(row, "get") else None),
                     "stability": _json_num(row.get("consistency") if hasattr(row, "get") else None),
+                    "raw_avg_ic": raw_avg_ic,
+                    "oriented_avg_ic": oriented_avg_ic,
+                    "sign_calibration": (
+                        "positive_economic_direction"
+                        if oriented_avg_ic is not None and oriented_avg_ic > 0
+                        else "zero_or_negative_economic_direction"
+                    ),
                     "direction": direction_label(str(idx)),
                     "sleeve": factor_sleeve(str(idx)),
                 }
@@ -956,10 +993,16 @@ def run_quant_snapshot(
         "processed_count": int(len(results_df)),
         "skipped_symbols": failed_tickers,
         "failed_tickers": sorted(failed_tickers),
+        "failed_ticker_reasons": {
+            str(ticker): str(reason)
+            for ticker, reason in sorted(failed_ticker_reasons.items())
+            if ticker in set(failed_tickers)
+        },
         "strategy_metrics": strategy_metrics,
         "alpha_gate": alpha_gate,
         "sign_audit": sign_audit,
         "malv_gate": malv_gate,
+        "model_sizing_gate": model_sizing_gate,
         "data_quality": data_quality,
         "rankings": rankings,
         "portfolio_ii": portfolio_ii,

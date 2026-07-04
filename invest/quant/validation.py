@@ -143,6 +143,69 @@ def evaluate_alpha_gate(
     }
 
 
+def evaluate_model_sizing_gate(
+    alpha_gate: dict[str, Any] | None,
+    *,
+    top_bottom_spread_pct: Any = None,
+    malv_gate: dict[str, Any] | None = None,
+    min_ic: float = MIN_PUBLISHABLE_IC,
+) -> dict[str, Any]:
+    """Strict permission gate for turning diagnostics into optimizer sizing.
+
+    Sign-corrected ranking can stay visible as a diagnostic, but model-driven
+    sizing only unlocks when the raw walk-forward IC, top-vs-bottom spread, and
+    covariance health all agree.
+    """
+    gate = alpha_gate or {}
+    raw_ic = _finite_float(gate.get("ic_raw_before_flip"))
+    if raw_ic is None:
+        raw_ic = _finite_float(gate.get("ic_walk_forward_oos"))
+    if raw_ic is None:
+        raw_ic = _finite_float(gate.get("ic_publishable"))
+    top_bottom = _finite_float(top_bottom_spread_pct)
+    malv = malv_gate or {}
+
+    checks = {
+        "raw_ic_positive": raw_ic is not None and raw_ic > min_ic,
+        "top_bottom_positive": top_bottom is not None and top_bottom > 0,
+        "malv_healthy": bool(malv.get("pass")),
+        "score_sign_not_inverted": not bool(gate.get("score_sign_corrected")),
+    }
+    reasons: list[str] = []
+    if raw_ic is None:
+        reasons.append("ic_unavailable")
+    elif raw_ic <= min_ic:
+        reasons.append("ic_not_positive")
+    if gate.get("score_sign_corrected"):
+        reasons.append("score_sign_corrected")
+    if top_bottom is None:
+        reasons.append("top_bottom_unavailable")
+    elif top_bottom <= 0:
+        reasons.append("top_bottom_not_positive")
+    if not malv:
+        reasons.append("malv_unavailable")
+    elif not malv.get("pass"):
+        reasons.append(str(malv.get("reason") or "malv_unhealthy"))
+
+    allowed = not reasons
+    detail = (
+        "Raw IC, top/bottom spread, and MALV are healthy; optimizer sizing allowed"
+        if allowed
+        else "Sizing blocked until raw IC, top/bottom spread, and MALV are healthy together"
+    )
+    return {
+        "pass": allowed,
+        "sizing_allowed": allowed,
+        "reason": "ok" if allowed else "|".join(dict.fromkeys(reasons)),
+        "detail": detail,
+        "checks": checks,
+        "raw_ic": round(raw_ic, 6) if raw_ic is not None else None,
+        "top_bottom_spread_pct": round(top_bottom, 6) if top_bottom is not None else None,
+        "malv_raw": malv.get("malv_raw"),
+        "malv_min_required": malv.get("malv_min_required"),
+    }
+
+
 def apply_score_gate_to_results_df(
     results_df: pd.DataFrame,
     gate: dict[str, Any],

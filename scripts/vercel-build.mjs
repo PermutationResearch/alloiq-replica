@@ -992,14 +992,15 @@ await atomicWriteJson(
       : (await existingChunk("demo-pro-quant")) || demoProQuant,
 );
 const demoProCommodityCycle = demoProPayload(["commodity_cycle"]);
-await atomicWriteJson(
-  `${dataDir}/demo-pro-commodity-cycle.json`,
-  hasOkBlock(demoProCommodityCycle, "commodity_cycle")
-    ? demoProCommodityCycle
-    : demoProQuantArtifact?.commodity_cycle
-      ? { ...demoProCommodityCycle, ...demoProQuantArtifact }
-      : (await existingChunk("demo-pro-commodity-cycle")) || demoProCommodityCycle,
-);
+const resolvedDemoProCommodityCycle = hasOkBlock(demoProCommodityCycle, "commodity_cycle")
+  ? demoProCommodityCycle
+  : demoProQuantArtifact?.commodity_cycle
+    ? { ...demoProCommodityCycle, ...demoProQuantArtifact }
+    : (await existingChunk("demo-pro-commodity-cycle")) || demoProCommodityCycle;
+if (String(latest.quant?.status || "").toLowerCase() === "ok") {
+  resolvedDemoProCommodityCycle.quant = latest.quant;
+}
+await atomicWriteJson(`${dataDir}/demo-pro-commodity-cycle.json`, resolvedDemoProCommodityCycle);
 const manifest = {
   status: "ok",
   as_of: latest.as_of,

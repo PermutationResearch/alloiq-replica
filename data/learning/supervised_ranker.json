@@ -1,0 +1,977 @@
+{
+  "version": "2026-07-supervised-ranker-v1",
+  "built_at": "2026-07-04T01:35:04+00:00",
+  "status": "insufficient_labels",
+  "mode": "offline_supervised_ranker",
+  "objective": "predict_forward_21d_63d_126d_alpha_for_rank_ordering",
+  "live_execution": false,
+  "safety_layer": {
+    "optimizer_remains_authoritative": true,
+    "ranker_output": "expected_return_or_rank_score_only",
+    "direct_position_sizing": false,
+    "later_bandit_or_rl_allowed_outputs": [
+      "action_score",
+      "expected_return_delta_pct"
+    ],
+    "off_policy_evaluation_required_before_trust": true,
+    "enforced_by_optimizer": [
+      "max_weight",
+      "vol_target",
+      "sector_bucket_limits",
+      "factor_limits",
+      "turnover",
+      "no_live_execution"
+    ]
+  },
+  "roadmap": {
+    "current": "supervised_ranker_baseline",
+    "next": "contextual_bandit_from_paper_trades_and_decision_ledger",
+    "later": "offline_rl_cql_iql_bcq_after_enough_outcomes",
+    "off_policy_evaluation": "required_before_trusting_bandit_or_rl_policy",
+    "offline_rl_algorithms_allowed_later": [
+      "CQL",
+      "IQL",
+      "BCQ"
+    ],
+    "offline_rl_requires_realized_outcomes_not_feature_rows": true,
+    "live_exploration": false
+  },
+  "horizons": [
+    21,
+    63,
+    126
+  ],
+  "benchmark_symbol": "SPY",
+  "fallback_benchmark_symbols": [
+    "QQQ"
+  ],
+  "label_policy": {
+    "target": "forward_alpha_pct",
+    "source": "future price lane artifacts plus yfinance adjusted-close cache when local artifacts are insufficient",
+    "same_snapshot_trailing_returns_used_as_labels": false,
+    "business_day_horizons": true
+  },
+  "training": {
+    "quant_snapshot_count": 40,
+    "local_price_snapshot_count": 42,
+    "yfinance_price_snapshot_count": 22,
+    "price_snapshot_count": 27,
+    "feature_rows": 34177,
+    "labeled_rows_by_horizon": {
+      "21": 0,
+      "63": 0,
+      "126": 0
+    },
+    "min_training_rows": 60,
+    "trained_horizons": [],
+    "latest_feature_as_of": "2026-07-01"
+  },
+  "label_readiness": {
+    "21": {
+      "status": "waiting_for_future_prices",
+      "earliest_feature_date": "2026-06-09",
+      "first_possible_label_date": "2026-07-08",
+      "latest_price_date": "2026-07-02",
+      "eligible_snapshot_count_by_date": 0
+    },
+    "63": {
+      "status": "waiting_for_future_prices",
+      "earliest_feature_date": "2026-06-09",
+      "first_possible_label_date": "2026-09-04",
+      "latest_price_date": "2026-07-02",
+      "eligible_snapshot_count_by_date": 0
+    },
+    "126": {
+      "status": "waiting_for_future_prices",
+      "earliest_feature_date": "2026-06-09",
+      "first_possible_label_date": "2026-12-02",
+      "latest_price_date": "2026-07-02",
+      "eligible_snapshot_count_by_date": 0
+    }
+  },
+  "yfinance_backfill": {
+    "enabled": true,
+    "status": "fetched",
+    "cache_path": "/Users/cno/alloiq-replica/data/learning/yfinance_adjusted_close_cache.json",
+    "symbol_count": 1688,
+    "snapshot_count": 22,
+    "start_date": "2026-06-02",
+    "actual_end_date": "2026-07-02",
+    "requested_end_date": "2027-01-03"
+  },
+  "feature_columns": [
+    "Alpha_Score",
+    "Asset_Turnover",
+    "Beta_to_SPY",
+    "CapEx_to_DepAmor",
+    "Cash_ROIC",
+    "Current_Ratio",
+    "Debt_Ratio",
+    "Earnings_Growth_TTM",
+    "Earnings_Yield",
+    "FCF_Growth_TTM",
+    "FCF_Yield",
+    "FCF_to_Net_Income",
+    "Factor_Score",
+    "Free_Cash_Flow",
+    "GARCH_Vol",
+    "Gross_Profit_Margin",
+    "Interest_Coverage",
+    "Liabilities_to_Equity",
+    "Log_Log_Sharpe",
+    "Momentum_Score",
+    "Net_Profit_Margin",
+    "Operating_Margin",
+    "PE_Ratio",
+    "PS_Ratio",
+    "Piotroski_F-Score",
+    "Quality_Value_Score",
+    "Quick_Ratio",
+    "ROA",
+    "ROE",
+    "ROIC",
+    "Revenue_Growth_Rate_5y",
+    "Sales_Growth_TTM",
+    "Sales_Growth_YOY",
+    "Score",
+    "Sector=Consumer Cyclical",
+    "Sector=Financial Services",
+    "Sector=Healthcare",
+    "Sector=Industrials",
+    "Sector=Technology",
+    "Sharpe_Ratio"
+  ],
+  "dropped_feature_columns": [
+    {
+      "feature": "Portfolio_Rank_Count",
+      "coverage_pct": 0.12,
+      "available_rows": 40
+    },
+    {
+      "feature": "Rank_In_Portfolio",
+      "coverage_pct": 0.12,
+      "available_rows": 40
+    },
+    {
+      "feature": "Sector=Utilities",
+      "coverage_pct": 2.63,
+      "available_rows": 898
+    },
+    {
+      "feature": "Sector=Real Estate",
+      "coverage_pct": 2.86,
+      "available_rows": 978
+    },
+    {
+      "feature": "Sector=Communication Services",
+      "coverage_pct": 2.92,
+      "available_rows": 997
+    },
+    {
+      "feature": "Sector=Consumer Defensive",
+      "coverage_pct": 3.19,
+      "available_rows": 1089
+    },
+    {
+      "feature": "ATR_14D_Pct",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "ATR_30D_Pct",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Analyst_Buy_Rating",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Analyst_Hold_Rating",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Analyst_Opinion_Count",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Analyst_Price_Target",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Analyst_Price_Target_Distance_Pct",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Analyst_Recommendation_Mean",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Analyst_Sell_Rating",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Analyst_Strong_Buy_Rating",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Analyst_Strong_Sell_Rating",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Analyst_Target_High_Price",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Analyst_Target_Low_Price",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Analyst_Target_Median_Price",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Average_Drawdown_Days_2Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Cash_And_Equivalents",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Cash_Ratio",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Cost_Of_Revenue",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Current_Drawdown_2Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Current_Drawdown_Days_2Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Current_Rally_5Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "DBC_Correlation_200D",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "DBC_Correlation_20D",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "DBC_Correlation_5D",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "DBC_Correlation_60D",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "DBC_Correlation_90D",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EBITDA",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EPS_Diluted",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EPS_Growth_5Y_Avg",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EPS_Growth_Price_Target",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EPS_Growth_Price_Target_Distance_Pct",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EPS_Growth_Target_PE",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EV_EBITDA",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EV_EBITDA_Implied_Target_Line",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EV_EBITDA_Lower_Trend_5Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EV_EBITDA_Median_Proxy",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EV_EBITDA_Trend_Midpoint_5Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EV_EBITDA_Upper_Trend_5Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EV_FCF",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EV_Sales",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EV_Sales_Implied_Target_Line",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EV_Sales_Lower_Trend_5Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EV_Sales_Median_Proxy",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EV_Sales_Trend_Midpoint_5Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "EV_Sales_Upper_Trend_5Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Equity_to_Total_Assets",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "GLD_Correlation_200D",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "GLD_Correlation_20D",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "GLD_Correlation_5D",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "GLD_Correlation_60D",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "GLD_Correlation_90D",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Gross_Profit",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Gross_Profit_Margin_2Y_Avg",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Gross_Profit_Margin_Current_Drawdown_5Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Industry_Rank_Count",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Latest_Share_Count",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Long_Term_EPS_Growth_Rate",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "MACD_Signal_Daily",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "MACD_Signal_Weekly",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Max_Drawdown_2Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Max_Drawdown_5Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Max_Rally_5Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Median_Drawdown_5Y",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Medium_Term_Trend_CAGR",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Operating_Expenses",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Operating_Expenses_To_Revenue_2Y_Avg",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Operating_Income_Loss",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Peer_Group_Rank_Count",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Percent_To_100_DMA",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Percent_To_200_DMA",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Percent_To_20_DMA",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Percent_To_50_DMA",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Portfolio_II_Rank",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    },
+    {
+      "feature": "Portfolio_II_Score",
+      "coverage_pct": 4.28,
+      "available_rows": 1462
+    }
+  ],
+  "missingness": {
+    "feature_missingness": [
+      {
+        "feature": "Sector=Financial Services",
+        "missing_pct": 90.29,
+        "available_rows": 3319
+      },
+      {
+        "feature": "Sector=Consumer Cyclical",
+        "missing_pct": 89.28,
+        "available_rows": 3664
+      },
+      {
+        "feature": "Sector=Industrials",
+        "missing_pct": 83.47,
+        "available_rows": 5650
+      },
+      {
+        "feature": "Sector=Technology",
+        "missing_pct": 81.63,
+        "available_rows": 6277
+      },
+      {
+        "feature": "Sector=Healthcare",
+        "missing_pct": 79.7,
+        "available_rows": 6939
+      },
+      {
+        "feature": "Earnings_Growth_TTM",
+        "missing_pct": 4.28,
+        "available_rows": 32715
+      },
+      {
+        "feature": "FCF_Growth_TTM",
+        "missing_pct": 4.28,
+        "available_rows": 32715
+      },
+      {
+        "feature": "Free_Cash_Flow",
+        "missing_pct": 4.28,
+        "available_rows": 32715
+      },
+      {
+        "feature": "Sales_Growth_TTM",
+        "missing_pct": 4.28,
+        "available_rows": 32715
+      },
+      {
+        "feature": "Sales_Growth_YOY",
+        "missing_pct": 4.28,
+        "available_rows": 32715
+      },
+      {
+        "feature": "Momentum_Score",
+        "missing_pct": 0.01,
+        "available_rows": 34173
+      },
+      {
+        "feature": "Quality_Value_Score",
+        "missing_pct": 0.01,
+        "available_rows": 34173
+      },
+      {
+        "feature": "Alpha_Score",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Asset_Turnover",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Beta_to_SPY",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "CapEx_to_DepAmor",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Cash_ROIC",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Current_Ratio",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Debt_Ratio",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Earnings_Yield",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "FCF_Yield",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "FCF_to_Net_Income",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Factor_Score",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "GARCH_Vol",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Gross_Profit_Margin",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Interest_Coverage",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Liabilities_to_Equity",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Log_Log_Sharpe",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Net_Profit_Margin",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Operating_Margin",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "PE_Ratio",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "PS_Ratio",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Piotroski_F-Score",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Quick_Ratio",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "ROA",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "ROE",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "ROIC",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Revenue_Growth_Rate_5y",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Score",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      },
+      {
+        "feature": "Sharpe_Ratio",
+        "missing_pct": 0.0,
+        "available_rows": 34177
+      }
+    ],
+    "symbols_with_most_missing_features": [
+      {
+        "symbol": "AR",
+        "missing_feature_count": 195,
+        "missing_pct": 13.18
+      },
+      {
+        "symbol": "APP",
+        "missing_feature_count": 195,
+        "missing_pct": 13.18
+      },
+      {
+        "symbol": "APA",
+        "missing_feature_count": 195,
+        "missing_pct": 13.18
+      },
+      {
+        "symbol": "AMT",
+        "missing_feature_count": 195,
+        "missing_pct": 13.18
+      },
+      {
+        "symbol": "BKR",
+        "missing_feature_count": 185,
+        "missing_pct": 13.21
+      },
+      {
+        "symbol": "BCPC",
+        "missing_feature_count": 185,
+        "missing_pct": 13.21
+      },
+      {
+        "symbol": "COST",
+        "missing_feature_count": 175,
+        "missing_pct": 13.26
+      },
+      {
+        "symbol": "COP",
+        "missing_feature_count": 175,
+        "missing_pct": 13.26
+      },
+      {
+        "symbol": "CNP",
+        "missing_feature_count": 175,
+        "missing_pct": 13.26
+      },
+      {
+        "symbol": "CF",
+        "missing_feature_count": 175,
+        "missing_pct": 13.26
+      },
+      {
+        "symbol": "CELH",
+        "missing_feature_count": 175,
+        "missing_pct": 13.26
+      },
+      {
+        "symbol": "CEG",
+        "missing_feature_count": 175,
+        "missing_pct": 13.26
+      },
+      {
+        "symbol": "CCJ",
+        "missing_feature_count": 175,
+        "missing_pct": 13.26
+      },
+      {
+        "symbol": "BRBR",
+        "missing_feature_count": 175,
+        "missing_pct": 13.26
+      },
+      {
+        "symbol": "AXTA",
+        "missing_feature_count": 175,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "AVO",
+        "missing_feature_count": 175,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "AVNT",
+        "missing_feature_count": 175,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "AU",
+        "missing_feature_count": 175,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "ATEX",
+        "missing_feature_count": 175,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "ASPI",
+        "missing_feature_count": 175,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "ASH",
+        "missing_feature_count": 175,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "ARIS",
+        "missing_feature_count": 175,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "ARE",
+        "missing_feature_count": 175,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "APLE",
+        "missing_feature_count": 175,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "APEI",
+        "missing_feature_count": 175,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "APD",
+        "missing_feature_count": 175,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "AMRZ",
+        "missing_feature_count": 175,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "DLR",
+        "missing_feature_count": 170,
+        "missing_pct": 13.28
+      },
+      {
+        "symbol": "CWEN",
+        "missing_feature_count": 170,
+        "missing_pct": 13.28
+      },
+      {
+        "symbol": "CVX",
+        "missing_feature_count": 170,
+        "missing_pct": 13.28
+      },
+      {
+        "symbol": "CTRE",
+        "missing_feature_count": 170,
+        "missing_pct": 13.28
+      },
+      {
+        "symbol": "CRC",
+        "missing_feature_count": 170,
+        "missing_pct": 13.28
+      },
+      {
+        "symbol": "AM",
+        "missing_feature_count": 170,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "ALTO",
+        "missing_feature_count": 170,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "ALM",
+        "missing_feature_count": 170,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "AIV",
+        "missing_feature_count": 170,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "AHR",
+        "missing_feature_count": 170,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "AGI",
+        "missing_feature_count": 170,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "AESI",
+        "missing_feature_count": 170,
+        "missing_pct": 12.5
+      },
+      {
+        "symbol": "AES",
+        "missing_feature_count": 170,
+        "missing_pct": 12.5
+      }
+    ]
+  },
+  "models": {
+    "21": {
+      "status": "insufficient_labels",
+      "train_rows": 0,
+      "min_training_rows": 60,
+      "algorithm": null
+    },
+    "63": {
+      "status": "insufficient_labels",
+      "train_rows": 0,
+      "min_training_rows": 60,
+      "algorithm": null
+    },
+    "126": {
+      "status": "insufficient_labels",
+      "train_rows": 0,
+      "min_training_rows": 60,
+      "algorithm": null
+    }
+  },
+  "predictions": [],
+  "artifact_path": "/Users/cno/alloiq-replica/data/learning/supervised_ranker.json",
+  "training_rows_path": "/Users/cno/alloiq-replica/data/learning/supervised_ranker_training_rows.jsonl",
+  "training_rows_written": 5000,
+  "training_rows_output_is_sample": true
+}

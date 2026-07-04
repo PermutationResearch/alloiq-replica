@@ -112,7 +112,12 @@ PIPELINE_STEPS: tuple[dict[str, str], ...] = (
     {
         "key": "portfolio_construction",
         "label": "Portfolio construction",
-        "source": "Calibrated residual returns, constrained objective optimization, factor neutrality, volatility targeting, attribution, and persistent decision ledger",
+        "source": "Supervised forward-alpha ranker, calibrated residual returns, constrained objective optimization, factor neutrality, volatility targeting, attribution, and persistent decision ledger",
+    },
+    {
+        "key": "learning",
+        "label": "Learning roadmap",
+        "source": "LightGBM/XGBoost-style supervised ranker first; contextual bandit from paper trades next with off-policy evaluation; CQL/IQL/BCQ-style offline RL only after enough ledger outcomes; learning emits scores or expected-return deltas, while the optimizer remains the sizing safety layer",
     },
     {"key": "privacy", "label": "Public sanitizer", "source": "Weights-only JSON and privacy scan"},
     {

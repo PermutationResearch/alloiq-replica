@@ -14,6 +14,7 @@ from invest.engine.ideas import BUCKET_RESEARCH_QUESTIONS
 from invest.engine.scoring import SymbolScore, score_symbol
 from invest.engine.sizing import BUCKET_FALSIFIERS, BUCKET_RISKS, TradeAction, bucket_copy
 from invest.finra_flow import resolve_flow_signal
+from invest.quant.validation import evaluate_model_sizing_gate
 from invest.thesis_buckets import AI_THESIS_BUCKETS, bucket_label, bucket_market_sector, normalize_bucket, thesis_bucket_taxonomy
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -1935,7 +1936,18 @@ def build_research_alpha_block(
     q_index = _quant_index(quant)
     top_ir_index = _top_ir_index(quant)
     alpha_gate = quant.get("alpha_gate") or {}
-    quant_sizing_ok = bool(alpha_gate.get("sizing_allowed"))
+    model_sizing_gate = quant.get("model_sizing_gate") or {}
+    if "sizing_allowed" not in model_sizing_gate:
+        model_sizing_gate = evaluate_model_sizing_gate(
+            alpha_gate,
+            top_bottom_spread_pct=(quant.get("strategy_metrics") or {}).get("quintile_spread_21d"),
+            malv_gate=quant.get("malv_gate") or {},
+        )
+    quant_sizing_ok = (
+        bool(model_sizing_gate.get("sizing_allowed"))
+        if "sizing_allowed" in model_sizing_gate
+        else bool(alpha_gate.get("sizing_allowed"))
+    )
     sector_by_bucket = _bucket_sector_scores(scores, macro)
     macro_scores = macro.get("scores") or {}
     macro_layer_base = _clip(
@@ -2213,6 +2225,7 @@ def build_research_alpha_block(
             "sizing_allowed": quant_sizing_ok,
             "reason": alpha_gate.get("reason"),
             "detail": alpha_gate.get("detail"),
+            "model_sizing_gate": model_sizing_gate,
         },
         "expected_return_calibration": {
             "drawdown_risk_return_penalty": drawdown_penalty_per_point,

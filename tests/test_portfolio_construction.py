@@ -45,6 +45,14 @@ class PortfolioConstructionTests(unittest.TestCase):
         }
         self.quant = {
             "alpha_gate": {"ic_walk_forward_oos": 0.06, "score_sign_corrected": False},
+            "strategy_metrics": {"quintile_spread_21d": 0.02},
+            "malv_gate": {"pass": True, "reason": "ok", "malv_raw": 0.08, "malv_min_required": 0.05},
+            "model_sizing_gate": {
+                "pass": True,
+                "sizing_allowed": True,
+                "reason": "ok",
+                "detail": "Raw IC, top/bottom spread, and MALV are healthy; optimizer sizing allowed",
+            },
             "rankings": [
                 {"Ticker": "AAA", "GARCH_Vol": 0.30, "Beta_to_SPY": 1.3},
                 {"Ticker": "BBB", "GARCH_Vol": 0.22, "Beta_to_SPY": 0.9},
@@ -59,6 +67,7 @@ class PortfolioConstructionTests(unittest.TestCase):
             },
             "optimizer": {"risk_aversion": 1.0, "target_gross_weight": 1.0},
         }
+        self.empty_learning_ranker = {"status": "not_built", "predictions": []}
 
     def test_optimizer_respects_hard_stop_and_publishes_portfolio_controls(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -71,6 +80,7 @@ class PortfolioConstructionTests(unittest.TestCase):
                     prices={"AAA": {"last_price": 100}, "BBB": {"last_price": 100}},
                     risk=self.risk,
                     today="2026-06-04",
+                    learning_ranker=self.empty_learning_ranker,
                 )
         self.assertEqual(block["status"], "ok")
         optimizer = block["optimizer"]
@@ -96,10 +106,78 @@ class PortfolioConstructionTests(unittest.TestCase):
                     prices={"AAA": {"last_price": 100}, "BBB": {"last_price": 100}},
                     risk=self.risk,
                     today="2026-06-04",
+                    learning_ranker=self.empty_learning_ranker,
                 )
-                self.assertTrue(ledger.exists())
-                self.assertGreaterEqual(block["learning"]["decision_count"], 1)
-                self.assertEqual(block["learning"]["backlog_history_count"], 1)
+            self.assertTrue(ledger.exists())
+            self.assertGreaterEqual(block["learning"]["decision_count"], 1)
+            self.assertEqual(block["learning"]["backlog_history_count"], 1)
+
+    def test_supervised_ranker_forecast_is_optimizer_input(self) -> None:
+        learning_ranker = {
+            "version": "test-ranker",
+            "status": "trained",
+            "training": {
+                "feature_rows": 100,
+                "trained_horizons": [21, 63, 126],
+                "labeled_rows_by_horizon": {"21": 100, "63": 90, "126": 70},
+            },
+            "predictions": [
+                {
+                    "symbol": "AAA",
+                    "learned_expected_return_pct": -20.0,
+                    "model_confidence": 0.6,
+                },
+                {
+                    "symbol": "BBB",
+                    "learned_expected_return_pct": 30.0,
+                    "model_confidence": 0.6,
+                },
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Path(tmp) / "ledger.json"
+            with patch("invest.engine.portfolio_construction.LEDGER_PATH", ledger):
+                block = build_portfolio_construction_block(
+                    gw=self.gw,
+                    model_targets=self.targets,
+                    risk_model=self.risk_model,
+                    quant=self.quant,
+                    prices={"AAA": {"last_price": 100}, "BBB": {"last_price": 100}},
+                    risk=self.risk,
+                    today="2026-06-04",
+                    learning_ranker=learning_ranker,
+                )
+        optimizer = block["optimizer"]
+        self.assertEqual(optimizer["calibration"]["supervised_ranker"]["status"], "trained")
+        self.assertEqual(block["learning"]["supervised_ranker"]["trained_horizons"], [21, 63, 126])
+        self.assertEqual(optimizer["calibrated_forecasts"]["BBB"]["forecast_source"], "supervised_ranker_blend")
+        self.assertEqual(optimizer["constraints"]["max_single_name_weight"], self.risk["limits"]["max_single_name_weight"])
+
+    def test_optimizer_blocks_sizing_when_model_gate_fails(self) -> None:
+        self.quant["model_sizing_gate"] = {
+            "pass": False,
+            "sizing_allowed": False,
+            "reason": "ic_not_positive|top_bottom_not_positive|malv_below_threshold",
+            "detail": "Sizing blocked until raw IC, top/bottom spread, and MALV are healthy together",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Path(tmp) / "ledger.json"
+            with patch("invest.engine.portfolio_construction.LEDGER_PATH", ledger):
+                block = build_portfolio_construction_block(
+                    gw=self.gw,
+                    model_targets=self.targets,
+                    risk_model=self.risk_model,
+                    quant=self.quant,
+                    prices={"AAA": {"last_price": 100}, "BBB": {"last_price": 100}},
+                    risk=self.risk,
+                    today="2026-06-04",
+                    learning_ranker=self.empty_learning_ranker,
+                )
+        optimizer = block["optimizer"]
+        self.assertEqual(block["status"], "blocked")
+        self.assertEqual(optimizer["proposed_trade_count"], 0)
+        self.assertEqual(optimizer["optimized_weights"]["AAA"], self.gw["AAA"])
+        self.assertEqual(block["learning"]["decision_count"], 0)
 
     def test_selectable_objective_and_realized_attribution(self) -> None:
         self.risk["optimizer"]["objective_mode"] = "kelly"
@@ -122,6 +200,7 @@ class PortfolioConstructionTests(unittest.TestCase):
                     prices={"AAA": {"last_price": 100}, "BBB": {"last_price": 100}},
                     risk=self.risk,
                     today="2026-06-04",
+                    learning_ranker=self.empty_learning_ranker,
                 )
         self.assertEqual(block["optimizer"]["objective_mode"], "kelly")
         self.assertEqual(block["realized_attribution"]["status"], "available")
@@ -142,6 +221,7 @@ class PortfolioConstructionTests(unittest.TestCase):
                     prices={"AAA": {"last_price": 101}, "BBB": {"last_price": 100}},
                     risk=self.risk,
                     today="2026-06-05",
+                    learning_ranker=self.empty_learning_ranker,
                 )
             stored = __import__("json").loads(ledger.read_text())
             prior = next(row for row in stored["decisions"] if row["decision_id"] == "2026-06-04:AAA")

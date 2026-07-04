@@ -3836,7 +3836,7 @@ function renderQuantMetricExplorer(block, rows) {
                   <td>${quantMetricFormat(yKey, quantMetricValue(row, yKey))}</td>
                   <td>${quantMetricFormat("Piotroski_F-Score", quantMetricValue(row, "Piotroski_F-Score"))}</td>
                   <td>${quantMetricFormat("Z_Score_Relative_2Y", quantMetricValue(row, "Z_Score_Relative_2Y"))}</td>
-                  <td>${escapeHtml(row.Best_Factor || "—")}</td>
+                  <td>${escapeHtml(row.Top_Correlated_ETF || row.Best_Factor || "—")}</td>
                 </tr>
               `).join("")}
             </tbody>
@@ -4041,7 +4041,16 @@ function renderQuant() {
   renderQuantSignalContext(block, rankings);
   const metrics = block.strategy_metrics || {};
   const alphaGate = block.alpha_gate || {};
+  const modelSizingGate = block.model_sizing_gate || {};
   const malvGate = block.malv_gate || {};
+  const fallbackSizingAllowed =
+    Boolean(alphaGate.pass) &&
+    !Boolean(alphaGate.score_sign_corrected) &&
+    Number(metrics.quintile_spread_21d || 0) > 0 &&
+    malvGate.pass === true;
+  const sizingAllowed = typeof modelSizingGate.sizing_allowed === "boolean"
+    ? modelSizingGate.sizing_allowed
+    : fallbackSizingAllowed;
   const signAudit = block.sign_audit || {};
   const malvRaw = metrics.malv_raw ?? metrics.malv;
   const malvHealth = metrics.malv_health || "unknown";
@@ -4135,9 +4144,9 @@ function renderQuant() {
           "Sizing permission",
           "The model only allows portfolio sizing when its validation checks are good enough. Blocked means keep the diagnostics, but do not trust weights."
         ),
-        alphaGate.pass ? "Open" : "Blocked",
+        sizingAllowed ? "Open" : "Blocked",
         "Can the model turn signals into portfolio weights right now?",
-        alphaGate.detail || alphaGate.reason || "Sizing requires positive OOS IC",
+        modelSizingGate.detail || modelSizingGate.reason || alphaGate.detail || alphaGate.reason || "Sizing requires positive OOS IC, top/bottom spread, and MALV",
       ],
       [
         infoLabelTemplate(
@@ -4185,12 +4194,12 @@ function renderQuant() {
   const topIrWithFlow = topIrRows.filter(
     (row) => row.flow_dpi_pct != null || row.flow_pct_bot != null || row.flow_buy_ratio != null
   );
+  const topIrFlowPressureValues = topIrRows
+    .map((row) => Number(row.flow_dpi_pct ?? row.flow_pct_bot))
+    .filter(Number.isFinite);
   const avgDpi =
-    topIrWithFlow.length > 0
-      ? topIrWithFlow.reduce(
-          (sum, row) => sum + Number(row.flow_dpi_pct ?? row.flow_pct_bot ?? 0),
-          0
-        ) / topIrWithFlow.length
+    topIrFlowPressureValues.length > 0
+      ? topIrFlowPressureValues.reduce((sum, value) => sum + value, 0) / topIrFlowPressureValues.length
       : null;
   const buyFlowCount = topIrRows.filter(
     (row) => String(flowSignalForRow(row, { mode: state.flowSignalMode })).toLowerCase() === "buy"
@@ -4230,8 +4239,9 @@ function renderQuant() {
           "Average flow pressure",
           "DPI is a FINRA/TRF buy-versus-sell pressure signal. Higher values mean stronger buying pressure in off-exchange trading."
         ),
-        avgDpi == null ? null : `${avgDpi.toFixed(1)}%`,
+        avgDpi,
         `Average institutional flow pressure across covered names. ${topIrFlowCoverageText}`,
+        (value) => (value == null ? "—" : `${Number(value).toFixed(1)}%`),
       ],
       [
         infoLabelTemplate(
@@ -4243,10 +4253,10 @@ function renderQuant() {
         `How many names currently carry a positive flow tag. ${topIrFlowCoverageText}`,
       ],
     ]
-      .map(([labelHtml, value, detail]) =>
+      .map(([labelHtml, value, detail, valueFormatter]) =>
         kpiTemplate({
           labelHtml,
-          value: formatQuantMetric(value),
+          value: valueFormatter ? valueFormatter(value) : formatQuantMetric(value),
           detail,
         })
       )

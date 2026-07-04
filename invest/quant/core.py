@@ -4066,8 +4066,16 @@ def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
         _, history, info, financials, balancesheet, cashflow, quarterly_financials, quarterly_balancesheet, quarterly_cashflow = fetch_ticker_data(ticker_symbol)
         
         if history.empty or not info: # Improved initial data check
-            logging.warning("Quant skip %s: no history or yfinance info", ticker_symbol)
-            return None, pd.Series(dtype=float)
+            if history.empty and not info:
+                reason = "no_history_or_info"
+            elif history.empty:
+                reason = "no_history"
+            else:
+                reason = "no_info"
+            logging.warning("Quant skip %s: %s", ticker_symbol, reason)
+            failure = pd.Series(dtype=float)
+            failure.attrs["failure_reason"] = reason
+            return None, failure
 
         data = {col: np.nan for col in columns}
         data['Ticker'] = ticker_symbol
@@ -4077,19 +4085,21 @@ def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
         data['Exchange'] = info.get('exchange', info.get('fullExchangeName', ''))
         data['Currency'] = info.get('currency', '')
         
-        data['Market_Cap'] = info.get('marketCap')
-        data['Dividend_Yield'] = info.get('dividendYield', 0) * 100
-        data['PE_Ratio'] = info.get('trailingPE')
-        data['EPS_Diluted'] = info.get('trailingEps')
-        shares_outstanding = info.get('sharesOutstanding')
-        current_price = info.get('currentPrice', info.get('regularMarketPrice'))
+        market_cap = _finite_float(info.get('marketCap'))
+        dividend_yield = _finite_float(info.get('dividendYield'))
+        shares_outstanding = _finite_float(info.get('sharesOutstanding'))
+        current_price = _first_finite(info.get('currentPrice'), info.get('regularMarketPrice'))
+        data['Market_Cap'] = market_cap
+        data['Dividend_Yield'] = dividend_yield * 100 if np.isfinite(dividend_yield) else np.nan
+        data['PE_Ratio'] = _finite_float(info.get('trailingPE'))
+        data['EPS_Diluted'] = _finite_float(info.get('trailingEps'))
         data['Latest_Share_Count'] = shares_outstanding
-        data['Analyst_Price_Target'] = info.get('targetMeanPrice')
-        data['Analyst_Target_High_Price'] = info.get('targetHighPrice')
-        data['Analyst_Target_Low_Price'] = info.get('targetLowPrice')
-        data['Analyst_Target_Median_Price'] = info.get('targetMedianPrice')
-        data['Analyst_Recommendation_Mean'] = info.get('recommendationMean')
-        data['Analyst_Opinion_Count'] = info.get('numberOfAnalystOpinions')
+        data['Analyst_Price_Target'] = _finite_float(info.get('targetMeanPrice'))
+        data['Analyst_Target_High_Price'] = _finite_float(info.get('targetHighPrice'))
+        data['Analyst_Target_Low_Price'] = _finite_float(info.get('targetLowPrice'))
+        data['Analyst_Target_Median_Price'] = _finite_float(info.get('targetMedianPrice'))
+        data['Analyst_Recommendation_Mean'] = _finite_float(info.get('recommendationMean'))
+        data['Analyst_Opinion_Count'] = _finite_float(info.get('numberOfAnalystOpinions'))
         recommendation_key = str(info.get('recommendationKey') or '').strip().lower().replace("-", "_").replace(" ", "_")
         recommendation_label = recommendation_key.replace("_", " ").title() if recommendation_key else ""
         data['Analyst_Recommendation_Label'] = recommendation_label
@@ -4100,7 +4110,7 @@ def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
         data['Analyst_Strong_Sell_Rating'] = 1 if recommendation_key == "strong_sell" else 0
         data['Analyst_Price_Target_Distance_Pct'] = (
             (data['Analyst_Price_Target'] / current_price - 1) * 100
-            if current_price and current_price > 0 and data['Analyst_Price_Target']
+            if np.isfinite(current_price) and current_price > 0 and np.isfinite(data['Analyst_Price_Target'])
             else np.nan
         )
         data['Insider_Ownership_Ratio'] = info.get('heldPercentInsiders', 0) * 100
@@ -4220,10 +4230,10 @@ def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
         data['Net_Profit_Margin'] = (net_income / revenue) * 100 if revenue > 0 else np.nan # Safeguarded division
         data['ROA'] = (net_income / total_assets) * 100 if total_assets > 0 else np.nan # Safeguarded division
         data['ROE'] = (net_income / total_equity) * 100 if total_equity > 0 else np.nan # Safeguarded division
-        data['PS_Ratio'] = data['Market_Cap'] / revenue if revenue > 0 and data['Market_Cap'] else np.nan # Safeguarded division
-        data['FCF_Yield'] = (fcf / data['Market_Cap']) * 100 if data['Market_Cap'] > 0 else np.nan # Safeguarded division
-        data['Sales_Per_Share'] = revenue / shares_outstanding if shares_outstanding > 0 else np.nan # Safeguarded division
-        data['FCF_Per_Share'] = fcf / shares_outstanding if shares_outstanding > 0 else np.nan # Safeguarded division
+        data['PS_Ratio'] = market_cap / revenue if revenue > 0 and np.isfinite(market_cap) and market_cap > 0 else np.nan # Safeguarded division
+        data['FCF_Yield'] = (fcf / market_cap) * 100 if np.isfinite(market_cap) and market_cap > 0 else np.nan # Safeguarded division
+        data['Sales_Per_Share'] = revenue / shares_outstanding if np.isfinite(shares_outstanding) and shares_outstanding > 0 else np.nan # Safeguarded division
+        data['FCF_Per_Share'] = fcf / shares_outstanding if np.isfinite(shares_outstanding) and shares_outstanding > 0 else np.nan # Safeguarded division
         data['Asset_Turnover'] = revenue / total_assets if total_assets > 0 else np.nan # Safeguarded division
         data['CapEx_to_DepAmor'] = abs(capex) / depreciation if depreciation > 0 else np.nan # Safeguarded division
         data['Dividends_to_FCF'] = abs(dividends_paid) / fcf if fcf > 0 else np.nan # Safeguarded division
@@ -4231,7 +4241,7 @@ def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
         data['Inventory_Turnover'] = cogs / inventory if inventory > 0 else np.nan # Safeguarded division
         data['Share_Buyback_to_FCF'] = abs(buybacks) / fcf if fcf > 0 else np.nan # Safeguarded division
         data['Dividends_Plus_Buyback_to_FCF'] = (abs(dividends_paid) + abs(buybacks)) / fcf if fcf > 0 else np.nan # Safeguarded division
-        data['Earnings_Yield'] = (data['EPS_Diluted'] / current_price) * 100 if current_price > 0 else np.nan # Safeguarded division
+        data['Earnings_Yield'] = (data['EPS_Diluted'] / current_price) * 100 if np.isfinite(current_price) and current_price > 0 and np.isfinite(data['EPS_Diluted']) else np.nan # Safeguarded division
         data['FCF_to_Net_Income'] = fcf / net_income if net_income > 0 else np.nan # Safeguarded division
         data['Tangible_Book_Value'] = total_assets - intangibles - total_liabilities if all(pd.notna([total_assets, intangibles, total_liabilities])) else np.nan
         data['Return_On_Tangible_Equity'] = (net_income / data['Tangible_Book_Value']) * 100 if pd.notna(data['Tangible_Book_Value']) and data['Tangible_Book_Value'] != 0 else np.nan
@@ -4568,11 +4578,13 @@ def process_single_ticker(ticker_symbol, etf_histories, sector_etf_map):
 
     except Exception as e:
         logging.error(f"Critical error processing {ticker_symbol}: {e}", exc_info=True)
-        return None, pd.Series(dtype=float)
+        failure = pd.Series(dtype=float)
+        failure.attrs["failure_reason"] = f"processing_exception:{type(e).__name__}:{str(e)[:160]}"
+        return None, failure
 
 
 def process_tickers(_tickers, _etf_histories, _sector_etf_map):
-    results, returns_dict, failed_tickers = [], {}, []
+    results, returns_dict, failed_tickers, failed_ticker_reasons = [], {}, [], {}
     prime_ticker_history_cache(_tickers)
     with ThreadPoolExecutor(max_workers=max(1, YF_MAX_WORKERS)) as executor:
         future_to_ticker = {
@@ -4589,16 +4601,27 @@ def process_tickers(_tickers, _etf_histories, _sector_etf_map):
                         returns_dict[ticker] = returns
                 else:
                     failed_tickers.append(ticker)
+                    if result is not None and len(result) > 1 and _is_failed_ticker_name(result[1]):
+                        failed_ticker_reasons[ticker] = "failed_name"
+                    else:
+                        failed_ticker_reasons[ticker] = getattr(returns, "attrs", {}).get(
+                            "failure_reason",
+                            "processing_failed",
+                        )
             except Exception as e:
                 logging.error(f"Failed to process {ticker} in future: {e}")
                 failed_tickers.append(ticker)
+                failed_ticker_reasons[ticker] = f"worker_exception:{type(e).__name__}:{str(e)[:160]}"
             
     if not results:
-        return pd.DataFrame(columns=columns), failed_tickers, {}
+        empty_df = pd.DataFrame(columns=columns)
+        empty_df.attrs["failed_ticker_reasons"] = failed_ticker_reasons
+        return empty_df, failed_tickers, {}
 
     # Sort by ticker for deterministic row order after concurrent fetch
     results.sort(key=lambda row: row[columns.index('Ticker')] if row else '')
     results_df = pd.DataFrame(results, columns=columns)
+    results_df.attrs["failed_ticker_reasons"] = failed_ticker_reasons
 
     missing_frame = results_df.replace([np.inf, -np.inf], np.nan).isna()
     for col in results_df.select_dtypes(include=["object"]).columns:

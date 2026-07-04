@@ -13,6 +13,9 @@ import numpy as np
 
 from invest.config import DATA_DIR, bucket_for
 from invest.io import atomic_write_text
+from invest.learning.contextual_bandit import load_contextual_bandit_artifact
+from invest.learning.supervised_ranker import load_supervised_ranker_artifact
+from invest.quant.validation import evaluate_model_sizing_gate
 
 LEDGER_PATH = DATA_DIR / "state" / "decision_ledger.json"
 HORIZONS = (21, 63, 126, 252)
@@ -80,6 +83,94 @@ def _quant_index(quant: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
     return out
 
 
+def _learning_prediction_index(learning_ranker: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    if not isinstance(learning_ranker, dict):
+        return out
+    for row in learning_ranker.get("predictions") or []:
+        if not isinstance(row, dict):
+            continue
+        sym = str(row.get("symbol") or "").upper()
+        if sym:
+            out[sym] = row
+    return out
+
+
+def _learning_ranker_summary(
+    learning_ranker: dict[str, Any] | None,
+    predictions: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    if not isinstance(learning_ranker, dict):
+        return {
+            "status": "not_built",
+            "model_family": "supervised_ranker",
+            "live_execution": False,
+            "optimizer_remains_authoritative": True,
+        }
+    training = learning_ranker.get("training") or {}
+    return {
+        "status": learning_ranker.get("status") or "unknown",
+        "model_family": "supervised_ranker",
+        "version": learning_ranker.get("version"),
+        "trained_horizons": training.get("trained_horizons") or [],
+        "feature_rows": training.get("feature_rows"),
+        "labeled_rows_by_horizon": training.get("labeled_rows_by_horizon") or {},
+        "prediction_count": len(predictions if predictions is not None else learning_ranker.get("predictions") or []),
+        "live_execution": False,
+        "optimizer_remains_authoritative": True,
+        "next": "contextual_bandit_from_paper_trades_and_decision_ledger",
+        "offline_rl_gate": "CQL_IQL_BCQ_only_after_enough_completed_outcomes",
+    }
+
+
+def _optimizer_sizing_gate(quant: dict[str, Any] | None) -> dict[str, Any]:
+    if not isinstance(quant, dict):
+        return {
+            "pass": False,
+            "sizing_allowed": False,
+            "reason": "quant_unavailable",
+            "detail": "Need quant IC, top/bottom, and MALV gates before optimizer sizing",
+        }
+    published = quant.get("model_sizing_gate")
+    if isinstance(published, dict) and "sizing_allowed" in published:
+        return published
+    metrics = quant.get("strategy_metrics") or {}
+    return evaluate_model_sizing_gate(
+        quant.get("alpha_gate") or {},
+        top_bottom_spread_pct=metrics.get("quintile_spread_21d"),
+        malv_gate=quant.get("malv_gate") or {},
+    )
+
+
+def _contextual_bandit_summary(contextual_bandit: dict[str, Any] | None) -> dict[str, Any]:
+    if not isinstance(contextual_bandit, dict):
+        return {
+            "status": "not_built",
+            "model_family": "offline_contextual_bandit",
+            "live_execution": False,
+            "direct_position_sizing": False,
+            "optimizer_remains_authoritative": True,
+        }
+    source = contextual_bandit.get("source") or {}
+    ope = contextual_bandit.get("off_policy_evaluation") or {}
+    gate = contextual_bandit.get("training_gate") or {}
+    contract = contextual_bandit.get("policy_contract") or {}
+    return {
+        "status": contextual_bandit.get("status") or "unknown",
+        "model_family": "offline_contextual_bandit",
+        "version": contextual_bandit.get("version"),
+        "completed_outcome_count": source.get("completed_outcome_count"),
+        "off_policy_evaluation_status": ope.get("status"),
+        "off_policy_evaluation_required_before_trust": bool(ope.get("required_before_trusting_policy", True)),
+        "allowed_outputs": contract.get("allowed_outputs") or ["action_score", "expected_return_delta_pct"],
+        "direct_position_sizing": bool(contract.get("direct_position_sizing", False)),
+        "offline_rl_status": gate.get("offline_rl_status"),
+        "offline_rl_algorithms_allowed_later": gate.get("offline_rl_algorithms_allowed_later") or ["CQL", "IQL", "BCQ"],
+        "live_execution": False,
+        "optimizer_remains_authoritative": True,
+    }
+
+
 def _risk_symbol_index(risk_model: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
     return {
         str(row.get("symbol") or "").upper(): row
@@ -92,7 +183,30 @@ def _target_rows(model_targets: dict[str, Any] | None) -> list[dict[str, Any]]:
     return [dict(row) for row in (model_targets or {}).get("rows") or [] if row.get("symbol")]
 
 
-def _score_to_forecast(row: dict[str, Any], ic: float, qrow: dict[str, Any] | None) -> dict[str, float]:
+def _learned_expected_return(forecast: dict[str, Any] | None) -> float | None:
+    if not isinstance(forecast, dict):
+        return None
+    direct = _num(forecast.get("learned_expected_return_pct"), None)
+    if direct is not None:
+        return direct
+    weighted = 0.0
+    total = 0.0
+    weights = {21: 0.25, 63: 0.35, 126: 0.40}
+    for horizon, weight in weights.items():
+        value = _num(forecast.get(f"learned_expected_return_pct_{horizon}d"), None)
+        if value is None:
+            continue
+        weighted += value * weight
+        total += weight
+    return weighted / total if total > 0 else None
+
+
+def _score_to_forecast(
+    row: dict[str, Any],
+    ic: float,
+    qrow: dict[str, Any] | None,
+    learned_forecast: dict[str, Any] | None = None,
+) -> dict[str, float | str | None]:
     raw_expected = _num(row.get("expected_return_pct"), 0.0) or 0.0
     company = _num(row.get("company_score"), 50.0) or 50.0
     evidence = _num(row.get("evidence_score"), 50.0) or 50.0
@@ -107,11 +221,23 @@ def _score_to_forecast(row: dict[str, Any], ic: float, qrow: dict[str, Any] | No
         calibrated_residual *= -1.0
     coverage = _num((row.get("fundamental_underwriting") or {}).get("coverage"), 0.0) or 0.0
     confidence = _clip(0.25 + coverage * 0.35 + min(0.35, abs(ic) * 3.0), 0.20, 0.90)
-    expected = raw_expected * (1.0 - confidence) + calibrated_residual * confidence
+    baseline_expected = raw_expected * (1.0 - confidence) + calibrated_residual * confidence
+    learned_expected = _learned_expected_return(learned_forecast)
+    learned_confidence = _clip(_num((learned_forecast or {}).get("model_confidence"), 0.0) or 0.0, 0.0, 0.65)
+    if learned_expected is not None and learned_confidence > 0:
+        expected = baseline_expected * (1.0 - learned_confidence) + learned_expected * learned_confidence
+        forecast_source = "supervised_ranker_blend"
+    else:
+        expected = baseline_expected
+        forecast_source = "deterministic_calibrated"
     return {
         "raw_expected_return_pct": round(raw_expected, 4),
         "calibrated_residual_return_pct": round(calibrated_residual, 4),
         "calibration_confidence": round(confidence, 4),
+        "baseline_expected_return_pct": round(baseline_expected, 4),
+        "learning_forecast_pct": round(learned_expected, 4) if learned_expected is not None else None,
+        "learning_confidence": round(learned_confidence, 4),
+        "forecast_source": forecast_source,
         "expected_return_pct": round(expected, 4),
         "instrument_vol": round(vol, 6),
     }
@@ -285,6 +411,8 @@ def _optimize(
     risk_rows: dict[str, dict[str, Any]],
     quant_rows: dict[str, dict[str, Any]],
     alpha_gate: dict[str, Any],
+    sizing_gate: dict[str, Any],
+    learning_ranker: dict[str, Any] | None,
     limits: dict[str, Any],
 ) -> dict[str, Any]:
     candidates = [row for row in rows if row.get("symbol")]
@@ -297,12 +425,51 @@ def _optimize(
 
     params = {**DEFAULTS, **limits}
     ic = _num(alpha_gate.get("ic_walk_forward_oos"), 0.0) or 0.0
+    learning_forecasts = _learning_prediction_index(learning_ranker)
     calibrated = {
-        sym: _score_to_forecast(rows_by_symbol.get(sym) or {}, ic, quant_rows.get(sym))
+        sym: _score_to_forecast(
+            rows_by_symbol.get(sym) or {},
+            ic,
+            quant_rows.get(sym),
+            learning_forecasts.get(sym),
+        )
         for sym in symbols
     }
     alpha = np.array([calibrated[sym]["expected_return_pct"] / 100.0 for sym in symbols])
     current = np.array([max(0.0, float(gw.get(sym) or 0.0)) for sym in symbols])
+    current_weights = {sym: round(float(current[i]), 6) for i, sym in enumerate(symbols)}
+    if not bool((sizing_gate or {}).get("sizing_allowed")):
+        return {
+            "status": "blocked",
+            "reason": (sizing_gate or {}).get("reason") or "model_sizing_gate_blocked",
+            "detail": (sizing_gate or {}).get("detail"),
+            "sizing_gate": sizing_gate,
+            "calibration": {
+                "walk_forward_ic": round(ic, 6),
+                "score_sign_corrected": bool(alpha_gate.get("score_sign_corrected")),
+                "formula": "expected returns are diagnostic until IC, top/bottom, and MALV gates pass together",
+                "supervised_ranker": _learning_ranker_summary(learning_ranker, learning_forecasts),
+            },
+            "constraints": {
+                "long_only": True,
+                "optimizer_sizing_gate": True,
+                "model_sizing_requires": ["raw_ic_positive", "top_bottom_positive", "malv_healthy"],
+            },
+            "optimized_weights": current_weights,
+            "calibrated_forecasts": calibrated,
+            "actions": [],
+            "proposed_trade_count": 0,
+            "candidate_actions": [],
+            "backlog": {
+                "active_trade_count": 0,
+                "total_absolute_gap_weight": 0.0,
+                "adds": 0,
+                "trims": 0,
+                "law_of_motion": "Sizing is blocked; forecasts remain diagnostic until validation gates pass.",
+            },
+            "hedges": [],
+            "hedge_suggestions": [],
+        }
     sigma = _covariance(symbols, risk_rows, quant_rows)
     factors, factor_matrix = _factor_matrix(symbols, risk_rows)
     leverage = _volatility_and_leverage(current, sigma, params)
@@ -388,6 +555,8 @@ def _optimize(
                 "optimized_weight": optimized[sym],
                 "delta_weight": round(float(delta), 6),
                 "calibrated_expected_return_pct": calibrated[sym]["expected_return_pct"],
+                "learning_forecast_pct": calibrated[sym].get("learning_forecast_pct"),
+                "forecast_source": calibrated[sym].get("forecast_source"),
                 "constraint_severity": (rows_by_symbol.get(sym) or {}).get("constraint_severity"),
             }
         )
@@ -398,6 +567,7 @@ def _optimize(
             "symbol": row["symbol"],
             "delta_weight": row["delta_weight"],
             "expected_return_pct": row["calibrated_expected_return_pct"],
+            "forecast_source": row.get("forecast_source"),
             "constraint_severity": row.get("constraint_severity"),
         }
         for row in actions
@@ -421,7 +591,9 @@ def _optimize(
         "calibration": {
             "walk_forward_ic": round(ic, 6),
             "score_sign_corrected": bool(alpha_gate.get("score_sign_corrected")),
+            "sizing_gate": sizing_gate,
             "formula": "expected residual return = volatility x validated IC x standardized company/evidence score, blended with scenario return",
+            "supervised_ranker": _learning_ranker_summary(learning_ranker, learning_forecasts),
         },
         "constraints": {
             "long_only": True,
@@ -432,12 +604,14 @@ def _optimize(
             "max_one_ticket_delta": params["max_one_ticket_delta"],
             "floor_ceiling_add_gate": True,
             "hard_stop_no_add": True,
+            "optimizer_sizing_gate": True,
             "factor_neutrality_inside_optimizer": True,
             "factor_constraints": factor_constraint_rows,
         },
         "transaction_cost_assumption": "ignored_for_small_portfolio",
         "volatility_and_leverage": leverage,
         "optimized_weights": optimized,
+        "calibrated_forecasts": calibrated,
         "actions": actions,
         "proposed_trade_count": len(actions),
         "candidate_actions": candidate_actions,
@@ -653,23 +827,29 @@ def build_portfolio_construction_block(
     today: str,
     portfolio_id: str = "portfolio",
     portfolio_label: str = "Portfolio",
+    learning_ranker: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     rows = _target_rows(model_targets)
     risk_rows = _risk_symbol_index(risk_model)
     qrows = _quant_index(quant)
+    active_learning_ranker = learning_ranker if learning_ranker is not None else load_supervised_ranker_artifact()
+    active_contextual_bandit = load_contextual_bandit_artifact()
     limits = {**DEFAULTS, **(risk.get("limits") or {}), **(risk.get("optimizer") or {})}
+    sizing_gate = _optimizer_sizing_gate(quant)
     optimizer = _optimize(
         gw=gw,
         rows=rows,
         risk_rows=risk_rows,
         quant_rows=qrows,
         alpha_gate=(quant or {}).get("alpha_gate") or {},
+        sizing_gate=sizing_gate,
+        learning_ranker=active_learning_ranker,
         limits=limits,
     )
     ledger = _load_ledger()
     row_index = {str(row.get("symbol") or "").upper(): row for row in rows}
     decisions = list(optimizer.get("actions") or [])
-    if not decisions:
+    if not decisions and optimizer.get("status") != "blocked":
         decisions = [
             {
                 "symbol": sym,
@@ -697,6 +877,12 @@ def build_portfolio_construction_block(
         backlog=optimizer.get("backlog") or {},
         portfolio_id=portfolio_id,
     )
+    learning = dict(learning)
+    learning["supervised_ranker"] = _learning_ranker_summary(
+        active_learning_ranker,
+        _learning_prediction_index(active_learning_ranker),
+    )
+    learning["contextual_bandit"] = _contextual_bandit_summary(active_contextual_bandit)
     attribution = _realized_attribution(risk_model)
     return {
         "as_of": today,
