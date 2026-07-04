@@ -33,38 +33,39 @@ body.biasafe-theme .rail-button {
 body.biasafe-theme .rail-toggle,
 body.biasafe-theme:not(.rail-collapsed) .rail-toggle,
 body:not(.rail-collapsed).biasafe-theme .rail-toggle {
-  position: fixed !important;
-  z-index: 150 !important;
-  top: 70px !important;
-  left: calc(210px - 17px) !important;
+  position: relative !important;
+  z-index: 30 !important;
+  top: auto !important;
+  left: auto !important;
+  margin: 0 0 10px !important;
 }
 
 body.biasafe-theme.rail-collapsed .rail-toggle,
 body.rail-collapsed.biasafe-theme .rail-toggle {
-  left: calc(52px - 17px) !important;
+  left: auto !important;
 }
 
 body.biasafe-theme .sidebar-toggle,
 body.biasafe-theme.rail-collapsed .sidebar-toggle,
 body.rail-collapsed.biasafe-theme .sidebar-toggle {
-  position: fixed !important;
+  position: relative !important;
   display: inline-flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
   flex: 0 0 auto !important;
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
-  min-height: 34px !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
   gap: 0 !important;
-  margin: 0 !important;
+  margin: 0 0 10px !important;
   padding: 0 !important;
-  border: 1px solid color-mix(in srgb, var(--ink, #121a1b) 14%, transparent) !important;
-  border-radius: 8px !important;
-  background: color-mix(in srgb, #ffffff 94%, var(--paper, #f4f3ea)) !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  background: transparent !important;
   color: color-mix(in srgb, var(--ink, #121a1b) 88%, #4b5563) !important;
-  box-shadow: 0 8px 22px rgba(17, 24, 39, 0.1) !important;
+  box-shadow: none !important;
   cursor: pointer !important;
   transform: none !important;
   transition:
@@ -92,9 +93,9 @@ body.biasafe-theme.rail-collapsed .sidebar-toggle span:last-child,
 body.rail-collapsed.biasafe-theme .sidebar-toggle span:last-child {
   display: block !important;
   flex: 0 0 2px !important;
-  width: 16px !important;
-  height: 2px !important;
-  min-height: 2px !important;
+  width: 15px !important;
+  height: 1.5px !important;
+  min-height: 1.5px !important;
   margin: 0 !important;
   border-radius: 999px !important;
   background: currentColor !important;
@@ -105,13 +106,13 @@ body.rail-collapsed.biasafe-theme .sidebar-toggle span:last-child {
 body.biasafe-theme .sidebar-toggle span + span,
 body.biasafe-theme.rail-collapsed .sidebar-toggle span + span,
 body.rail-collapsed.biasafe-theme .sidebar-toggle span + span {
-  margin-top: 4px !important;
+  margin-top: 3.5px !important;
 }
 
 body.biasafe-theme .sidebar-toggle:hover,
 body.biasafe-theme .sidebar-toggle:focus-visible {
   border-color: color-mix(in srgb, var(--ink, #121a1b) 24%, transparent) !important;
-  background: #ffffff !important;
+  background: color-mix(in srgb, var(--ink, #121a1b) 5%, transparent) !important;
   color: var(--ink, #121a1b) !important;
   outline: 2px solid color-mix(in srgb, var(--ink, #121a1b) 12%, transparent) !important;
   outline-offset: 2px !important;
@@ -173,6 +174,7 @@ body.biasafe-theme .model-target-scroll-cue[hidden] {
   body.rail-collapsed.biasafe-theme .sidebar-toggle,
   body.biasafe-theme:not(.rail-collapsed) .sidebar-toggle,
   body:not(.rail-collapsed).biasafe-theme .sidebar-toggle {
+    position: fixed !important;
     z-index: 270 !important;
     top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
     left: calc(env(safe-area-inset-left, 0px) + 12px) !important;
@@ -180,7 +182,10 @@ body.biasafe-theme .model-target-scroll-cue[hidden] {
     height: 44px !important;
     min-width: 44px !important;
     min-height: 44px !important;
+    margin: 0 !important;
+    border-color: color-mix(in srgb, var(--ink, #121a1b) 14%, transparent) !important;
     border-radius: 8px !important;
+    background: color-mix(in srgb, #ffffff 94%, var(--paper, #f4f3ea)) !important;
     box-shadow: 0 10px 24px rgba(17, 24, 39, 0.12) !important;
   }
 

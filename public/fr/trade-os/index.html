@@ -19,7 +19,7 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="stylesheet" href="/styles.css?v=thelma-20260701-flow-card-align-v2">
     <link rel="stylesheet" href="/decision-card-fit.css?v=thelma-20260630-card-fit-v4">
-    <link rel="stylesheet" href="/sidebar-layout.css?v=thelma-20260703-sidebar-trigger-v6">
+    <link rel="stylesheet" href="/sidebar-layout.css?v=thelma-20260703-sidebar-trigger-v7">
     <script src="/branding.js?v=thelma-20260529"></script>
   </head>
   <body class="biasafe-theme app-booting">
@@ -39,18 +39,6 @@
       </header>
 
       <main class="layout">
-        <button
-          id="sidebarToggle"
-          class="sidebar-toggle rail-toggle"
-          type="button"
-          aria-label="Collapse sidebar"
-          aria-controls="primaryRail"
-          aria-expanded="true"
-        >
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
         <nav id="primaryRail" class="rail" aria-label="Primary views">
           <div class="rail-group">
             <span class="rail-group-label">Decide</span>
@@ -88,6 +76,18 @@
         </nav>
 
         <section class="content">
+          <button
+            id="sidebarToggle"
+            class="sidebar-toggle rail-toggle"
+            type="button"
+            aria-label="Collapse sidebar"
+            aria-controls="primaryRail"
+            aria-expanded="true"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
           <div class="command-bar dashboard-command-bar">
             <canvas id="overviewShaderBg" class="overview-shader-bg" aria-hidden="true"></canvas>
             <div class="command-bar-copy">
