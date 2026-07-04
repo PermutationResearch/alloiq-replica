@@ -37,7 +37,7 @@ body:not(.rail-collapsed).biasafe-theme .rail-toggle {
   z-index: 30 !important;
   top: auto !important;
   left: auto !important;
-  margin: 0 0 10px !important;
+  margin: 0 0 12px !important;
 }
 
 body.biasafe-theme.rail-collapsed .rail-toggle,
@@ -85,13 +85,27 @@ body.rail-collapsed.biasafe-theme .sidebar-toggle::after {
   content: none !important;
 }
 
+body.biasafe-theme .sidebar-toggle-icon,
+body.biasafe-theme.rail-collapsed .sidebar-toggle-icon,
+body.rail-collapsed.biasafe-theme .sidebar-toggle-icon {
+  display: block !important;
+  width: 22px !important;
+  height: 22px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2.25 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  pointer-events: none !important;
+}
+
 body.biasafe-theme .sidebar-toggle span,
 body.biasafe-theme.rail-collapsed .sidebar-toggle span,
 body.rail-collapsed.biasafe-theme .sidebar-toggle span,
 body.biasafe-theme .sidebar-toggle span:last-child,
 body.biasafe-theme.rail-collapsed .sidebar-toggle span:last-child,
 body.rail-collapsed.biasafe-theme .sidebar-toggle span:last-child {
-  display: block !important;
+  display: none !important;
   flex: 0 0 2px !important;
   width: 15px !important;
   height: 1.5px !important;
@@ -111,8 +125,8 @@ body.rail-collapsed.biasafe-theme .sidebar-toggle span + span {
 
 body.biasafe-theme .sidebar-toggle:hover,
 body.biasafe-theme .sidebar-toggle:focus-visible {
-  border-color: color-mix(in srgb, var(--ink, #121a1b) 24%, transparent) !important;
-  background: color-mix(in srgb, var(--ink, #121a1b) 5%, transparent) !important;
+  border-color: transparent !important;
+  background: color-mix(in srgb, var(--ink, #121a1b) 4%, transparent) !important;
   color: var(--ink, #121a1b) !important;
   outline: 2px solid color-mix(in srgb, var(--ink, #121a1b) 12%, transparent) !important;
   outline-offset: 2px !important;
@@ -183,19 +197,17 @@ body.biasafe-theme .model-target-scroll-cue[hidden] {
     min-width: 44px !important;
     min-height: 44px !important;
     margin: 0 !important;
-    border-color: color-mix(in srgb, var(--ink, #121a1b) 14%, transparent) !important;
+    border-color: transparent !important;
     border-radius: 8px !important;
-    background: color-mix(in srgb, #ffffff 94%, var(--paper, #f4f3ea)) !important;
-    box-shadow: 0 10px 24px rgba(17, 24, 39, 0.12) !important;
+    background: transparent !important;
+    box-shadow: none !important;
   }
 
-  body.biasafe-theme .sidebar-toggle span,
-  body.biasafe-theme.rail-collapsed .sidebar-toggle span,
-  body.rail-collapsed.biasafe-theme .sidebar-toggle span,
-  body.biasafe-theme .sidebar-toggle span:last-child,
-  body.biasafe-theme.rail-collapsed .sidebar-toggle span:last-child,
-  body.rail-collapsed.biasafe-theme .sidebar-toggle span:last-child {
-    width: 18px !important;
+  body.biasafe-theme .sidebar-toggle-icon,
+  body.biasafe-theme.rail-collapsed .sidebar-toggle-icon,
+  body.rail-collapsed.biasafe-theme .sidebar-toggle-icon {
+    width: 24px !important;
+    height: 24px !important;
   }
 
   body.biasafe-theme .rail,
