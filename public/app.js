@@ -8814,7 +8814,7 @@ function renderEngineValidationPanels({ engine, paper, rankRows }) {
   const learning = construction.learning || engine.learning || {};
   const optimizer = construction.optimizer || engine.optimizer || {};
   const metrics = quant.strategy_metrics || {};
-  const alphaGate = quant.alpha_gate || {};
+  const alphaGate = quant.alpha_gate || state.payload.research_alpha?.quant_alpha_gate || engine.alpha_gate || {};
   const modelRows = modelTargetsBlock().rows || state.payload.research_alpha?.model_targets?.rows || [];
   const signalValidation = document.getElementById("engineSignalValidation");
   if (signalValidation) {
@@ -9053,31 +9053,70 @@ function modelTargetValidationConfidence(row, learning, alphaGate) {
   const completed = Number(learning.completed_outcome_count || 0);
   const minimum = Number(learning.minimum_outcomes_for_recalibration || 20);
   const empiricalReady = completed >= minimum;
-  const evidence = Number(row.evidence_score ?? 50);
-  const signalCount = Number(row.signal_family_count || 0);
-  const constraints = Array.isArray(row.constraint_details) ? row.constraint_details.length : Array.isArray(row.constraints) ? row.constraints.length : 0;
+  const bounded = (value, min, max) => Math.max(min, Math.min(max, value));
+  const evidence = bounded(Number(row.evidence_score ?? 50), 0, 100);
+  const expectedReturn = Number(row.expected_return_pct);
+  const expectedContribution = Number.isFinite(expectedReturn)
+    ? bounded((expectedReturn + 5) / 20, 0, 1) * 24
+    : 6;
+  const signalCount = Number(row.signal_family_count || row.signal_families?.length || 0);
   const quant = Number(row.quant_top_ir_points || 0);
-  const flow = row.flow_context?.flow_signal === "Buy" ? 6 : row.flow_context?.flow_signal === "Sell" ? -8 : 0;
-  const structure = row.price_structure?.regime === "bull" ? 6 : row.price_structure?.regime === "bear" ? -10 : 0;
+  const flowSignal = row.flow_context?.flow_signal;
+  const flow = flowSignal === "Buy" ? 7 : flowSignal === "Sell" ? -8 : flowSignal === "Neutral" ? 2 : 0;
+  const structureRegime = row.price_structure?.regime;
+  const structure = structureRegime === "bull" ? 7 : structureRegime === "bear" ? -9 : 0;
+  const constraintDetails = Array.isArray(row.constraint_details)
+    ? row.constraint_details
+    : Array.isArray(row.constraints)
+      ? row.constraints.map((key) => ({ key, label: labelize(key), severity: "review_required" }))
+      : [];
+  const severityPenalty = {
+    informational: 0,
+    review_required: 5,
+    size_cap: 8,
+    hard_stop: 18,
+  };
+  const materialConstraints = constraintDetails
+    .map((constraint) => ({
+      ...constraint,
+      penalty: severityPenalty[constraint.severity] ?? 5,
+    }))
+    .filter((constraint) => constraint.penalty > 0);
+  const constraintPenalty = bounded(
+    materialConstraints.reduce((sum, constraint) => sum + constraint.penalty, 0),
+    0,
+    34
+  );
+  const alphaGateContribution = alphaGate.pass ? (alphaGate.score_sign_corrected ? 7 : 8) : -8;
   const rawScore =
-    evidence * 0.42
-    + Math.min(signalCount, 6) * 6
-    + quant * 2.2
+    evidence * 0.45
+    + expectedContribution
+    + Math.min(signalCount, 6) * 3
+    + Math.min(quant * 1.5, 8)
     + flow
     + structure
-    + (alphaGate.pass ? 6 : -8)
-    - constraints * 5;
+    + alphaGateContribution
+    - constraintPenalty;
   const raw = Math.max(0, Math.min(100, rawScore));
   const cap = empiricalReady ? 95 : 62;
   const score = Math.round(Math.min(raw, cap));
+  const constraintSummary = materialConstraints.length
+    ? `-${constraintPenalty} pts from ${materialConstraints.slice(0, 3).map((constraint) => constraint.label || labelize(constraint.key)).join(", ")}`
+    : "No material constraint penalty";
+  const expectedSummary = Number.isFinite(expectedReturn)
+    ? `${formatPct(expectedReturn)} expected return contributes ${number.format(expectedContribution)} pts`
+    : "Expected return unavailable";
+  const gateSummary = alphaGate.pass
+    ? `alpha gate open${alphaGate.score_sign_corrected ? " after sign correction" : ""}`
+    : "alpha gate blocked or unavailable";
   return {
     score,
     cap,
     empiricalReady,
     label: score >= 75 ? "High" : score >= 50 ? "Medium" : "Low",
     detail: empiricalReady
-      ? "Historical model-target outcomes available."
-      : `Capped at ${cap}/100 until ${minimum} completed outcomes in comparable regimes.`,
+      ? `Historical outcomes available; ${expectedSummary}; ${constraintSummary}; ${gateSummary}.`
+      : `Capped at ${cap}/100 until ${minimum} completed outcomes; ${expectedSummary}; ${constraintSummary}; ${gateSummary}.`,
   };
 }
 

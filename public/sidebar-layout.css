@@ -472,3 +472,65 @@ body.biasafe-theme .model-target-scroll-cue[hidden] {
     gap: 8px !important;
   }
 }
+
+/* Final mobile fold control: compact, aligned, and always three bars. */
+@media (max-width: 860px) {
+  body.biasafe-theme .topbar {
+    padding-left: calc(env(safe-area-inset-left, 0px) + 72px) !important;
+  }
+
+  body.biasafe-theme .sidebar-toggle,
+  body.biasafe-theme.rail-collapsed .sidebar-toggle,
+  body.rail-collapsed.biasafe-theme .sidebar-toggle,
+  body.biasafe-theme:not(.rail-collapsed) .sidebar-toggle,
+  body:not(.rail-collapsed).biasafe-theme .sidebar-toggle {
+    top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+    left: calc(env(safe-area-inset-left, 0px) + 14px) !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    border: 1px solid #d8d8d2 !important;
+    border-radius: 8px !important;
+    background: #fbfbf8 !important;
+    box-shadow: none !important;
+  }
+
+  body.biasafe-theme .sidebar-toggle span,
+  body.biasafe-theme.rail-collapsed .sidebar-toggle span,
+  body.rail-collapsed.biasafe-theme .sidebar-toggle span,
+  body.biasafe-theme .sidebar-toggle span:last-child,
+  body.biasafe-theme.rail-collapsed .sidebar-toggle span:last-child,
+  body.rail-collapsed.biasafe-theme .sidebar-toggle span:last-child {
+    display: block !important;
+    flex: 0 0 2px !important;
+    width: 18px !important;
+    height: 2px !important;
+    min-height: 2px !important;
+    margin: 0 !important;
+    border-radius: 999px !important;
+    background: #242624 !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  body.biasafe-theme .sidebar-toggle span + span,
+  body.biasafe-theme.rail-collapsed .sidebar-toggle span + span,
+  body.rail-collapsed.biasafe-theme .sidebar-toggle span + span {
+    margin-top: 4px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  body.biasafe-theme .topbar {
+    padding-left: calc(env(safe-area-inset-left, 0px) + 68px) !important;
+  }
+
+  body.biasafe-theme .sidebar-toggle,
+  body.biasafe-theme.rail-collapsed .sidebar-toggle,
+  body.rail-collapsed.biasafe-theme .sidebar-toggle,
+  body.biasafe-theme:not(.rail-collapsed) .sidebar-toggle,
+  body:not(.rail-collapsed).biasafe-theme .sidebar-toggle {
+    left: calc(env(safe-area-inset-left, 0px) + 12px) !important;
+  }
+}
