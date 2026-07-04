@@ -35,13 +35,13 @@ body.biasafe-theme:not(.rail-collapsed) .rail-toggle,
 body:not(.rail-collapsed).biasafe-theme .rail-toggle {
   position: fixed !important;
   z-index: 150 !important;
-  top: 76px !important;
-  left: 212px !important;
+  top: 70px !important;
+  left: calc(210px - 17px) !important;
 }
 
 body.biasafe-theme.rail-collapsed .rail-toggle,
 body.rail-collapsed.biasafe-theme .rail-toggle {
-  left: 72px !important;
+  left: calc(52px - 17px) !important;
 }
 
 body.biasafe-theme .sidebar-toggle,
