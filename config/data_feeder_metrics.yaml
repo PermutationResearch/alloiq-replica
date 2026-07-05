@@ -1,0 +1,547 @@
+version: 1
+metrics:
+  - key: Market_Cap
+    label: Market-Cap
+    category: valuation
+    source: yfinance_info
+    unit: dollars
+    yfinance:
+      info_field: marketCap
+  - key: Dividend_Yield
+    label: Dividend Yield
+    category: shareholder_yield
+    source: yfinance_info
+    unit: percent
+    yfinance:
+      info_field: dividendYield
+      scale: percent_from_ratio
+  - key: PE_Ratio
+    label: P/E
+    category: valuation
+    source: yfinance_info
+    yfinance:
+      info_field: trailingPE
+  - key: PS_Ratio
+    label: P/Sales
+    category: valuation
+    source: yfinance_info
+    yfinance:
+      info_field: priceToSalesTrailing12Months
+  - key: Price_To_Book_Value
+    label: Price to Book Value
+    category: valuation
+    source: yfinance_info
+    yfinance:
+      info_field: priceToBook
+  - key: EV_EBITDA
+    label: EV/EBITDA
+    category: valuation
+    source: yfinance_info
+    yfinance:
+      info_field: enterpriseToEbitda
+  - key: EV_Sales
+    label: EV/Sales
+    category: valuation
+    source: yfinance_info
+    yfinance:
+      info_field: enterpriseToRevenue
+  - key: EV_FCF
+    label: EV/FCF
+    category: valuation
+    source: yfinance_derived
+    yfinance:
+      derived: ev_fcf
+  - key: FCF_Yield
+    label: FCF Yield
+    category: valuation
+    source: yfinance_derived
+    unit: percent
+    yfinance:
+      derived: fcf_yield
+  - key: Earnings_Yield
+    label: Earnings Yield
+    category: valuation
+    source: yfinance_derived
+    unit: percent
+    yfinance:
+      derived: earnings_yield
+  - key: Revenue
+    label: Revenue
+    category: income_statement
+    source: yfinance_statement
+    unit: dollars
+    required: true
+    yfinance:
+      statement: financials
+      fields: [Total Revenue, TotalRevenue]
+  - key: Cost_Of_Revenue
+    label: Cost of Revenue
+    category: income_statement
+    source: yfinance_statement
+    unit: dollars
+    yfinance:
+      statement: financials
+      fields: [Cost Of Revenue, CostOfRevenue]
+  - key: Gross_Profit
+    label: Gross Profit
+    category: income_statement
+    source: yfinance_statement
+    unit: dollars
+    yfinance:
+      statement: financials
+      fields: [Gross Profit, GrossProfit]
+  - key: Operating_Expenses
+    label: Operating Expenses
+    category: income_statement
+    source: yfinance_statement
+    unit: dollars
+    yfinance:
+      statement: financials
+      fields: [Operating Expense, Operating Expenses, OperatingExpense]
+  - key: Selling_General_Administrative
+    label: Selling, General & Administrative
+    category: income_statement
+    source: yfinance_statement
+    unit: dollars
+    yfinance:
+      statement: financials
+      fields: [Selling General And Administration, Selling General Administrative, SellingGeneralAndAdministration]
+  - key: Research_And_Development
+    label: Research & Development
+    category: income_statement
+    source: yfinance_statement
+    unit: dollars
+    yfinance:
+      statement: financials
+      fields: [Research And Development, Research Development, ResearchAndDevelopment]
+  - key: Operating_Income_Loss
+    label: Operating Income (Loss)
+    category: income_statement
+    source: yfinance_statement
+    unit: dollars
+    yfinance:
+      statement: financials
+      fields: [Operating Income, OperatingIncome]
+  - key: EBITDA
+    label: EBITDA
+    category: income_statement
+    source: yfinance_info
+    unit: dollars
+    yfinance:
+      info_field: ebitda
+  - key: EPS_Diluted
+    label: Earnings Per Share, Diluted
+    category: income_statement
+    source: yfinance_info
+    yfinance:
+      info_field: trailingEps
+  - key: Total_Current_Assets
+    label: Total Current Assets
+    category: balance_sheet
+    source: yfinance_statement
+    unit: dollars
+    yfinance:
+      statement: balance_sheet
+      fields: [Current Assets, Total Current Assets, CurrentAssets]
+  - key: Total_Current_Liabilities
+    label: Total Current Liabilities
+    category: balance_sheet
+    source: yfinance_statement
+    unit: dollars
+    yfinance:
+      statement: balance_sheet
+      fields: [Current Liabilities, Total Current Liabilities, CurrentLiabilities]
+  - key: Total_Assets
+    label: Total Assets
+    category: balance_sheet
+    source: yfinance_statement
+    unit: dollars
+    yfinance:
+      statement: balance_sheet
+      fields: [Total Assets, TotalAssets]
+  - key: Total_Liabilities
+    label: Total Liabilities
+    category: balance_sheet
+    source: yfinance_statement
+    unit: dollars
+    yfinance:
+      statement: balance_sheet
+      fields: [Total Liabilities Net Minority Interest, Total Liab, TotalLiabilitiesNetMinorityInterest]
+  - key: Cash_And_Equivalents
+    label: Cash and Equivalents
+    category: balance_sheet
+    source: yfinance_statement
+    unit: dollars
+    yfinance:
+      statement: balance_sheet
+      fields: [Cash And Cash Equivalents, Cash Cash Equivalents And Short Term Investments, CashAndCashEquivalents]
+  - key: Cash_Ratio
+    label: Cash Ratio
+    category: balance_sheet
+    source: yfinance_derived
+    yfinance:
+      derived: cash_ratio
+  - key: Equity_to_Total_Assets
+    label: Equity-to-Total-Assets Ratio
+    category: balance_sheet
+    source: yfinance_derived
+    yfinance:
+      derived: equity_to_total_assets
+  - key: Debt_Ratio
+    label: Debt Ratio
+    category: balance_sheet
+    source: yfinance_derived
+    yfinance:
+      derived: debt_ratio
+  - key: Liabilities_to_Equity
+    label: Liabilities to Equity Ratio
+    category: balance_sheet
+    source: yfinance_derived
+    yfinance:
+      derived: liabilities_to_equity
+  - key: Current_Ratio
+    label: Current Ratio
+    category: balance_sheet
+    source: yfinance_info
+    yfinance:
+      info_field: currentRatio
+  - key: Quick_Ratio
+    label: Quick Ratio
+    category: balance_sheet
+    source: yfinance_info
+    yfinance:
+      info_field: quickRatio
+  - key: ROA
+    label: Return on Assets
+    category: profitability
+    source: yfinance_info
+    unit: percent
+    yfinance:
+      info_field: returnOnAssets
+      scale: percent_from_ratio
+  - key: ROE
+    label: Return on Equity
+    category: profitability
+    source: yfinance_info
+    unit: percent
+    yfinance:
+      info_field: returnOnEquity
+      scale: percent_from_ratio
+  - key: ROCE
+    label: ROCE / Return on Capital Employed
+    category: profitability
+    source: yfinance_derived
+    unit: percent
+    yfinance:
+      derived: roce
+  - key: Gross_Profit_Margin
+    label: Gross Profit Margin
+    category: profitability
+    source: yfinance_info
+    unit: percent
+    yfinance:
+      info_field: grossMargins
+      scale: percent_from_ratio
+  - key: Operating_Margin
+    label: Operating Margin
+    category: profitability
+    source: yfinance_info
+    unit: percent
+    yfinance:
+      info_field: operatingMargins
+      scale: percent_from_ratio
+  - key: Net_Profit_Margin
+    label: Net Profit Margin
+    category: profitability
+    source: yfinance_info
+    unit: percent
+    yfinance:
+      info_field: profitMargins
+      scale: percent_from_ratio
+  - key: Total_Noncurrent_Assets
+    label: Total Noncurrent Assets
+    category: balance_sheet
+    source: yfinance_derived
+    unit: dollars
+    yfinance:
+      derived: total_noncurrent_assets
+  - key: Total_Noncurrent_Liabilities
+    label: Total Noncurrent Liabilities
+    category: balance_sheet
+    source: yfinance_derived
+    unit: dollars
+    yfinance:
+      derived: total_noncurrent_liabilities
+  - key: Total_Liabilities_And_Equity
+    label: Total Liabilities & Equity
+    category: balance_sheet
+    source: yfinance_derived
+    unit: dollars
+    yfinance:
+      derived: total_liabilities_and_equity
+  - key: Free_Cash_Flow
+    label: Free Cash Flow
+    category: cash_flow
+    source: yfinance_statement
+    unit: dollars
+    yfinance:
+      statement: cashflow
+      fields: [Free Cash Flow, FreeCashFlow]
+  - key: Latest_Share_Count
+    label: Latest Share Count
+    category: share_count
+    source: yfinance_info
+    unit: shares
+    yfinance:
+      info_field: sharesOutstanding
+  - key: Sales_Per_Share
+    label: Sales Per Share
+    category: per_share
+    source: yfinance_derived
+    yfinance:
+      derived: sales_per_share
+  - key: FCF_Per_Share
+    label: Free Cash Flow Per Share
+    category: per_share
+    source: yfinance_derived
+    yfinance:
+      derived: fcf_per_share
+  - key: Tangible_Book_Value
+    label: Tangible Book Value
+    category: balance_sheet
+    source: yfinance_derived
+    unit: dollars
+    yfinance:
+      derived: tangible_book_value
+  - key: Return_On_Tangible_Equity
+    label: Return on Tangible Equity
+    category: profitability
+    source: yfinance_derived
+    unit: percent
+    yfinance:
+      derived: return_on_tangible_equity
+  - key: Earnings_Price_Ratio
+    label: Earnings-Price Ratio
+    category: valuation
+    source: yfinance_derived
+    yfinance:
+      derived: earnings_price_ratio
+  - key: Book_to_Market_Ratio
+    label: Book-to-Market Ratio
+    category: valuation
+    source: yfinance_derived
+    yfinance:
+      derived: book_to_market_ratio
+  - key: Dividend_Payout_Ratio
+    label: Dividend Payout Ratio
+    category: shareholder_yield
+    source: yfinance_info
+    unit: percent
+    yfinance:
+      info_field: payoutRatio
+      scale: percent_from_ratio
+  - key: Insider_Ownership_Ratio
+    label: Insider Ownership Ratio
+    category: ownership
+    source: yfinance_info
+    unit: percent
+    yfinance:
+      info_field: heldPercentInsiders
+      scale: percent_from_ratio
+  - key: Institutional_Ownership_Ratio
+    label: Institutional Ownership Ratio
+    category: ownership
+    source: yfinance_info
+    unit: percent
+    yfinance:
+      info_field: heldPercentInstitutions
+      scale: percent_from_ratio
+  - key: Audit_Risk
+    label: Audit Risk
+    category: governance
+    source: yfinance_info
+    yfinance:
+      info_field: auditRisk
+  - key: Board_Risk
+    label: Board Risk
+    category: governance
+    source: yfinance_info
+    yfinance:
+      info_field: boardRisk
+  - key: Compensation_Risk
+    label: Compensation Risk
+    category: governance
+    source: yfinance_info
+    yfinance:
+      info_field: compensationRisk
+  - key: Shareholder_Rights_Risk
+    label: Shareholder Rights Risk
+    category: governance
+    source: yfinance_info
+    yfinance:
+      info_field: shareHolderRightsRisk
+  - key: Overall_Risk
+    label: Overall Risk
+    category: governance
+    source: yfinance_info
+    yfinance:
+      info_field: overallRisk
+  - key: Q_Score
+    label: Q Score
+    category: quality
+    source: yfinance_derived
+    yfinance:
+      derived: q_score
+  - key: Coverage_Score
+    label: Coverage Score
+    category: quality
+    source: yfinance_derived
+    yfinance:
+      derived: coverage_score
+  - key: Carry
+    label: Shareholder Yield Carry
+    category: valuation
+    source: yfinance_derived
+    yfinance:
+      derived: carry
+  - key: Earnings_Growth_Rate_5y
+    label: 5-Year Earnings Growth Rate
+    category: growth
+    source: factor_derived
+  - key: Peter_Lynch_Fair_Value
+    label: Peter Lynch Fair Value
+    category: valuation
+    source: factor_derived
+  - key: Peter_Lynch_Fair_Value_Upside
+    label: Peter Lynch Fair Value Upside
+    category: valuation
+    unit: percent
+    source: factor_derived
+  - key: Meets_Triple_Rule
+    label: Meets Triple Rule
+    category: valuation
+    source: factor_derived
+  - key: RD_to_Gross_Profit_2Y_Avg
+    label: R&D To Gross Profit 2Y Avg
+    category: profitability
+    source: yfinance_derived
+    yfinance:
+      derived: rd_to_gross_profit_2y_avg
+  - key: Growth
+    label: Growth
+    category: factor
+    source: factor_derived
+  - key: Value_Factor
+    label: Value Factor
+    category: factor
+    source: factor_derived
+  - key: Profitability_Factor
+    label: Profitability Factor
+    category: factor
+    source: factor_derived
+  - key: Vision
+    label: Vision
+    category: factor
+    source: factor_derived
+  - key: Relative_Carry
+    label: Relative Carry vs Sector
+    category: factor
+    source: factor_derived
+  - key: Risk_Flag
+    label: Risk Flag
+    category: risk
+    source: factor_derived
+  - key: Return_5d
+    label: 5-Day Return
+    category: price_history
+    unit: percent
+    source: price_history_derived
+  - key: Return_10d
+    label: 10-Day Return
+    category: price_history
+    unit: percent
+    source: price_history_derived
+  - key: Return_126d
+    label: 126-Day Return
+    category: price_history
+    unit: percent
+    source: price_history_derived
+  - key: Return_252d
+    label: 252-Day Return
+    category: price_history
+    unit: percent
+    source: price_history_derived
+  - key: Momentum
+    label: Momentum
+    category: price_history
+    unit: percent
+    source: price_history_derived
+  - key: Dollar_Volume_90D
+    label: Dollar Volume 90D
+    category: liquidity
+    unit: dollars
+    source: price_history_derived
+  - key: Beta_Down_Market
+    label: Down-Market Beta
+    category: risk
+    source: price_history_derived
+  - key: Beta_Up_Market
+    label: Up-Market Beta
+    category: risk
+    source: price_history_derived
+  - key: Rolling_Market_Correlation
+    label: Market Correlation
+    category: risk
+    source: price_history_derived
+  - key: Best_Factor
+    label: Best Factor
+    category: factor
+    source: price_history_derived
+  - key: Correlation_Score
+    label: Correlation Score
+    category: factor
+    source: price_history_derived
+  - key: CS_Mean_Reversion
+    label: Cross-Sectional Mean Reversion
+    category: factor
+    source: price_history_derived
+  - key: Z_Score_Absolute_3M
+    label: Z-Score Absolute 3M
+    category: price_history
+    source: quant_result
+  - key: Z_Score_Relative_3M
+    label: Z-Score Relative 3M
+    category: price_history
+    source: quant_result
+  - key: Z_Score_Absolute_2Y
+    label: Z-Score Absolute 2Y
+    category: price_history
+    source: quant_result
+  - key: Z_Score_Relative_2Y
+    label: Z-Score Relative 2Y
+    category: price_history
+    source: quant_result
+  - key: Trend
+    label: Trend
+    category: price_history
+    source: price_history_derived
+  - key: AR_Coeff
+    label: AR_Coeff
+    category: price_history
+    source: price_history_derived
+  - key: Log_Log_Utility
+    label: Log_Log_Utility
+    category: price_history
+    source: price_history_derived
+  - key: Vol_Autocorr
+    label: Vol_Autocorr
+    category: price_history
+    source: price_history_derived
+  - key: Stop_Loss_Impact
+    label: Stop_Loss_Impact
+    category: risk
+    source: price_history_derived
+  - key: Hurst_Exponent
+    label: Hurst Exponent (Lo's R/S)
+    category: price_history
+    source: price_history_derived

@@ -11,5 +11,6 @@ stock_analysis.log
 data/cache/
 data/artifacts/
 data/fundamentals/
+data/data_feeder/value_cache.json
 data/learning/*_training_rows.jsonl
 .DS_Store

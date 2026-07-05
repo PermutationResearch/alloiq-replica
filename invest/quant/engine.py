@@ -48,6 +48,7 @@ from invest.quant.scoring import (
 )
 from invest.quant.factor_signs import direction_label, factor_ascending, factor_sleeve, oriented_ic
 from invest.quant.fundamentals_cache import install_fundamentals_cache
+from invest.data_feeder import build_data_feeder_snapshot, write_data_feeder_snapshot
 from invest.quant.validation import (
     apply_score_gate_to_results_df,
     audit_score_sign_decay,
@@ -889,6 +890,7 @@ def run_quant_snapshot(
     ]
     ranking_cols.extend((getattr(qa, "portfolio_ii_weights", {}) or {}).keys())
     ranking_cols.extend(["Rank_In_Portfolio", "Portfolio_Rank_Count", "Portfolio_Weight"])
+    ranking_cols.extend(getattr(qa, "columns", []))
     ranking_cols.extend(getattr(qa, "IMPLEMENTED_METRIC_COLUMNS", []))
     ranking_cols.extend(getattr(qa, "REQUESTED_METRIC_COLUMNS", []))
     ranking_cols = list(dict.fromkeys(ranking_cols))
@@ -985,6 +987,23 @@ def run_quant_snapshot(
             )
     factor_rows = apply_deflated_sharpe_to_factor_rows(factor_rows)
 
+    try:
+        data_feeder = build_data_feeder_snapshot(
+            results_df,
+            as_of=qa._analysis_end_str(),
+            extra_metrics=ranking_cols,
+            metric_labels=getattr(qa, "METRIC_NAME_MAP", {}),
+            refresh_yfinance=False,
+            write_cache=True,
+        )
+        write_data_feeder_snapshot(data_feeder)
+    except Exception as exc:
+        data_feeder = {
+            "status": "error",
+            "reason": str(exc),
+            "as_of": qa._analysis_end_str(),
+        }
+
     return {
         "status": "ok",
         "as_of": qa._analysis_end_str(),
@@ -1004,6 +1023,7 @@ def run_quant_snapshot(
         "malv_gate": malv_gate,
         "model_sizing_gate": model_sizing_gate,
         "data_quality": data_quality,
+        "data_feeder": data_feeder,
         "rankings": rankings,
         "portfolio_ii": portfolio_ii,
         "gw_holdings": gw_holdings,
