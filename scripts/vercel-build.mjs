@@ -712,6 +712,24 @@ function hasUsableDemoEarnings(payload) {
   return Array.isArray(payload?.earnings_events) && payload.earnings_events.length > 0;
 }
 
+function isLockedFeature(block) {
+  return Boolean(block && typeof block === "object" && block.status === "locked");
+}
+
+function hasUsableDemoManagers(payload) {
+  const radar = payload?.manager_radar;
+  return Boolean(
+    radar
+      && !isLockedFeature(radar)
+      && (
+        (Array.isArray(radar.focus_manager_groups) && radar.focus_manager_groups.length > 0)
+        || (Array.isArray(radar.focus_managers) && radar.focus_managers.length > 0)
+      )
+      && Array.isArray(radar.manager_status)
+      && radar.manager_status.length > 0,
+  );
+}
+
 function hasOkBlock(payload, key) {
   return Boolean(payload?.[key] && String(payload[key]?.status || "ok").toLowerCase() === "ok");
 }
@@ -757,10 +775,8 @@ function slimFocusGroup(group) {
   };
 }
 
-function managerViewPayload() {
-  const payload = pick(["manager_radar", "portfolio_benchmark"]);
-  const radar = payload.manager_radar || {};
-  payload.manager_radar = {
+function slimManagerRadar(radar = {}) {
+  return {
     ...radar,
     by_symbol: undefined,
     focus_managers: radar.focus_manager_groups
@@ -768,6 +784,11 @@ function managerViewPayload() {
       : (radar.focus_managers || []).map(slimFocusManager),
     focus_manager_groups: (radar.focus_manager_groups || []).map(slimFocusGroup),
   };
+}
+
+function managerViewPayload() {
+  const payload = pick(["manager_radar", "portfolio_benchmark"]);
+  payload.manager_radar = slimManagerRadar(payload.manager_radar || {});
   return payload;
 }
 
@@ -965,11 +986,34 @@ assertDemoProPayload("demo-pro-flow.json", resolvedDemoProFlow, [
   ["flow_signal_portfolio.positions", (payload) => Array.isArray(payload.flow_signal_portfolio?.positions) && payload.flow_signal_portfolio.positions.length > 0],
 ]);
 await atomicWriteJson(`${dataDir}/demo-pro-flow.json`, resolvedDemoProFlow);
-await atomicWriteJson(`${dataDir}/demo-pro-managers.json`, demoProPayload([
-  "manager_radar",
-  "calendars",
-  "portfolio_benchmark",
-]));
+const demoProManagers = {
+  ...demoProPayload(["calendars", "portfolio_benchmark"]),
+  manager_radar: slimManagerRadar(
+    (
+      await latestHealthyLanePayload("13f", hasUsableDemoManagers)
+    )?.manager_radar
+      || managerViewPayload().manager_radar
+      || {},
+  ),
+};
+assertDemoProPayload("demo-pro-managers.json", demoProManagers, [
+  ["manager_radar", (payload) => hasUsableDemoManagers(payload)],
+  [
+    "manager_radar.focus_manager_groups",
+    (payload) => (
+      Array.isArray(payload.manager_radar?.focus_manager_groups)
+      && payload.manager_radar.focus_manager_groups.length > 0
+    ),
+  ],
+  [
+    "manager_radar.manager_status",
+    (payload) => (
+      Array.isArray(payload.manager_radar?.manager_status)
+      && payload.manager_radar.manager_status.length > 0
+    ),
+  ],
+]);
+await atomicWriteJson(`${dataDir}/demo-pro-managers.json`, demoProManagers);
 const demoProEarnings = demoProPayload([
   "earnings_events",
   "calendars",

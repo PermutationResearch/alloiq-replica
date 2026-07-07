@@ -19,6 +19,15 @@ ALPHA_VANTAGE_BASE = "https://www.alphavantage.co/query"
 DEFAULT_MAX_SYMBOLS = 12
 REQUEST_GAP_SECONDS = 15.0
 RATE_LIMIT_BACKOFF_SECONDS = 65
+ALPHA_VANTAGE_TIMEOUT_SECONDS = 8.0
+ALPHA_VANTAGE_REFRESH_BUDGET_SECONDS = 45.0
+
+
+def _env_float(name: str, default: float, *, minimum: float = 0.0) -> float:
+    try:
+        return max(minimum, float(os.environ.get(name, default)))
+    except (TypeError, ValueError):
+        return default
 
 
 def _sanitize_provider_message(message: Any) -> str:
@@ -132,7 +141,8 @@ def _fetch_news_sentiment(symbol: str, api_key: str) -> dict[str, Any]:
     }
     url = f"{ALPHA_VANTAGE_BASE}?{urlencode(params)}"
     req = Request(url, headers={"User-Agent": "ThelmaFinance/1.0"})
-    with urlopen(req, timeout=30) as resp:
+    timeout = _env_float("ALPHA_VANTAGE_TIMEOUT_SECONDS", ALPHA_VANTAGE_TIMEOUT_SECONDS, minimum=2.0)
+    with urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
@@ -240,9 +250,23 @@ def build_external_signals_block(
 
     by_symbol: dict[str, dict[str, Any]] = dict(prior_by)
     errors: list[str] = []
+    started_at = time.monotonic()
+    refresh_budget = _env_float(
+        "ALPHA_VANTAGE_REFRESH_BUDGET_SECONDS",
+        ALPHA_VANTAGE_REFRESH_BUDGET_SECONDS,
+        minimum=5.0,
+    )
     for idx, symbol in enumerate(targets):
         if idx > 0:
-            time.sleep(REQUEST_GAP_SECONDS)
+            elapsed = time.monotonic() - started_at
+            remaining_budget = refresh_budget - elapsed
+            if remaining_budget <= 0:
+                remaining = max(0, len(targets) - idx)
+                if remaining:
+                    errors.append(f"skipped {remaining} remaining symbols: provider budget exhausted")
+                    print(f"  Alpha Vantage refresh budget exhausted; skipping {remaining} remaining symbols")
+                break
+            time.sleep(min(REQUEST_GAP_SECONDS, remaining_budget))
         try:
             payload = _fetch_news_sentiment(symbol, api_key)
             if payload.get("Note") or payload.get("Information"):

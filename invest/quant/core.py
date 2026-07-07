@@ -1441,7 +1441,6 @@ def fit_garch_model(returns_series):
                 "ignore",
                 category=RuntimeWarning,
                 message=".*Values in x were outside bounds.*",
-                module=r"scipy\.optimize\._slsqp_py",
             )
             res = model.fit(disp='off', show_warning=False)
         if getattr(res, "convergence_flag", 0) not in (0, None):
@@ -3107,7 +3106,6 @@ def calculate_garch_volatility(returns, window=252, dist='t'):
                 "ignore",
                 category=RuntimeWarning,
                 message=".*Values in x were outside bounds.*",
-                module=r"scipy\.optimize\._slsqp_py",
             )
             res = model.fit(disp='off', last_obs=None, options={'maxiter': 500}, show_warning=False)
         if getattr(res, "convergence_flag", 0) not in (0, None):

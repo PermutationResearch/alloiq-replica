@@ -244,7 +244,12 @@ def _log_returns(frame: pd.DataFrame) -> pd.Series:
     close = _close(frame)
     if len(close) < 2:
         return pd.Series(dtype=float)
-    return np.log(close / close.shift(1)).dropna()
+    close = close[close > 0]
+    ratio = close / close.shift(1)
+    ratio = ratio[(ratio > 0) & np.isfinite(ratio)]
+    if ratio.empty:
+        return pd.Series(dtype=float)
+    return np.log(ratio).replace([np.inf, -np.inf], np.nan).dropna()
 
 
 def _simple_returns(frame: pd.DataFrame) -> pd.Series:
@@ -284,9 +289,25 @@ def _log_log_utility(returns: pd.Series) -> float:
     return float(np.log1p(positive).mean()) if not positive.empty else np.nan
 
 
+def _safe_autocorr(series: pd.Series, *, lag: int = 1, min_obs: int = 20) -> float:
+    clean = series.replace([np.inf, -np.inf], np.nan).dropna()
+    if len(clean) < max(min_obs, lag + 2):
+        return np.nan
+    shifted = clean.shift(lag)
+    aligned = pd.concat([clean, shifted], axis=1).dropna()
+    if aligned.shape[0] < min_obs:
+        return np.nan
+    left = aligned.iloc[:, 0]
+    right = aligned.iloc[:, 1]
+    if left.std() < 1e-12 or right.std() < 1e-12:
+        return np.nan
+    value = left.corr(right)
+    return float(value) if pd.notna(value) and math.isfinite(float(value)) else np.nan
+
+
 def _vol_autocorr(returns: pd.Series, window: int = 252) -> float:
     squared = (returns.tail(window) ** 2).dropna()
-    return float(squared.autocorr(lag=1)) if len(squared) >= 2 else np.nan
+    return _safe_autocorr(squared, lag=1, min_obs=20)
 
 
 def _stop_loss_impact(returns: pd.Series, stop_loss: float = -0.04) -> float:
@@ -296,7 +317,7 @@ def _stop_loss_impact(returns: pd.Series, stop_loss: float = -0.04) -> float:
 
 def _ar_coeff(returns: pd.Series) -> float:
     clean = returns.dropna().tail(252)
-    return float(clean.autocorr(lag=1)) if len(clean) >= 20 else np.nan
+    return _safe_autocorr(clean, lag=1, min_obs=20)
 
 
 def _hurst(returns: pd.Series) -> float:

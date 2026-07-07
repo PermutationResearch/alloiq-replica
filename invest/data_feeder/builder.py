@@ -70,7 +70,9 @@ def _combine_frames(primary: pd.DataFrame, supplemental: pd.DataFrame) -> pd.Dat
         values_to_assign = aligned.loc[missing]
         non_null_values = values_to_assign.dropna()
         if not non_null_values.empty:
-            out.loc[non_null_values.index, col] = non_null_values
+            if out[col].dtype != object:
+                out[col] = out[col].astype("object")
+            out.loc[non_null_values.index, col] = non_null_values.astype("object")
 
     return out.reset_index(drop=True)
 

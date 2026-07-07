@@ -179,7 +179,10 @@ function render() {
 }
 
 function coreManagers() {
-  return (payload?.manager_radar?.focus_managers || [])
+  const radar = payload?.manager_radar || {};
+  const groupedManagers = (radar.focus_manager_groups || []).flatMap((group) => group.managers || []);
+  const managers = groupedManagers.length ? groupedManagers : (radar.focus_managers || []);
+  return managers
     .filter((manager) => manager.manager_tier === "tier_1" && coreKeys.has(manager.manager_key))
     .sort((a, b) => [...coreKeys].indexOf(a.manager_key) - [...coreKeys].indexOf(b.manager_key));
 }
@@ -302,7 +305,7 @@ function managerTemplate(manager) {
         <div class="core-manager-meta">
           <span>Report ${escapeHtml(manager.latest_report_date || "n/a")}</span>
           <span>Filed ${escapeHtml(manager.latest_filing_date || "n/a")}</span>
-          ${manager.filing_url ? `<a href="${escapeAttribute(manager.filing_url)}" target="_blank" rel="noreferrer">SEC filing</a>` : ""}
+          ${manager.filing_url ? `<a class="panel-link" href="${escapeAttribute(manager.filing_url)}" target="_blank" rel="noreferrer">SEC filing</a>` : ""}
         </div>
       </div>
       <div class="core-manager-metrics">

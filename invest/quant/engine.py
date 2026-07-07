@@ -390,6 +390,16 @@ def _sector_panel_from_etfs(qa, etf_histories: dict) -> pd.DataFrame:
     return pd.DataFrame(cols)
 
 
+def _benchmark_simple_returns(etf_histories: dict | None, symbol: str = "SPY") -> pd.Series:
+    hist = etf_histories.get(symbol) if etf_histories else None
+    if hist is None or hist.empty or "Close" not in hist.columns:
+        return pd.Series(dtype=float)
+    close = pd.to_numeric(hist["Close"], errors="coerce").dropna()
+    if close.empty:
+        return pd.Series(dtype=float)
+    return close.pct_change(fill_method=None).dropna()
+
+
 def _macro_vol_regime(qa, etf_histories: dict | None = None) -> dict[str, Any]:
     sp500 = qa.get_macro_data("^GSPC", "2007-01-01", qa._analysis_end_str())
     if (sp500 is None or sp500.empty) and etf_histories:
@@ -696,7 +706,12 @@ def run_quant_snapshot(
         top_bottom_spread_pct=q_ic.get("mean_spread_21d"),
         malv_gate=malv_gate,
     )
-    spy_simple = etf_histories["SPY"]["Close"].pct_change(fill_method=None).dropna()
+    spy_simple = _benchmark_simple_returns(etf_histories)
+    if spy_simple.empty:
+        strategy_metrics["benchmark_history_status"] = "missing"
+        strategy_metrics["benchmark_history_reason"] = (
+            "SPY close history unavailable; benchmark-relative IR diagnostics disabled."
+        )
     top_ir_book = rm.build_top_ir_book_rows(
         diagnostic_risk_tickers,
         ranked_for_book,
@@ -806,7 +821,6 @@ def run_quant_snapshot(
             row["sizing_blocked_reason"] = model_sizing_gate.get("reason")
 
     if gw_weights:
-        spy_simple = etf_histories["SPY"]["Close"].pct_change(fill_method=None).dropna()
         gw_ir = rm.calculate_gw_overlay_information_ratio(
             gw_weights, winsorized_returns_dict, spy_simple
         )

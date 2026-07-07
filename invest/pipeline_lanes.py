@@ -9,7 +9,7 @@ from invest.engine.benchmark import BENCHMARK_ETFS, build_portfolio_benchmark
 from invest.engine.builder import _build_actions_from_scores, _build_symbol_scores, load_risk
 from invest.engine.commodity_cycle import commodity_proxy_symbols
 from invest.engine.consensus import build_consensus
-from invest.engine.flow_portfolio import build_flow_signal_portfolio, flow_universe_symbols
+from invest.engine.flow_portfolio import build_flow_signal_portfolio, flow_universe_symbols, watchlist_flow_symbols
 from invest.engine.macro import build_macro_block, macro_symbols
 from invest.engine.manager_enrich import watchlist_symbols
 from invest.engine.run_profile import run_profile
@@ -20,6 +20,39 @@ from invest.pipeline_artifacts import write_single_lane_artifact
 from invest.portfolio_allocation import append_portfolio_ii_strategy, build_market_overview_block
 from invest.positions import load_portfolio_snapshot
 from invest.prices import fetch_prices
+
+FLOW_PRICE_CONTEXT_MAX_SYMBOLS = 360
+
+
+def _flow_price_context_symbols(
+    gw: dict[str, float],
+    consensus: dict[str, Any],
+    prior_flow: dict[str, Any],
+    *,
+    max_symbols: int = FLOW_PRICE_CONTEXT_MAX_SYMBOLS,
+) -> list[str]:
+    """Keep FINRA broad, but bound yfinance enrichment to the symbols that shape the UI."""
+    ordered: list[str] = []
+    seen: set[str] = set()
+
+    def add(symbols: list[str] | tuple[str, ...] | set[str]) -> None:
+        for raw in symbols:
+            sym = str(raw or "").upper().strip()
+            if sym and sym not in seen:
+                seen.add(sym)
+                ordered.append(sym)
+
+    add(sorted(gw, key=lambda sym: -float(gw.get(sym) or 0.0)))
+    add(flow_universe_symbols(prior_flow))
+
+    def consensus_rank(sym: str) -> tuple[float, float, str]:
+        row = consensus.get(sym)
+        managers = float(getattr(row, "common_manager_count", 0) or 0)
+        peer_weight = float(getattr(row, "peer_avg_weight", 0.0) or 0.0)
+        return (-managers, -peer_weight, sym)
+
+    add(sorted(consensus, key=consensus_rank))
+    return ordered[:max_symbols]
 
 
 def run_prices_lane(*, kind: str = "premarket") -> dict[str, Any]:
@@ -114,8 +147,13 @@ def run_flow_lane(*, kind: str = "premarket") -> dict[str, Any]:
     consensus = build_consensus(flat_holdings, tier1) if flat_holdings else {}
     prior_flow = latest.get("institutional_flow") if isinstance(latest.get("institutional_flow"), dict) else {}
     symbols = sorted(set(gw) | set(consensus) | set(flow_universe_symbols(prior_flow)))
-    print(f"flow lane: fetching price context for {len(symbols)} symbols")
-    prices = fetch_prices(sorted(set(symbols) | set(flow_universe_symbols(prior_flow))))
+    price_symbols = _flow_price_context_symbols(gw, consensus, prior_flow)
+    print(f"flow lane: fetching price context for {len(price_symbols)} of {len(symbols)} symbols")
+    try:
+        prices = fetch_prices(price_symbols)
+    except Exception as exc:
+        print(f"flow lane: price context unavailable, continuing without enrichment: {exc}")
+        prices = {}
 
     try:
         institutional_flow = build_institutional_flow_block(
@@ -149,7 +187,9 @@ def run_flow_lane(*, kind: str = "premarket") -> dict[str, Any]:
             sentiment_map={},
         )
         actions = _build_actions_from_scores(scores, gw=gw, consensus=consensus, prices=prices, risk=risk)
-        flow_price_syms = flow_universe_symbols(institutional_flow)
+        flow_price_syms = watchlist_flow_symbols(institutional_flow)
+        if not flow_price_syms:
+            flow_price_syms = flow_universe_symbols(institutional_flow)[:100]
         missing_returns = [
             s
             for s in flow_price_syms
