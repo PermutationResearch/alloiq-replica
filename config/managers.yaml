@@ -110,15 +110,15 @@ managers:
   tier: tier_2
   group: Manager Context Bench
 - key: eam-global
-  name: EAM Global Investors LLC
+  name: Global IMC LLC / formerly EAM Global Investors LLC
   cik: '1741619'
   tier: tier_2
-  group: Smart Money Skill Bench
+  group: Screenshot 13F Skill Bench
 - key: eam-investors
-  name: EAM Investors, LLC
+  name: Informed Momentum Co LLC / formerly EAM Investors, LLC
   cik: '1510989'
   tier: tier_2
-  group: Smart Money Skill Bench
+  group: Screenshot 13F Skill Bench
 - key: ghost-tree
   name: Ghost Tree Capital, LLC
   cik: '1595851'
@@ -309,3 +309,118 @@ managers:
   cik: '1595082'
   tier: tier_2
   group: Multi-Strategy 13F-Partial Bench
+- key: long-path-partners
+  name: Long Path Partners LP
+  cik: '1905112'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: cookson-peirce
+  name: Cookson Peirce Co Inc
+  cik: '1141455'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: aubrey-capital
+  name: Aubrey Capital Management Ltd
+  cik: '1730754'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: g2-investment-partners
+  name: G2 Investment Partners Management LLC
+  cik: '1593404'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: james-investment
+  name: James Investment Research, Inc.
+  cik: '0810384'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: essex-investment
+  name: Essex Investment Management Co LLC
+  cik: '0201772'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: jaffetilchin
+  name: Jaffetilchin Investment Partners, LLC
+  cik: '1404652'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: lansdowne-partners-uk
+  name: Lansdowne Partners (UK) LLP
+  cik: '1608485'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: pale-fire
+  name: Pale Fire Capital SE
+  cik: '1922318'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: avala-global
+  name: Avala Global LP
+  cik: '1948899'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: kinetic-partners
+  name: Kinetic Partners Management, LP
+  cik: '1911448'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: kynam-capital
+  name: Kynam Capital Management, LP
+  cik: '1907884'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: cardinal-capital
+  name: Cardinal Capital Management
+  cik: '1434845'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: lyrical
+  name: Lyrical Asset Management LP
+  cik: '1542302'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: deerfield
+  name: Deerfield Management Company, L.P.
+  cik: '1009258'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: peconic
+  name: Peconic Partners LLC
+  cik: '1050464'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: driehaus
+  name: Driehaus Capital Management LLC
+  cik: '0938206'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: quinn-opportunity
+  name: Quinn Opportunity Partners LLC
+  cik: '1633275'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: tairen
+  name: Tairen Capital Ltd
+  cik: '1652062'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: arga
+  name: ARGA Investment Management, LP
+  cik: '1556915'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: citadel-advisors
+  name: Citadel Advisors LLC
+  cik: '1423053'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: jane-street
+  name: Jane Street Group, LLC
+  cik: '1595888'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
+- key: lancaster-investment
+  name: Lancaster Investment Management
+  cik: '1630064'
+  tier: tier_2
+  group: Screenshot 13F Skill Bench
