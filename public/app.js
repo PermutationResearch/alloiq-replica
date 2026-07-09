@@ -954,7 +954,13 @@ async function ensureViewData(viewId, { silent = false } = {}) {
 function wireNavigation() {
   document.querySelectorAll(".rail-button[data-view]").forEach((button) => {
     button.addEventListener("click", () => {
-      activateView(button.dataset.view, { updateHash: true });
+      const scrollTarget = button.dataset.scrollTarget || "";
+      activateView(button.dataset.view, { updateHash: !scrollTarget });
+      if (scrollTarget) {
+        updateLocationHash(scrollTarget === "carverPanel" ? "carver" : scrollTarget);
+        markScrollTargetButton(scrollTarget);
+        window.setTimeout(() => scrollToDashboardPanel(scrollTarget), 80);
+      }
       if (window.matchMedia?.("(max-width: 860px)")?.matches) {
         applySidebarCollapsed(true);
       }
@@ -966,12 +972,23 @@ function wireNavigation() {
     syncFlowSignalModeButton();
     syncFlowDecisionSortButtons();
     activateView(viewFromHash() || "dashboard");
+    const scrollTarget = scrollTargetFromHash();
+    if (scrollTarget) {
+      markScrollTargetButton(scrollTarget);
+      window.setTimeout(() => scrollToDashboardPanel(scrollTarget), 80);
+    }
   });
   activateView(viewFromHash() || "dashboard");
+  const scrollTarget = scrollTargetFromHash();
+  if (scrollTarget) {
+    markScrollTargetButton(scrollTarget);
+    window.setTimeout(() => scrollToDashboardPanel(scrollTarget), 160);
+  }
 }
 
 function viewFromHash() {
   const view = window.location.hash.replace(/^#/, "");
+  if (view === "carver" || view === "carverPanel") return "dashboard";
   if (!view && window.location.pathname.replace(/\/$/, "") === "/model-targets") {
     return "model-targets";
   }
@@ -979,6 +996,34 @@ function viewFromHash() {
     return "risk-model";
   }
   return document.getElementById(view)?.classList.contains("view") ? view : "";
+}
+
+function scrollTargetFromHash() {
+  const view = window.location.hash.replace(/^#/, "");
+  return view === "carver" || view === "carverPanel" ? "carverPanel" : "";
+}
+
+function updateLocationHash(hash) {
+  const query = window.location.search || "";
+  window.history.replaceState(null, "", `${window.location.pathname}${query}#${hash}`);
+}
+
+function markScrollTargetButton(targetId) {
+  document.querySelectorAll(".rail-button").forEach((item) => {
+    item.classList.remove("active");
+    item.removeAttribute("aria-current");
+  });
+  const button = document.querySelector(`.rail-button[data-scroll-target="${CSS.escape(targetId)}"]`);
+  button?.classList.add("active");
+  button?.setAttribute("aria-current", "page");
+}
+
+function scrollToDashboardPanel(targetId) {
+  const panel = document.getElementById(targetId);
+  if (!panel) return;
+  panel.focus?.({ preventScroll: true });
+  const behavior = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth";
+  panel.scrollIntoView({ behavior, block: "start" });
 }
 
 function activateView(viewId, { updateHash = false } = {}) {
@@ -1844,6 +1889,7 @@ function renderDashboard() {
   if (benchmarkHorizon) benchmarkHorizon.textContent = timeAdjustedReturnDetail(benchmark) || `${benchmark.primary_label || "3M"} current-weight horizon`;
   renderInvestorBrief(actions, benchmark, macro);
   renderDashboardHero(actions, benchmark, macro);
+  renderCarverBrief();
   const decisionStack = document.getElementById("decisionStack");
   if (decisionStack) {
     decisionStack.innerHTML = decisionStackTemplate(benchmark, actions, macro);
@@ -2652,6 +2698,63 @@ function carverSizingMeta(item) {
       ${vol != null ? `<span>Vol ${escapeHtml((vol * 100).toFixed(0))}%</span>` : ""}
       ${tgt != null ? `<span>Target ${escapeHtml(formatWeight(tgt))}</span>` : ""}
     </div>
+  `;
+}
+
+function carverPercentLabel(value) {
+  if (value == null || Number.isNaN(Number(value))) return "n/a";
+  return `${number.format(Number(value))}%`;
+}
+
+function renderCarverBrief() {
+  const carver = state.payload?.carver || null;
+  const meta = document.getElementById("carverBriefMeta");
+  const body = document.getElementById("carverBriefBody");
+  if (!body) return;
+  const badStatus = ["error", "skipped", "unavailable", "cached_missing"];
+  if (!carver || badStatus.includes(carver.status) || !carver.market_read) {
+    if (meta) meta.textContent = "Carver positions unavailable";
+    body.innerHTML = empty("Carver live futures positioning is not available in this snapshot.");
+    return;
+  }
+  const read = carver.market_read || {};
+  const totals = carver.totals || {};
+  const positions = [...(carver.positions || [])]
+    .sort((a, b) => Math.abs(Number(b.annual_risk_perc_capital) || 0) - Math.abs(Number(a.annual_risk_perc_capital) || 0))
+    .slice(0, 5);
+  if (meta) {
+    const report = formatCarverReportTime(carver.as_of);
+    const fetched = carver.fetched_at ? ` · fetched ${dateTimeShort(carver.fetched_at)}` : "";
+    meta.textContent = `${report}${fetched}`;
+  }
+  const stats = [
+    { label: "Total risk", value: carverPercentLabel(totals.total_risk_pct) },
+    { label: "Net risk", value: carverPercentLabel(totals.net_risk_pct) },
+    { label: "Equity beta", value: read.equity_beta == null ? "n/a" : signedNum(read.equity_beta) },
+    { label: "Open positions", value: String(totals.position_count ?? (carver.positions || []).length ?? 0) },
+  ];
+  body.innerHTML = `
+    <div class="carver-brief-copy">
+      <strong>${escapeHtml(read.headline || "Carver market read")}</strong>
+      <p>${escapeHtml(read.summary || "Rob Carver live futures positioning is loaded for this snapshot.")}</p>
+    </div>
+    <div class="carver-brief-stats">
+      ${stats.map((item) => `
+        <article>
+          <span>${escapeHtml(item.label)}</span>
+          <strong>${escapeHtml(item.value)}</strong>
+        </article>
+      `).join("")}
+    </div>
+    <div class="carver-brief-positions" aria-label="Largest Rob Carver futures positions by risk">
+      ${positions.map((p) => `
+        <span class="carver-brief-position ${p.direction === "long" ? "positive" : p.direction === "short" ? "negative" : ""}" title="${escapeAttribute(p.description || p.code || "")}">
+          <strong>${escapeHtml(p.code || "")}</strong>
+          <small>${escapeHtml(labelize(p.direction || "flat"))} · ${escapeHtml(carverPercentLabel(p.annual_risk_perc_capital))} risk</small>
+        </span>
+      `).join("") || `<span class="empty-inline">No open futures positions.</span>`}
+    </div>
+    <a class="panel-link carver-brief-link" href="#carver">Full positioning</a>
   `;
 }
 
