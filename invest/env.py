@@ -33,6 +33,21 @@ def silence_shutdown_resource_tracker_warning() -> None:
     )
 
 
+def configure_yfinance_cache() -> None:
+    """Pin yfinance's SQLite caches to a repo-local writable directory."""
+    cache_dir = Path(os.environ.get("YFINANCE_CACHE_DIR", ROOT / ".cache" / "xdg" / "py-yfinance"))
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    os.environ.setdefault("YFINANCE_CACHE_DIR", str(cache_dir))
+    try:
+        import yfinance.cache as yf_cache
+    except Exception:
+        return
+    try:
+        yf_cache.set_cache_location(str(cache_dir))
+    except Exception:
+        return
+
+
 def configure_runtime_environment() -> None:
     """Use repo-local writable caches before heavy plotting/network imports."""
     cache_root = ROOT / ".cache"
@@ -46,6 +61,7 @@ def configure_runtime_environment() -> None:
         Path(os.environ[key]).mkdir(parents=True, exist_ok=True)
     silence_urllib3_libressl_warning()
     silence_shutdown_resource_tracker_warning()
+    configure_yfinance_cache()
 
 
 def load_env() -> None:

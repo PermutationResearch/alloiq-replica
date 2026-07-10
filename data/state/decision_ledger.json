@@ -1983,7 +1983,12 @@
       "target_weight": 0.083724,
       "delta_weight": -0.020718,
       "predicted_return_pct": 0.9402,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-07",
+          "return_pct": -2.0357
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-16:AAPL",
@@ -1996,7 +2001,12 @@
       "target_weight": 0.130414,
       "delta_weight": -0.019586,
       "predicted_return_pct": 2.0428,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-07",
+          "return_pct": 3.8163
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-16:META",
@@ -2009,7 +2019,12 @@
       "target_weight": 0.133426,
       "delta_weight": -0.016574,
       "predicted_return_pct": 0.9019,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-07",
+          "return_pct": 3.7238
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-16:HOOD",
@@ -2022,7 +2037,12 @@
       "target_weight": 0.132948,
       "delta_weight": -0.012604,
       "predicted_return_pct": 2.6061,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-07",
+          "return_pct": 15.0632
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-16:ANET",
@@ -2035,7 +2055,12 @@
       "target_weight": 0.139482,
       "delta_weight": -0.010518,
       "predicted_return_pct": 4.3519,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-07",
+          "return_pct": -1.5554
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-16:CRWD",
@@ -2048,7 +2073,12 @@
       "target_weight": 0.0449,
       "delta_weight": -0.03,
       "predicted_return_pct": -0.1124,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-07",
+          "return_pct": -71.3579
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-16:GOOG",
@@ -2061,7 +2091,12 @@
       "target_weight": 0.130624,
       "delta_weight": -0.019376,
       "predicted_return_pct": 5.2321,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-07",
+          "return_pct": -2.0156
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-16:CRWV",
@@ -2074,7 +2109,12 @@
       "target_weight": 0.095885,
       "delta_weight": -0.011233,
       "predicted_return_pct": 2.2736,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-07",
+          "return_pct": -28.6251
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-17:GOOG",
@@ -2087,7 +2127,12 @@
       "target_weight": 0.122765,
       "delta_weight": -0.027235,
       "predicted_return_pct": 0.257,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-08",
+          "return_pct": 0.4198
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-17:AAPL",
@@ -2100,7 +2145,12 @@
       "target_weight": 0.283753,
       "delta_weight": -0.016247,
       "predicted_return_pct": 1.5725,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-08",
+          "return_pct": 3.8163
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-17:HOOD",
@@ -2113,7 +2163,12 @@
       "target_weight": 0.053693,
       "delta_weight": -0.014146,
       "predicted_return_pct": 0.3121,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-08",
+          "return_pct": 7.3194
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-17:ANET",
@@ -2126,7 +2181,12 @@
       "target_weight": 0.085004,
       "delta_weight": -0.010485,
       "predicted_return_pct": 2.0312,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-08",
+          "return_pct": 0.9277
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-17:CRWV",
@@ -2139,7 +2199,12 @@
       "target_weight": 0.105089,
       "delta_weight": -0.008497,
       "predicted_return_pct": 4.1738,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-08",
+          "return_pct": -28.6251
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-17:SNDK",
@@ -2152,7 +2217,12 @@
       "target_weight": 0.078264,
       "delta_weight": -0.002143,
       "predicted_return_pct": 0.7438,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-08",
+          "return_pct": -18.7718
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-17:NVDA",
@@ -2165,7 +2235,12 @@
       "target_weight": 0.05612,
       "delta_weight": -0.001246,
       "predicted_return_pct": -0.0513,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-08",
+          "return_pct": -5.0528
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-17:CRWD",
@@ -2178,7 +2253,12 @@
       "target_weight": 0.120737,
       "delta_weight": -0.029263,
       "predicted_return_pct": 0.4528,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-08",
+          "return_pct": -71.5035
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-17:VRT",
@@ -2191,7 +2271,12 @@
       "target_weight": 0.143877,
       "delta_weight": -0.006123,
       "predicted_return_pct": 0.2604,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-08",
+          "return_pct": -3.7786
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-18:CORZ",
@@ -2204,7 +2289,12 @@
       "target_weight": 0.126108,
       "delta_weight": -0.023892,
       "predicted_return_pct": 2.9201,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-09",
+          "return_pct": -17.1952
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-18:ETN",
@@ -2217,7 +2307,12 @@
       "target_weight": 0.0,
       "delta_weight": -0.02,
       "predicted_return_pct": 3.6977,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-09",
+          "return_pct": -2.4607
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-18:VRT",
@@ -2230,7 +2325,12 @@
       "target_weight": 0.007666,
       "delta_weight": -0.012334,
       "predicted_return_pct": 0.7275,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-09",
+          "return_pct": 0.0724
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-18:GOOG",
@@ -2243,7 +2343,12 @@
       "target_weight": 0.14029,
       "delta_weight": -0.00971,
       "predicted_return_pct": 7.8935,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-09",
+          "return_pct": -0.9362
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-18:CRWV",
@@ -2256,7 +2361,12 @@
       "target_weight": 0.143118,
       "delta_weight": -0.006882,
       "predicted_return_pct": 2.6994,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-09",
+          "return_pct": -21.8818
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-18:HOOD",
@@ -2269,7 +2379,12 @@
       "target_weight": 0.144129,
       "delta_weight": -0.005871,
       "predicted_return_pct": 3.1525,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-09",
+          "return_pct": 7.9183
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-18:ANET",
@@ -2282,7 +2397,12 @@
       "target_weight": 0.018689,
       "delta_weight": -0.001311,
       "predicted_return_pct": 6.1189,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-09",
+          "return_pct": 9.7739
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-18:NVDA",
@@ -2295,7 +2415,12 @@
       "target_weight": 0.124498,
       "delta_weight": -0.012169,
       "predicted_return_pct": -0.1571,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-09",
+          "return_pct": -3.1183
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-18:MRVL",
@@ -2308,7 +2433,12 @@
       "target_weight": 0.031843,
       "delta_weight": -0.008157,
       "predicted_return_pct": 1.1611,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-09",
+          "return_pct": -25.3944
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-18:AAPL",
@@ -2321,7 +2451,12 @@
       "target_weight": 0.146065,
       "delta_weight": -0.003935,
       "predicted_return_pct": 6.0918,
-      "outcomes": {}
+      "outcomes": {
+        "21": {
+          "observed_on": "2026-07-09",
+          "return_pct": 5.1609
+        }
+      }
     },
     {
       "decision_id": "research_alpha_3_12m:2026-06-19:AAPL",
@@ -3247,7 +3382,7 @@
       "outcomes": {}
     }
   ],
-  "updated_at": "2026-07-06T21:26:06+00:00",
+  "updated_at": "2026-07-09T21:37:03+00:00",
   "backlog_history": [
     {
       "as_of": "2026-06-04",
@@ -3475,6 +3610,30 @@
     {
       "portfolio_id": "research_alpha_3_12m",
       "as_of": "2026-07-06",
+      "active_trade_count": 0,
+      "total_absolute_gap_weight": 0.0,
+      "adds": 0,
+      "trims": 0
+    },
+    {
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-07-07",
+      "active_trade_count": 0,
+      "total_absolute_gap_weight": 0.0,
+      "adds": 0,
+      "trims": 0
+    },
+    {
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-07-08",
+      "active_trade_count": 0,
+      "total_absolute_gap_weight": 0.0,
+      "adds": 0,
+      "trims": 0
+    },
+    {
+      "portfolio_id": "research_alpha_3_12m",
+      "as_of": "2026-07-09",
       "active_trade_count": 0,
       "total_absolute_gap_weight": 0.0,
       "adds": 0,

@@ -1,6 +1,10 @@
 """Headless quant pipeline — scoring, validation gates, regimes (no Streamlit)."""
 from __future__ import annotations
 
+from invest.env import configure_runtime_environment
+
+configure_runtime_environment()
+
 import os
 import warnings
 from datetime import date, datetime
