@@ -1,0 +1,321 @@
+{
+  "schema_version": "thelma-agent-api-v1",
+  "kind": "brief",
+  "status": "partial",
+  "as_of": "2026-07-10",
+  "built_at": "2026-07-10T12:11:48+00:00",
+  "summary": {
+    "freshness": "Partial snapshot: external_signals is degraded; verify before acting.",
+    "quant_status": "ok",
+    "portfolio_ii_holdings": 20,
+    "carver_headline": "Risk-on",
+    "manager_count": 85,
+    "flow_status": "ok"
+  },
+  "top_portfolio_ii": [
+    {
+      "symbol": "ARIS",
+      "name": "Aris Mining Corporation",
+      "sector": "Basic Materials",
+      "rank": 1,
+      "score": 71.310377,
+      "weight": 0.04376,
+      "sharpe": 1.16011,
+      "relative_z_score": 1.225319,
+      "piotroski_f_score": 6,
+      "fcf_yield": 3.913201,
+      "return_63d": -28.46751
+    },
+    {
+      "symbol": "MU",
+      "name": "Micron Technology, Inc.",
+      "sector": "Technology",
+      "rank": 3,
+      "score": 70.137837,
+      "weight": 0.042611,
+      "sharpe": 2.722372,
+      "relative_z_score": 3.740387,
+      "piotroski_f_score": 5,
+      "fcf_yield": 0.144793,
+      "return_63d": 143.845436
+    },
+    {
+      "symbol": "IDR",
+      "name": "Idaho Strategic Resources, Inc.",
+      "sector": "Basic Materials",
+      "rank": 4,
+      "score": 69.755812,
+      "weight": 0.032196,
+      "sharpe": 0.934126,
+      "relative_z_score": 0.504375,
+      "piotroski_f_score": 4,
+      "fcf_yield": 1.287011,
+      "return_63d": -15.537954
+    },
+    {
+      "symbol": "IAG",
+      "name": "IAMGOLD Corporation",
+      "sector": "Basic Materials",
+      "rank": 5,
+      "score": 69.729015,
+      "weight": 0.038799,
+      "sharpe": 1.232894,
+      "relative_z_score": 2.138485,
+      "piotroski_f_score": 6,
+      "fcf_yield": 9.680754,
+      "return_63d": -21.352312
+    },
+    {
+      "symbol": "EZPW",
+      "name": "EZCORP, Inc.",
+      "sector": "Financial Services",
+      "rank": 6,
+      "score": 69.387352,
+      "weight": 0.070932,
+      "sharpe": 2.328139,
+      "relative_z_score": 1.095695,
+      "piotroski_f_score": 3,
+      "fcf_yield": 5.063382,
+      "return_63d": 21.548337
+    },
+    {
+      "symbol": "FSM",
+      "name": "Fortuna Mining Corp.",
+      "sector": "Basic Materials",
+      "rank": 7,
+      "score": 69.358545,
+      "weight": 0.040803,
+      "sharpe": 0.467678,
+      "relative_z_score": 0.264935,
+      "piotroski_f_score": 5,
+      "fcf_yield": 10.873098,
+      "return_63d": -18.844703
+    },
+    {
+      "symbol": "PKE",
+      "name": "Park Aerospace Corp.",
+      "sector": "Industrials",
+      "rank": 8,
+      "score": 68.739532,
+      "weight": 0.070038,
+      "sharpe": 1.823675,
+      "relative_z_score": 1.68446,
+      "piotroski_f_score": 5,
+      "fcf_yield": 1.193153,
+      "return_63d": 20.07084
+    },
+    {
+      "symbol": "BLBD",
+      "name": "Blue Bird Corporation",
+      "sector": "Industrials",
+      "rank": 9,
+      "score": 68.727809,
+      "weight": 0.044153,
+      "sharpe": 1.187922,
+      "relative_z_score": 1.414166,
+      "piotroski_f_score": 5,
+      "fcf_yield": 6.206547,
+      "return_63d": 27.582826
+    },
+    {
+      "symbol": "AMAT",
+      "name": "Applied Materials, Inc.",
+      "sector": "Technology",
+      "rank": 10,
+      "score": 67.861928,
+      "weight": 0.051287,
+      "sharpe": 1.938907,
+      "relative_z_score": 2.278532,
+      "piotroski_f_score": 4,
+      "fcf_yield": 1.210663,
+      "return_63d": 52.803008
+    },
+    {
+      "symbol": "TNK",
+      "name": "Teekay Tankers Ltd.",
+      "sector": "Energy",
+      "rank": 11,
+      "score": 67.698298,
+      "weight": 0.050766,
+      "sharpe": 1.131162,
+      "relative_z_score": 0.359832,
+      "piotroski_f_score": 2,
+      "fcf_yield": 0.571265,
+      "return_63d": -8.606045
+    }
+  ],
+  "carver_market_read": {
+    "headline": "Risk-on",
+    "summary": "Risk-on: Carver's trend book is net long equities.",
+    "score": 2,
+    "equity_beta": 0.43,
+    "bond_beta": 0.01,
+    "vol_beta": 0.0
+  },
+  "top_manager_consensus": [
+    {
+      "symbol": "MU",
+      "bucket": "semis_ai_hardware",
+      "common_manager_count": 47
+    },
+    {
+      "symbol": "AMZN",
+      "bucket": "ai_platforms",
+      "common_manager_count": 36
+    },
+    {
+      "symbol": "META",
+      "bucket": "ai_platforms",
+      "common_manager_count": 32
+    },
+    {
+      "symbol": "GOOG",
+      "bucket": "ai_platforms",
+      "common_manager_count": 33
+    },
+    {
+      "symbol": "NVDA",
+      "bucket": "semis_ai_hardware",
+      "common_manager_count": 32
+    },
+    {
+      "symbol": "TSM",
+      "bucket": "semis_ai_hardware",
+      "common_manager_count": 29
+    },
+    {
+      "symbol": "MSFT",
+      "bucket": "ai_platforms",
+      "common_manager_count": 26
+    },
+    {
+      "symbol": "AVGO",
+      "bucket": "semis_ai_hardware",
+      "common_manager_count": 24
+    },
+    {
+      "symbol": "ASML",
+      "bucket": "semis_ai_hardware",
+      "common_manager_count": 20
+    },
+    {
+      "symbol": "CVNA",
+      "bucket": "ai_software",
+      "common_manager_count": 17
+    }
+  ],
+  "top_flow_positions": [
+    {
+      "symbol": "META",
+      "score": 64.42,
+      "flow_signal": "Neutral",
+      "flow_signal_squeeze_metrics": "Neutral",
+      "flow_dpi_pct": 42.42,
+      "flow_buy_pressure_score": 15141688595.79,
+      "flow_bought_volume": 28262727
+    },
+    {
+      "symbol": "AMZN",
+      "score": 63.77,
+      "flow_signal": "Sell",
+      "flow_signal_squeeze_metrics": "Sell",
+      "flow_dpi_pct": 27.85,
+      "flow_buy_pressure_score": 5789055079.45,
+      "flow_bought_volume": 42071231
+    },
+    {
+      "symbol": "GOOG",
+      "score": 63.37,
+      "flow_signal": "Buy",
+      "flow_signal_squeeze_metrics": "Buy",
+      "flow_dpi_pct": 46.73,
+      "flow_buy_pressure_score": 8802142356.28,
+      "flow_bought_volume": 26437473
+    },
+    {
+      "symbol": "AAPL",
+      "score": 62.44,
+      "flow_signal": "Buy",
+      "flow_signal_squeeze_metrics": "Buy",
+      "flow_dpi_pct": 45.01,
+      "flow_buy_pressure_score": 17620507444.74,
+      "flow_bought_volume": 61899917
+    },
+    {
+      "symbol": "ANET",
+      "score": 61.68,
+      "flow_signal": "Buy",
+      "flow_signal_squeeze_metrics": "Buy",
+      "flow_dpi_pct": 51.44,
+      "flow_buy_pressure_score": 3019540608.15,
+      "flow_bought_volume": 15891560
+    },
+    {
+      "symbol": "MSFT",
+      "score": 61.52,
+      "flow_signal": "Sell",
+      "flow_signal_squeeze_metrics": "Sell",
+      "flow_dpi_pct": 34.8,
+      "flow_buy_pressure_score": 10838625920.24,
+      "flow_bought_volume": 40516024
+    },
+    {
+      "symbol": "SHOP",
+      "score": 58.01,
+      "flow_signal": "Neutral",
+      "flow_signal_squeeze_metrics": "Neutral",
+      "flow_dpi_pct": 42.6,
+      "flow_buy_pressure_score": 943294307.39,
+      "flow_bought_volume": 8988820
+    },
+    {
+      "symbol": "CRWV",
+      "score": 55.37,
+      "flow_signal": "Buy",
+      "flow_signal_squeeze_metrics": "Buy",
+      "flow_dpi_pct": 63.89,
+      "flow_buy_pressure_score": 6852979072.39,
+      "flow_bought_volume": 59789386
+    },
+    {
+      "symbol": "MU",
+      "score": 55.14,
+      "flow_signal": "Neutral",
+      "flow_signal_squeeze_metrics": "Neutral",
+      "flow_dpi_pct": 41.75,
+      "flow_buy_pressure_score": 60204973503.89,
+      "flow_bought_volume": 72709616
+    },
+    {
+      "symbol": "NVDA",
+      "score": 54.11,
+      "flow_signal": "Neutral",
+      "flow_signal_squeeze_metrics": "Neutral",
+      "flow_dpi_pct": 39.55,
+      "flow_buy_pressure_score": 25918717520.35,
+      "flow_bought_volume": 161589043
+    }
+  ],
+  "source_artifacts": [
+    {
+      "name": "latest",
+      "href": "/data/latest.json"
+    },
+    {
+      "name": "quant",
+      "href": "/data/quant.json"
+    },
+    {
+      "name": "managers",
+      "href": "/data/managers.json"
+    },
+    {
+      "name": "flow",
+      "href": "/data/flow.json"
+    },
+    {
+      "name": "market",
+      "href": "/data/market.json"
+    }
+  ]
+}

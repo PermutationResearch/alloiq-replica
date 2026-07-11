@@ -62,6 +62,7 @@
             <span class="rail-group-label">Risk</span>
             <button class="rail-button" data-view="market" type="button">Market</button>
             <button class="rail-button" data-view="macro" type="button">Macro</button>
+            <button class="rail-button" data-view="dashboard" data-scroll-target="carverPanel" type="button">Carver</button>
             <button class="rail-button" data-view="quant" type="button">Quant Analysis</button>
             <button class="rail-button" data-view="commodity-cycle" type="button">Commodity Cycle</button>
             <button class="rail-button" data-view="calendar" type="button">Calendar</button>
@@ -138,6 +139,13 @@
               </div>
               <div id="investorBriefList" class="investor-brief-list"></div>
             </section>
+            <section class="panel carver-brief-panel" id="carverBriefPanel" aria-labelledby="carverBriefTitle">
+              <div class="panel-head">
+                <h3 id="carverBriefTitle">Robert Carver Positioning</h3>
+                <span id="carverBriefMeta">Loading live futures book</span>
+              </div>
+              <div id="carverBriefBody" class="carver-brief-body"></div>
+            </section>
             <div id="kpiGrid" class="kpi-grid"></div>
             <div id="decisionStack" class="decision-stack"></div>
             <div class="cockpit-trades-grid">
@@ -166,7 +174,7 @@
                 </details>
               </section>
             </div>
-            <section class="panel carver-panel" id="carverPanel">
+            <section class="panel carver-panel" id="carverPanel" tabindex="-1">
               <div class="panel-head">
                 <h3>Carver Market Read</h3>
                 <span id="carverMeta">Rob Carver live futures positioning</span>

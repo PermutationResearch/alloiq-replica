@@ -17,6 +17,8 @@ from invest.quant.universe import (
     manager_symbols_from_payload,
 )
 
+TOP_IR_DISPLAY_LIMIT = 20
+
 
 def _attach_flow_fields(row: dict[str, Any], fr: dict[str, Any]) -> dict[str, Any]:
     return {
@@ -95,24 +97,49 @@ def enrich_quant_with_institutional_flow(
         flow_payload = _cached_institutional_flow()
         flow_source = "cached_flow_artifact" if flow_payload else "unavailable"
     by_symbol = flow_lookup_map(flow_payload, extra_symbols=extra, prices=prices)
-    enriched: list[dict[str, Any]] = []
-    with_flow = 0
-    missing_symbols: list[str] = []
+    enriched_candidates: list[dict[str, Any]] = []
+    preferred: list[dict[str, Any]] = []
+    fallback: list[dict[str, Any]] = []
+    skipped_missing_symbols: list[str] = []
     for row in top_ir:
         sym = str(row.get("symbol") or "").upper().strip()
         fr = by_symbol.get(sym) or {}
-        if fr.get("dpi_pct") is not None or fr.get("pct_bot") is not None or fr.get("total_volume"):
-            with_flow += 1
-        elif sym:
-            missing_symbols.append(sym)
-        enriched.append(_attach_flow_fields(row, fr))
-    quant["top_ir_book"] = enriched
+        has_flow = fr.get("dpi_pct") is not None or fr.get("pct_bot") is not None or fr.get("total_volume")
+        enriched = _attach_flow_fields(row, fr)
+        enriched_candidates.append(enriched)
+        if has_flow:
+            preferred.append(enriched)
+        else:
+            fallback.append(enriched)
+            if sym:
+                skipped_missing_symbols.append(sym)
+    selected = preferred[:TOP_IR_DISPLAY_LIMIT]
+    if len(selected) < TOP_IR_DISPLAY_LIMIT:
+        selected.extend(fallback[: TOP_IR_DISPLAY_LIMIT - len(selected)])
+    for idx, row in enumerate(selected, start=1):
+        row["rank"] = idx
+    with_flow = sum(
+        1
+        for row in selected
+        if row.get("flow_dpi_pct") is not None or row.get("flow_pct_bot") is not None or row.get("flow_total_volume")
+    )
+    selected_missing_symbols = [
+        str(row.get("symbol") or "").upper().strip()
+        for row in selected
+        if row.get("symbol")
+        and row.get("flow_dpi_pct") is None
+        and row.get("flow_pct_bot") is None
+        and not row.get("flow_total_volume")
+    ]
+    quant["top_ir_book"] = selected
     quant["top_ir_flow_coverage"] = {
         "with_dpi": with_flow,
-        "total": len(enriched),
+        "total": len(selected),
+        "candidate_total": len(enriched_candidates),
         "source": flow_source,
         "period_end": flow_payload.get("period_end") if flow_payload else None,
-        "missing_symbols": missing_symbols,
+        "missing_symbols": selected_missing_symbols,
+        "skipped_missing_symbols": skipped_missing_symbols[:50],
     }
     return quant
 

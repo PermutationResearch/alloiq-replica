@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thelma.finance/schemas/portfolio_ii.schema.json",
+  "title": "THELMA Portfolio II",
+  "type": "object",
+  "required": ["status", "holdings", "factor_weights"],
+  "properties": {
+    "status": { "type": "string" },
+    "method": { "type": "string" },
+    "top_n": { "type": "number" },
+    "available_factor_count": { "type": "number" },
+    "factor_weight_count": { "type": "number" },
+    "missing_factors": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "type": "string" },
+          { "type": "object" }
+        ]
+      }
+    },
+    "holdings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["symbol", "weight"],
+        "properties": {
+          "symbol": { "type": "string" },
+          "name": { "type": "string" },
+          "rank": { "type": "number" },
+          "score": { "type": "number" },
+          "weight": { "type": "number" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "factor_weights": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  },
+  "additionalProperties": true
+}

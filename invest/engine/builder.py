@@ -1319,6 +1319,9 @@ def publish(payload: dict[str, Any]) -> Path:
     flow = _json_safe(build_flow_payload(payload))
     for path in (PUBLIC_DATA / "flow.json", DATA_DIR / "flow.json"):
         atomic_write_json(path, flow, separators=(",", ":"), allow_nan=False)
+    from invest.agent_api import write_agent_api_artifacts
+
+    write_agent_api_artifacts(payload)
     return PUBLIC_DATA / "latest.json"
 
 

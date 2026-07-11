@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thelma.finance/schemas/manager_radar.schema.json",
+  "title": "THELMA 13F manager radar",
+  "type": "object",
+  "required": ["manager_count", "stored_latest_count", "manager_status", "top_consensus"],
+  "properties": {
+    "manager_count": { "type": "number" },
+    "stored_latest_count": { "type": "number" },
+    "manager_status": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "top_consensus": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "focus_managers": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "focus_manager_groups": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  },
+  "additionalProperties": true
+}

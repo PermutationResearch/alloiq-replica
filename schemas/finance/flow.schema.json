@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thelma.finance/schemas/flow.schema.json",
+  "title": "THELMA institutional flow",
+  "type": "object",
+  "required": ["institutional_flow", "flow_signal_portfolio"],
+  "properties": {
+    "institutional_flow": {
+      "type": "object",
+      "required": ["status", "by_symbol"],
+      "properties": {
+        "status": { "type": "string" },
+        "by_symbol": { "type": "object" },
+        "market_wide": { "type": "object" },
+        "market_summary": { "type": "object" }
+      },
+      "additionalProperties": true
+    },
+    "flow_signal_portfolio": {
+      "type": "object",
+      "required": ["status", "positions"],
+      "properties": {
+        "status": { "type": "string" },
+        "positions": {
+          "type": "array",
+          "items": { "type": "object" }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

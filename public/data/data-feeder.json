@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
   "status": "ok",
-  "as_of": "2026-07-09",
-  "built_at": "2026-07-09T21:36:04.065471+00:00",
+  "as_of": "2026-07-10",
+  "built_at": "2026-07-10T12:36:24.669979+00:00",
   "registry_metric_count": 239,
-  "ticker_count": 805,
-  "coverage_universe_ticker_count": 805,
-  "ranked_quant_universe_count": 805,
-  "original_ticker_count": 805,
+  "ticker_count": 506,
+  "coverage_universe_ticker_count": 506,
+  "ranked_quant_universe_count": 506,
+  "original_ticker_count": 506,
   "replacement_count": 0,
   "accepted_replacement_count": 0,
   "net_added_count": 0,
   "replacement_scoring_status": "not_applicable",
   "present_metric_count": 239,
-  "average_metric_coverage_pct": 98.58,
+  "average_metric_coverage_pct": 98.57,
   "source_summary": {
     "factor_derived": {
       "metric_count": 10,
@@ -23,12 +23,12 @@
     "price_history_derived": {
       "metric_count": 18,
       "present_count": 18,
-      "average_coverage_pct": 94.22
+      "average_coverage_pct": 94.18
     },
     "quant_result": {
       "metric_count": 152,
       "present_count": 152,
-      "average_coverage_pct": 98.46
+      "average_coverage_pct": 98.44
     },
     "yfinance_derived": {
       "metric_count": 21,
@@ -57,7 +57,7 @@
       "fallback_available": true,
       "missing_reason": "partial_values_missing",
       "coverage_pct": 0.0,
-      "missing_count": 805
+      "missing_count": 506
     },
     {
       "metric": "Portfolio_Rank_Count",
@@ -68,8 +68,8 @@
       "required": false,
       "fallback_available": false,
       "missing_reason": "partial_values_missing",
-      "coverage_pct": 1.37,
-      "missing_count": 794
+      "coverage_pct": 1.98,
+      "missing_count": 496
     },
     {
       "metric": "Rank_In_Portfolio",
@@ -80,8 +80,8 @@
       "required": false,
       "fallback_available": false,
       "missing_reason": "partial_values_missing",
-      "coverage_pct": 1.37,
-      "missing_count": 794
+      "coverage_pct": 1.98,
+      "missing_count": 496
     },
     {
       "metric": "Analyst_Recommendation_Label",
@@ -92,8 +92,8 @@
       "required": false,
       "fallback_available": false,
       "missing_reason": "partial_values_missing",
-      "coverage_pct": 66.58,
-      "missing_count": 269
+      "coverage_pct": 63.64,
+      "missing_count": 184
     },
     {
       "metric": "Best_Factor",
@@ -104,8 +104,8 @@
       "required": false,
       "fallback_available": true,
       "missing_reason": "partial_values_missing",
-      "coverage_pct": 95.9,
-      "missing_count": 33
+      "coverage_pct": 95.26,
+      "missing_count": 24
     },
     {
       "metric": "Top_Correlated_ETF",
@@ -116,8 +116,8 @@
       "required": false,
       "fallback_available": false,
       "missing_reason": "partial_values_missing",
-      "coverage_pct": 95.9,
-      "missing_count": 33
+      "coverage_pct": 95.26,
+      "missing_count": 24
     },
     {
       "metric": "Revenue",
@@ -2927,7 +2927,7 @@
       "fallback_available": true,
       "missing_reason": "partial_values_missing",
       "coverage_pct": 0.0,
-      "missing_count": 805
+      "missing_count": 506
     },
     {
       "metric": "Portfolio_Rank_Count",
@@ -2938,8 +2938,8 @@
       "required": false,
       "fallback_available": false,
       "missing_reason": "partial_values_missing",
-      "coverage_pct": 1.37,
-      "missing_count": 794
+      "coverage_pct": 1.98,
+      "missing_count": 496
     },
     {
       "metric": "Rank_In_Portfolio",
@@ -2950,8 +2950,8 @@
       "required": false,
       "fallback_available": false,
       "missing_reason": "partial_values_missing",
-      "coverage_pct": 1.37,
-      "missing_count": 794
+      "coverage_pct": 1.98,
+      "missing_count": 496
     },
     {
       "metric": "Analyst_Recommendation_Label",
@@ -2962,8 +2962,8 @@
       "required": false,
       "fallback_available": false,
       "missing_reason": "partial_values_missing",
-      "coverage_pct": 66.58,
-      "missing_count": 269
+      "coverage_pct": 63.64,
+      "missing_count": 184
     },
     {
       "metric": "Best_Factor",
@@ -2974,8 +2974,8 @@
       "required": false,
       "fallback_available": true,
       "missing_reason": "partial_values_missing",
-      "coverage_pct": 95.9,
-      "missing_count": 33
+      "coverage_pct": 95.26,
+      "missing_count": 24
     },
     {
       "metric": "Top_Correlated_ETF",
@@ -2986,8 +2986,8 @@
       "required": false,
       "fallback_available": false,
       "missing_reason": "partial_values_missing",
-      "coverage_pct": 95.9,
-      "missing_count": 33
+      "coverage_pct": 95.26,
+      "missing_count": 24
     },
     {
       "metric": "Revenue",
@@ -3406,12 +3406,6 @@
       "missing_pct": 2.51
     },
     {
-      "ticker": "AMPGR",
-      "missing_count": 6,
-      "metric_count": 239,
-      "missing_pct": 2.51
-    },
-    {
       "ticker": "AUROW",
       "missing_count": 6,
       "metric_count": 239,
@@ -3424,37 +3418,7 @@
       "missing_pct": 2.51
     },
     {
-      "ticker": "BRLSW",
-      "missing_count": 6,
-      "metric_count": 239,
-      "missing_pct": 2.51
-    },
-    {
-      "ticker": "CELUW",
-      "missing_count": 6,
-      "metric_count": 239,
-      "missing_pct": 2.51
-    },
-    {
-      "ticker": "DAVEW",
-      "missing_count": 6,
-      "metric_count": 239,
-      "missing_pct": 2.51
-    },
-    {
-      "ticker": "DFUKF",
-      "missing_count": 6,
-      "metric_count": 239,
-      "missing_pct": 2.51
-    },
-    {
       "ticker": "DHCNL",
-      "missing_count": 6,
-      "metric_count": 239,
-      "missing_pct": 2.51
-    },
-    {
-      "ticker": "DNABW",
       "missing_count": 6,
       "metric_count": 239,
       "missing_pct": 2.51
@@ -3467,6 +3431,12 @@
     },
     {
       "ticker": "GGROW",
+      "missing_count": 6,
+      "metric_count": 239,
+      "missing_pct": 2.51
+    },
+    {
+      "ticker": "GOOGN",
       "missing_count": 6,
       "metric_count": 239,
       "missing_pct": 2.51
@@ -3496,24 +3466,6 @@
       "missing_pct": 2.51
     },
     {
-      "ticker": "LWACW",
-      "missing_count": 6,
-      "metric_count": 239,
-      "missing_pct": 2.51
-    },
-    {
-      "ticker": "MDA",
-      "missing_count": 6,
-      "metric_count": 239,
-      "missing_pct": 2.51
-    },
-    {
-      "ticker": "MLECW",
-      "missing_count": 6,
-      "metric_count": 239,
-      "missing_pct": 2.51
-    },
-    {
       "ticker": "MMED",
       "missing_count": 6,
       "metric_count": 239,
@@ -3532,13 +3484,13 @@
       "missing_pct": 2.51
     },
     {
-      "ticker": "PYAIF",
+      "ticker": "RDZNW",
       "missing_count": 6,
       "metric_count": 239,
       "missing_pct": 2.51
     },
     {
-      "ticker": "RDZNW",
+      "ticker": "RGTIW",
       "missing_count": 6,
       "metric_count": 239,
       "missing_pct": 2.51
@@ -3574,10 +3526,58 @@
       "missing_pct": 2.51
     },
     {
-      "ticker": "WLIIW",
+      "ticker": "XNDU",
       "missing_count": 6,
       "metric_count": 239,
       "missing_pct": 2.51
+    },
+    {
+      "ticker": "PAYP",
+      "missing_count": 5,
+      "metric_count": 239,
+      "missing_pct": 2.09
+    },
+    {
+      "ticker": "SUNB",
+      "missing_count": 5,
+      "metric_count": 239,
+      "missing_pct": 2.09
+    },
+    {
+      "ticker": "AAOI",
+      "missing_count": 4,
+      "metric_count": 239,
+      "missing_pct": 1.67
+    },
+    {
+      "ticker": "ADEA",
+      "missing_count": 4,
+      "metric_count": 239,
+      "missing_pct": 1.67
+    },
+    {
+      "ticker": "ADMA",
+      "missing_count": 4,
+      "metric_count": 239,
+      "missing_pct": 1.67
+    },
+    {
+      "ticker": "AER",
+      "missing_count": 4,
+      "metric_count": 239,
+      "missing_pct": 1.67
+    },
+    {
+      "ticker": "AESI",
+      "missing_count": 4,
+      "metric_count": 239,
+      "missing_pct": 1.67
+    },
+    {
+      "ticker": "AGIO",
+      "missing_count": 4,
+      "metric_count": 239,
+      "missing_pct": 1.67
     }
   ],
   "ticker_replacements": [],
@@ -3586,10 +3586,10 @@
   "cache": {
     "enabled": true,
     "path": "data_feeder/value_cache.json",
-    "as_of_count": 5,
-    "ticker_count": 948,
-    "value_count": 223371,
-    "values_written_this_run": 189667
+    "as_of_count": 6,
+    "ticker_count": 506,
+    "value_count": 119204,
+    "values_written_this_run": 119204
   },
   "registry": {
     "version": 1,

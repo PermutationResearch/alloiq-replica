@@ -1,0 +1,869 @@
+{
+  "schema_version": "thelma-agent-api-v1",
+  "kind": "portfolio_ii",
+  "status": "ok",
+  "as_of": "2026-07-10",
+  "built_at": "2026-07-10T12:11:48+00:00",
+  "portfolio_ii": {
+    "status": "ok",
+    "method": "weighted_economic_rank_plus_inverse_vol",
+    "top_n": 20,
+    "available_factor_count": 45,
+    "factor_weight_count": 45,
+    "missing_factors": [],
+    "holdings": [
+      {
+        "symbol": "ARIS",
+        "name": "Aris Mining Corporation",
+        "sector": "Basic Materials",
+        "rank": 1,
+        "score": 71.310377,
+        "weight": 0.04376,
+        "sharpe": 1.16011,
+        "relative_z_score": 1.225319,
+        "piotroski_f_score": 6,
+        "fcf_yield": 3.913201,
+        "return_63d": -28.46751
+      },
+      {
+        "symbol": "MU",
+        "name": "Micron Technology, Inc.",
+        "sector": "Technology",
+        "rank": 3,
+        "score": 70.137837,
+        "weight": 0.042611,
+        "sharpe": 2.722372,
+        "relative_z_score": 3.740387,
+        "piotroski_f_score": 5,
+        "fcf_yield": 0.144793,
+        "return_63d": 143.845436
+      },
+      {
+        "symbol": "IDR",
+        "name": "Idaho Strategic Resources, Inc.",
+        "sector": "Basic Materials",
+        "rank": 4,
+        "score": 69.755812,
+        "weight": 0.032196,
+        "sharpe": 0.934126,
+        "relative_z_score": 0.504375,
+        "piotroski_f_score": 4,
+        "fcf_yield": 1.287011,
+        "return_63d": -15.537954
+      },
+      {
+        "symbol": "IAG",
+        "name": "IAMGOLD Corporation",
+        "sector": "Basic Materials",
+        "rank": 5,
+        "score": 69.729015,
+        "weight": 0.038799,
+        "sharpe": 1.232894,
+        "relative_z_score": 2.138485,
+        "piotroski_f_score": 6,
+        "fcf_yield": 9.680754,
+        "return_63d": -21.352312
+      },
+      {
+        "symbol": "EZPW",
+        "name": "EZCORP, Inc.",
+        "sector": "Financial Services",
+        "rank": 6,
+        "score": 69.387352,
+        "weight": 0.070932,
+        "sharpe": 2.328139,
+        "relative_z_score": 1.095695,
+        "piotroski_f_score": 3,
+        "fcf_yield": 5.063382,
+        "return_63d": 21.548337
+      },
+      {
+        "symbol": "FSM",
+        "name": "Fortuna Mining Corp.",
+        "sector": "Basic Materials",
+        "rank": 7,
+        "score": 69.358545,
+        "weight": 0.040803,
+        "sharpe": 0.467678,
+        "relative_z_score": 0.264935,
+        "piotroski_f_score": 5,
+        "fcf_yield": 10.873098,
+        "return_63d": -18.844703
+      },
+      {
+        "symbol": "PKE",
+        "name": "Park Aerospace Corp.",
+        "sector": "Industrials",
+        "rank": 8,
+        "score": 68.739532,
+        "weight": 0.070038,
+        "sharpe": 1.823675,
+        "relative_z_score": 1.68446,
+        "piotroski_f_score": 5,
+        "fcf_yield": 1.193153,
+        "return_63d": 20.07084
+      },
+      {
+        "symbol": "BLBD",
+        "name": "Blue Bird Corporation",
+        "sector": "Industrials",
+        "rank": 9,
+        "score": 68.727809,
+        "weight": 0.044153,
+        "sharpe": 1.187922,
+        "relative_z_score": 1.414166,
+        "piotroski_f_score": 5,
+        "fcf_yield": 6.206547,
+        "return_63d": 27.582826
+      },
+      {
+        "symbol": "AMAT",
+        "name": "Applied Materials, Inc.",
+        "sector": "Technology",
+        "rank": 10,
+        "score": 67.861928,
+        "weight": 0.051287,
+        "sharpe": 1.938907,
+        "relative_z_score": 2.278532,
+        "piotroski_f_score": 4,
+        "fcf_yield": 1.210663,
+        "return_63d": 52.803008
+      },
+      {
+        "symbol": "TNK",
+        "name": "Teekay Tankers Ltd.",
+        "sector": "Energy",
+        "rank": 11,
+        "score": 67.698298,
+        "weight": 0.050766,
+        "sharpe": 1.131162,
+        "relative_z_score": 0.359832,
+        "piotroski_f_score": 2,
+        "fcf_yield": 0.571265,
+        "return_63d": -8.606045
+      },
+      {
+        "symbol": "NVDA",
+        "name": "NVIDIA Corporation",
+        "sector": "Technology",
+        "rank": 12,
+        "score": 67.587425,
+        "weight": 0.045846,
+        "sharpe": 0.559146,
+        "relative_z_score": -1.211076,
+        "piotroski_f_score": 3,
+        "fcf_yield": 1.980358,
+        "return_63d": 11.368627
+      },
+      {
+        "symbol": "ANET",
+        "name": "Arista Networks, Inc.",
+        "sector": "Technology",
+        "rank": 13,
+        "score": 67.390299,
+        "weight": 0.051421,
+        "sharpe": 0.990244,
+        "relative_z_score": 0.653533,
+        "piotroski_f_score": 3,
+        "fcf_yield": 1.948954,
+        "return_63d": 27.310949
+      },
+      {
+        "symbol": "HALO",
+        "name": "Halozyme Therapeutics, Inc.",
+        "sector": "Healthcare",
+        "rank": 14,
+        "score": 67.253299,
+        "weight": 0.064594,
+        "sharpe": 0.984182,
+        "relative_z_score": 1.277311,
+        "piotroski_f_score": 4,
+        "fcf_yield": 3.742995,
+        "return_63d": 20.158952
+      },
+      {
+        "symbol": "FIX",
+        "name": "Comfort Systems USA, Inc.",
+        "sector": "Industrials",
+        "rank": 15,
+        "score": 66.80763,
+        "weight": 0.055052,
+        "sharpe": 2.107769,
+        "relative_z_score": 1.745419,
+        "piotroski_f_score": 4,
+        "fcf_yield": 1.741434,
+        "return_63d": 16.847942
+      },
+      {
+        "symbol": "IESC",
+        "name": "IES Holdings, Inc.",
+        "sector": "Industrials",
+        "rank": 16,
+        "score": 66.502981,
+        "weight": 0.044006,
+        "sharpe": 1.134677,
+        "relative_z_score": 0.961773,
+        "piotroski_f_score": 3,
+        "fcf_yield": 1.773636,
+        "return_63d": 22.898225
+      },
+      {
+        "symbol": "ECG",
+        "name": "Everus Construction Group, Inc.",
+        "sector": "Industrials",
+        "rank": 17,
+        "score": 66.28827,
+        "weight": 0.037889,
+        "sharpe": 1.199423,
+        "relative_z_score": 1.31158,
+        "piotroski_f_score": 4,
+        "fcf_yield": 1.321625,
+        "return_63d": 8.101364
+      },
+      {
+        "symbol": "IRMD",
+        "name": "IRADIMED CORPORATION",
+        "sector": "Healthcare",
+        "rank": 18,
+        "score": 66.179909,
+        "weight": 0.055923,
+        "sharpe": 1.417827,
+        "relative_z_score": 0.813904,
+        "piotroski_f_score": 4,
+        "fcf_yield": 1.34234,
+        "return_63d": 0.961865
+      },
+      {
+        "symbol": "CRUS",
+        "name": "Cirrus Logic, Inc.",
+        "sector": "Technology",
+        "rank": 19,
+        "score": 66.064514,
+        "weight": 0.066224,
+        "sharpe": 0.805539,
+        "relative_z_score": 0.503772,
+        "piotroski_f_score": 4,
+        "fcf_yield": 8.584471,
+        "return_63d": -3.164972
+      },
+      {
+        "symbol": "CIEN",
+        "name": "Ciena Corporation",
+        "sector": "Technology",
+        "rank": 20,
+        "score": 65.985798,
+        "weight": 0.051235,
+        "sharpe": 2.529272,
+        "relative_z_score": 2.298602,
+        "piotroski_f_score": 5,
+        "fcf_yield": 1.065821,
+        "return_63d": -6.410804
+      },
+      {
+        "symbol": "AMD",
+        "name": "Advanced Micro Devices, Inc.",
+        "sector": "Technology",
+        "rank": 21,
+        "score": 65.814631,
+        "weight": 0.042465,
+        "sharpe": 1.982469,
+        "relative_z_score": 2.27979,
+        "piotroski_f_score": 5,
+        "fcf_yield": 0.74819,
+        "return_63d": 135.83813
+      }
+    ],
+    "factor_weights": [
+      {
+        "factor": "Dividends_Plus_Buyback_to_FCF",
+        "label": "(Dividends + Share Buyback) / FCF",
+        "weight": 5.5,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Asset_Turnover",
+        "label": "Asset Turnover",
+        "weight": 5.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "CapEx_to_DepAmor",
+        "label": "CapEx / (Depr + Amor)",
+        "weight": 5.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Current_Ratio",
+        "label": "Current Ratio",
+        "weight": 6.5,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Debt_Ratio",
+        "label": "Debt Ratio",
+        "weight": 6.5,
+        "direction": "Inverted",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Dividends_to_FCF",
+        "label": "Dividends / FCF",
+        "weight": 6.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Gross_Profit_Margin",
+        "label": "Gross Profit Margin",
+        "weight": 8.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Interest_Coverage",
+        "label": "Interest Coverage",
+        "weight": 3.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Inventory_Turnover",
+        "label": "Inventory Turnover",
+        "weight": 5.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Net_Profit_Margin",
+        "label": "Net Profit Margin",
+        "weight": 7.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Quick_Ratio",
+        "label": "Quick Ratio",
+        "weight": 5.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "ROA",
+        "label": "Return on Assets",
+        "weight": 6.5,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "ROE",
+        "label": "Return on Equity",
+        "weight": 7.5,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Share_Buyback_to_FCF",
+        "label": "Share Buyback / FCF",
+        "weight": 6.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Assets_Growth_TTM",
+        "label": "Assets Growth TTM",
+        "weight": 6.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Earnings_Growth_TTM",
+        "label": "Earnings Growth TTM",
+        "weight": 6.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Assets_Growth_QOQ",
+        "label": "Assets Growth QOQ",
+        "weight": 7.5,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Earnings_Growth_QOQ",
+        "label": "Earnings Growth QOQ",
+        "weight": 7.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Assets_Growth_YOY",
+        "label": "Assets Growth YOY",
+        "weight": 6.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Earnings_Growth_YOY",
+        "label": "Earnings Growth YOY",
+        "weight": 7.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "FCF_Growth_TTM",
+        "label": "FCF Growth TTM",
+        "weight": 5.5,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Sales_Growth_TTM",
+        "label": "Sales Growth TTM",
+        "weight": 6.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "FCF_Growth_QOQ",
+        "label": "FCF Growth QOQ",
+        "weight": 6.5,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Sales_Growth_QOQ",
+        "label": "Sales Growth QOQ",
+        "weight": 6.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "FCF_Growth_YOY",
+        "label": "FCF Growth YOY",
+        "weight": 6.5,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Sales_Growth_YOY",
+        "label": "Sales Growth YOY",
+        "weight": 7.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Dividend_Yield",
+        "label": "Dividend Yield",
+        "weight": 4.5,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Earnings_Yield",
+        "label": "Earnings Yield",
+        "weight": 7.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "FCF_Yield",
+        "label": "FCF Yield",
+        "weight": 7.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Market_Cap",
+        "label": "Market-Cap",
+        "weight": 5.0,
+        "direction": "Inverted",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "PE_Ratio",
+        "label": "P/E",
+        "weight": 5.0,
+        "direction": "Inverted",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "PS_Ratio",
+        "label": "P/Sales",
+        "weight": 5.0,
+        "direction": "Inverted",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Free_Cash_Flow",
+        "label": "Free Cash Flow",
+        "weight": 4.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Operating_Margin",
+        "label": "Operating Margin",
+        "weight": 5.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "FCF_to_Net_Income",
+        "label": "Free Cash Flow to Net Income",
+        "weight": 6.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Liabilities_to_Equity",
+        "label": "Liabilities to Equity Ratio",
+        "weight": 5.0,
+        "direction": "Inverted",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "EPS_Diluted",
+        "label": "Earnings Per Share, Diluted",
+        "weight": 5.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Sales_Per_Share",
+        "label": "Sales Per Share",
+        "weight": 5.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Piotroski_F-Score",
+        "label": "Piotroski F-Score",
+        "weight": 7.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "FCF_Per_Share",
+        "label": "Free Cash Flow Per Share",
+        "weight": 6.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Dividend_Payout_Ratio",
+        "label": "Dividend Payout Ratio",
+        "weight": 0.0,
+        "direction": "Inverted",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Operating_Leverage",
+        "label": "Operating Leverage",
+        "weight": 6.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Sharpe_Ratio",
+        "label": "Sharpe Ratio",
+        "weight": 20.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Relative_Z_Score",
+        "label": "Relative Z-Score",
+        "weight": 20.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Cash_ROIC",
+        "label": "Cash Return On Invested Capital",
+        "weight": 6.5,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "ROIC",
+        "label": "Return On Invested Capital",
+        "weight": 6.5,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      }
+    ]
+  },
+  "coverage": {
+    "holding_count": 20,
+    "factor_weight_count": 46,
+    "available_factor_count": 45,
+    "missing_factor_count": 0,
+    "ranked_quant_universe": 506
+  },
+  "explain": {
+    "model": "Alpha Vol Target Momentum",
+    "summary": "Portfolio II ranks stocks with weighted fundamentals, quality, growth, value, Sharpe, and relative Z-score inputs.",
+    "weighting_rule": "The factor_weights rows are the machine-readable source of the sheet weights, including Sharpe Ratio and Relative Z-Score at 20 each.",
+    "sizing_rule": "Holdings are normalized from the ranked Portfolio II book; optimizer gates and portfolio constraints remain outside this factor score.",
+    "coverage_rule": "A factor is accepted only when present in the quant dataframe and populated for the ranking universe.",
+    "top_weighted_factors": [
+      {
+        "factor": "Sharpe_Ratio",
+        "label": "Sharpe Ratio",
+        "weight": 20.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Relative_Z_Score",
+        "label": "Relative Z-Score",
+        "weight": 20.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Gross_Profit_Margin",
+        "label": "Gross Profit Margin",
+        "weight": 8.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "ROE",
+        "label": "Return on Equity",
+        "weight": 7.5,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Assets_Growth_QOQ",
+        "label": "Assets Growth QOQ",
+        "weight": 7.5,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Net_Profit_Margin",
+        "label": "Net Profit Margin",
+        "weight": 7.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Earnings_Growth_QOQ",
+        "label": "Earnings Growth QOQ",
+        "weight": 7.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Earnings_Growth_YOY",
+        "label": "Earnings Growth YOY",
+        "weight": 7.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Sales_Growth_YOY",
+        "label": "Sales Growth YOY",
+        "weight": 7.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      },
+      {
+        "factor": "Earnings_Yield",
+        "label": "Earnings Yield",
+        "weight": 7.0,
+        "direction": "Positive",
+        "present": true,
+        "available": true,
+        "non_null_count": 506,
+        "coverage_pct": 100.0
+      }
+    ],
+    "available_factor_count": 45,
+    "factor_weight_count": 45,
+    "missing_factors": [],
+    "ranked_quant_universe": 506
+  },
+  "source_artifacts": [
+    {
+      "name": "latest",
+      "href": "/data/latest.json"
+    },
+    {
+      "name": "quant",
+      "href": "/data/quant.json"
+    }
+  ]
+}

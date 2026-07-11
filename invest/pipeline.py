@@ -9,6 +9,7 @@ from invest.env import configure_runtime_environment, load_env
 configure_runtime_environment()
 
 from invest.config import DATA_DIR
+from invest.agent_api import build_audit_report, load_latest_payload, print_audit_report, write_agent_api_artifacts
 from invest.engine.builder import build_live_payload, publish
 from invest.freshness import build_freshness_contract
 from invest.pipeline_artifacts import (
@@ -46,6 +47,8 @@ def run_pipeline(
             "Wrote lane artifacts: "
             + ", ".join(f"{lane}={row.get('status')}" for lane, row in manifest.get("lanes", {}).items())
         )
+    agent_manifest = write_agent_api_artifacts(payload)
+    print(f"Wrote agent API artifacts: {agent_manifest.get('artifact_count')} tracked artifacts")
 
 
 def write_artifacts_from_latest(*, kind: str | None = None) -> dict[str, Any]:
@@ -108,6 +111,18 @@ def main() -> None:
         help="Compose and publish latest.json from latest healthy lane artifacts after the lane finishes.",
     )
 
+    agent_api = sub.add_parser("agent-api", help="Build compact public/agent payloads and public data manifest")
+    agent_api.add_argument("--latest", default=None, help="Optional latest.json path; defaults to public/data/latest.json.")
+
+    audit = sub.add_parser("audit-data", help="Audit freshness, coverage, schemas, and agent endpoint readiness")
+    audit.add_argument("--latest", default=None, help="Optional latest.json path; defaults to public/data/latest.json.")
+    audit.add_argument("--json", action="store_true", help="Print machine-readable JSON report.")
+    audit.add_argument(
+        "--write-agent-api",
+        action="store_true",
+        help="Rebuild public/agent payloads and public/data/manifest.json before reporting.",
+    )
+
     sync = sub.add_parser("sync-gw", help="Sync config/gw_portfolio.yaml from a vetted latest.json source")
     sync_source = sync.add_mutually_exclusive_group()
     sync_source.add_argument("--url", default=None, help="HTTPS source URL for a Thelma latest.json payload.")
@@ -146,6 +161,23 @@ def main() -> None:
             run_flow_lane(kind=args.kind)
         if args.compose:
             compose_latest_from_artifacts()
+        return
+
+    if args.command == "agent-api":
+        payload = load_latest_payload(args.latest)
+        manifest = write_agent_api_artifacts(payload)
+        print(json.dumps(manifest, indent=2, allow_nan=False))
+        return
+
+    if args.command == "audit-data":
+        payload = load_latest_payload(args.latest)
+        if args.write_agent_api:
+            write_agent_api_artifacts(payload)
+        report = build_audit_report(payload)
+        if args.json:
+            print(json.dumps(report, indent=2, allow_nan=False))
+        else:
+            print(print_audit_report(report))
         return
 
     if args.command == "sync-gw":

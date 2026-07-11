@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thelma.finance/schemas/latest.schema.json",
+  "title": "THELMA latest payload",
+  "type": "object",
+  "required": [
+    "as_of",
+    "freshness",
+    "quant",
+    "manager_radar",
+    "institutional_flow",
+    "flow_signal_portfolio",
+    "carver"
+  ],
+  "properties": {
+    "as_of": {
+      "type": "string"
+    },
+    "freshness": {
+      "type": "object"
+    },
+    "quant": {
+      "$ref": "./quant.schema.json"
+    },
+    "manager_radar": {
+      "$ref": "./manager_radar.schema.json"
+    },
+    "institutional_flow": {
+      "type": "object"
+    },
+    "flow_signal_portfolio": {
+      "type": "object"
+    },
+    "carver": {
+      "$ref": "./carver.schema.json"
+    }
+  },
+  "additionalProperties": true
+}

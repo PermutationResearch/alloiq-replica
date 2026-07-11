@@ -1,0 +1,103 @@
+{
+  "schema_version": "thelma-agent-api-v1",
+  "kind": "agent_manifest",
+  "status": "partial",
+  "as_of": "2026-07-10",
+  "built_at": "2026-07-10T12:11:48+00:00",
+  "endpoints": {
+    "agent/brief": {
+      "key": "agent/brief",
+      "href": "/agent/brief.json",
+      "bytes": 7901,
+      "status": "partial",
+      "schema": null,
+      "as_of": "2026-07-10",
+      "built_at": "2026-07-10T12:11:48+00:00",
+      "coverage": {}
+    },
+    "agent/carver": {
+      "key": "agent/carver",
+      "href": "/agent/carver.json",
+      "bytes": 11815,
+      "status": "cached",
+      "schema": "carver",
+      "as_of": "2026-07-10",
+      "built_at": "2026-07-10T12:11:48+00:00",
+      "coverage": {
+        "positions": 23
+      }
+    },
+    "agent/flow": {
+      "key": "agent/flow",
+      "href": "/agent/flow.json",
+      "bytes": 111596,
+      "status": "ok",
+      "schema": "flow",
+      "as_of": "2026-07-10",
+      "built_at": "2026-07-10T12:11:48+00:00",
+      "coverage": {
+        "symbols": 0,
+        "positions": 25
+      }
+    },
+    "agent/freshness": {
+      "key": "agent/freshness",
+      "href": "/agent/freshness.json",
+      "bytes": 5726,
+      "status": "partial",
+      "schema": null,
+      "as_of": "2026-07-10",
+      "built_at": "2026-07-10T12:11:48+00:00",
+      "coverage": {}
+    },
+    "agent/managers": {
+      "key": "agent/managers",
+      "href": "/agent/managers.json",
+      "bytes": 715461,
+      "status": "ok",
+      "schema": "manager_radar",
+      "as_of": "2026-07-10",
+      "built_at": "2026-07-10T12:11:48+00:00",
+      "coverage": {
+        "manager_count": 85,
+        "top_consensus": 20
+      }
+    },
+    "agent/portfolio-ii": {
+      "key": "agent/portfolio-ii",
+      "href": "/agent/portfolio-ii.json",
+      "bytes": 23244,
+      "status": "ok",
+      "schema": "portfolio_ii",
+      "as_of": "2026-07-10",
+      "built_at": "2026-07-10T12:11:48+00:00",
+      "coverage": {
+        "holdings": 20,
+        "factor_weights": 46
+      }
+    },
+    "agent/quant-summary": {
+      "key": "agent/quant-summary",
+      "href": "/agent/quant-summary.json",
+      "bytes": 39935,
+      "status": "ok",
+      "schema": "quant",
+      "as_of": "2026-07-10",
+      "built_at": "2026-07-10T12:11:48+00:00",
+      "coverage": {}
+    }
+  },
+  "endpoint_count": 7,
+  "explain_blocks": [
+    "portfolio_ii",
+    "quant",
+    "carver",
+    "manager_radar",
+    "flow"
+  ],
+  "usage": {
+    "preferred_base": "/agent",
+    "full_payload": "/data/latest.json",
+    "note": "Agents should prefer /agent/*.json for compact reads and use latest.json only for deep drilldowns."
+  }
+}

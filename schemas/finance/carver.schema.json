@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thelma.finance/schemas/carver.schema.json",
+  "title": "THELMA Robert Carver positioning",
+  "type": "object",
+  "required": ["status", "positions", "market_read", "totals"],
+  "properties": {
+    "status": { "type": "string" },
+    "as_of": { "type": "string" },
+    "positions": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "market_read": { "type": "object" },
+    "totals": { "type": "object" },
+    "by_asset_class": { "type": "object" },
+    "sources": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  },
+  "additionalProperties": true
+}

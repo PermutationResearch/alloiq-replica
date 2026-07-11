@@ -27,6 +27,56 @@ async function readJsonFromFirstAvailable(paths) {
   throw new Error(`Missing required JSON file. Tried: ${misses.join(", ")}`);
 }
 
+async function optionalArtifactStatus(file, href, schema = null) {
+  try {
+    const info = await stat(file);
+    let payload = null;
+    try {
+      payload = JSON.parse(await readFile(file, "utf8"));
+    } catch {
+      payload = null;
+    }
+    return {
+      href,
+      bytes: info.size,
+      status: artifactPayloadStatus(payload),
+      as_of: payload?.as_of || payload?.freshness?.as_of || null,
+      built_at: payload?.built_at || payload?.site?.built_at || payload?.freshness?.built_at || null,
+      schema,
+    };
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+function artifactPayloadStatus(payload) {
+  if (!payload || typeof payload !== "object") return "failed";
+  const primaryStatuses = [
+    payload.status,
+    payload.quant?.status,
+    payload.portfolio_ii?.status,
+    payload.carver?.status,
+    payload.institutional_flow?.status,
+    payload.flow_signal_portfolio?.status,
+  ].filter(Boolean).map((value) => String(value).toLowerCase());
+  const statuses = primaryStatuses.length
+    ? primaryStatuses
+    : [payload.freshness?.status].filter(Boolean).map((value) => String(value).toLowerCase());
+  if (statuses.some((status) => ["failed", "error", "missing"].includes(status))) return "failed";
+  if (statuses.some((status) => ["partial", "stale", "blocked", "limited", "attention"].includes(status))) return "partial";
+  return statuses.length ? "ok" : "ok";
+}
+
+function schemaForArtifactName(name) {
+  if (name === "latest") return "latest";
+  if (name === "quant" || name === "demo-pro-quant") return "quant";
+  if (name === "managers" || name === "demo-pro-managers") return "manager_radar";
+  if (name === "flow" || name === "demo-pro-flow") return "flow";
+  if (name === "market" || name === "macro" || name === "moves") return "carver";
+  return null;
+}
+
 let latest = await readJsonFromFirstAvailable(["data/latest.json", "public/data/latest.json"]);
 const dataDir = "public/data";
 const FLOW_PORTFOLIO_NAME = "Flow + Signals Portfolio";
@@ -1046,6 +1096,7 @@ if (String(latest.quant?.status || "").toLowerCase() === "ok") {
 }
 await atomicWriteJson(`${dataDir}/demo-pro-commodity-cycle.json`, resolvedDemoProCommodityCycle);
 const manifest = {
+  schema_version: "thelma-public-manifest-v2",
   status: "ok",
   as_of: latest.as_of,
   built_at: latest.site?.built_at || null,
@@ -1081,6 +1132,73 @@ for (const [key, href] of Object.entries(manifest.files)) {
   const info = await stat(`public${href}`);
   manifest.files[key] = { href, bytes: info.size };
 }
+
+manifest.artifacts = {};
+for (const [key, row] of Object.entries(manifest.files)) {
+  const artifact = await optionalArtifactStatus(`public${row.href}`, row.href, key === "latest" ? "latest" : null);
+  manifest.artifacts[`data/${key}`] = {
+    key: `data/${key}`,
+    ...(artifact || row),
+  };
+}
+for (const [key, row] of Object.entries(manifest.views)) {
+  manifest.artifacts[`data/${key}`] = {
+    key: `data/${key}`,
+    href: row.href,
+    bytes: row.bytes,
+    status: artifactPayloadStatus(row.freshness || latest.freshness || {}),
+    schema: key === "quant" ? "quant" : key === "managers" ? "manager_radar" : key === "flow" ? "flow" : null,
+    as_of: row.freshness?.as_of || latest.as_of || null,
+    built_at: row.freshness?.built_at || latest.site?.built_at || null,
+  };
+}
+for (const fileName of await readdir(dataDir)) {
+  if (!fileName.endsWith(".json") || fileName === "manifest.json") continue;
+  const name = fileName.slice(0, -5);
+  const key = `data/${name}`;
+  const artifact = await optionalArtifactStatus(`${dataDir}/${fileName}`, `/data/${fileName}`, schemaForArtifactName(name));
+  if (artifact) {
+    manifest.artifacts[key] = { key, ...artifact };
+  }
+}
+const agentEndpointSchemas = {
+  manifest: null,
+  freshness: null,
+  brief: null,
+  "portfolio-ii": "portfolio_ii",
+  "quant-summary": "quant",
+  carver: "carver",
+  managers: "manager_radar",
+  flow: "flow",
+};
+const agentEndpoints = {};
+for (const [name, schema] of Object.entries(agentEndpointSchemas)) {
+  const artifact = await optionalArtifactStatus(`public/agent/${name}.json`, `/agent/${name}.json`, schema);
+  if (!artifact) continue;
+  const key = `agent/${name}`;
+  agentEndpoints[key] = { key, ...artifact };
+  manifest.artifacts[key] = agentEndpoints[key];
+}
+manifest.agent = {
+  base_href: "/agent",
+  manifest_href: "/agent/manifest.json",
+  endpoints: agentEndpoints,
+  explain_blocks: ["portfolio_ii", "quant", "carver", "manager_radar", "flow"],
+};
+manifest.schemas = {
+  latest: { href: "/schemas/finance/latest.schema.json" },
+  quant: { href: "/schemas/finance/quant.schema.json" },
+  portfolio_ii: { href: "/schemas/finance/portfolio_ii.schema.json" },
+  manager_radar: { href: "/schemas/finance/manager_radar.schema.json" },
+  carver: { href: "/schemas/finance/carver.schema.json" },
+  flow: { href: "/schemas/finance/flow.schema.json" },
+};
+manifest.artifact_count = Object.keys(manifest.artifacts).length;
+manifest.artifact_status_summary = Object.values(manifest.artifacts).reduce((acc, row) => {
+  const status = row.status || "unknown";
+  acc[status] = (acc[status] || 0) + 1;
+  return acc;
+}, {});
 
 await atomicWriteJson(`${dataDir}/manifest.json`, manifest);
 

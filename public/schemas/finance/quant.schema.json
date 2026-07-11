@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thelma.finance/schemas/quant.schema.json",
+  "title": "THELMA quant block",
+  "type": "object",
+  "required": [
+    "status",
+    "rankings",
+    "portfolio_ii"
+  ],
+  "properties": {
+    "status": {
+      "type": "string"
+    },
+    "as_of": {
+      "type": "string"
+    },
+    "processed_count": {
+      "type": "number"
+    },
+    "universe_size": {
+      "type": "number"
+    },
+    "rankings": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "portfolio_ii": {
+      "$ref": "./portfolio_ii.schema.json"
+    },
+    "top_ir_book": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "top_ir_flow_coverage": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

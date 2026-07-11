@@ -721,7 +721,7 @@ def run_quant_snapshot(
         ranked_for_book,
         winsorized_returns_dict,
         spy_simple,
-        top_n=20,
+        top_n=40,
     )
     for row in top_ir_book:
         row["mode"] = top_ir_book_mode

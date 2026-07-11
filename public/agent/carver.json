@@ -1,0 +1,429 @@
+{
+  "schema_version": "thelma-agent-api-v1",
+  "kind": "carver",
+  "status": "cached",
+  "as_of": "2026-07-10",
+  "built_at": "2026-07-10T12:11:48+00:00",
+  "carver": {
+    "status": "cached",
+    "as_of": "09/07/2026 22:51",
+    "fetched_at": "2026-07-10T22:54:53.404055+00:00",
+    "totals": {
+      "total_risk_pct": 8.2,
+      "margin_pct": 36.3,
+      "net_risk_pct": 2.7,
+      "gross_risk_pct": 27.5,
+      "position_count": 23
+    },
+    "market_read": {
+      "headline": "Risk-on",
+      "summary": "Risk-on: Carver's trend book is net long equities.",
+      "score": 2,
+      "equity_beta": 0.43,
+      "bond_beta": 0.01,
+      "vol_beta": 0.0,
+      "implications": [
+        {
+          "label": "Equity index",
+          "detail": "Net long global equity-index futures - trend models lean risk-on.",
+          "lean": "risk-on",
+          "driver": "Equity beta +0.43"
+        },
+        {
+          "label": "US dollar",
+          "detail": "Net long USD - USD-bullish lean (headwind for multinationals / EM).",
+          "lean": "usd-bullish",
+          "driver": "FX beta -0.53"
+        }
+      ],
+      "sector_tilts": []
+    },
+    "by_asset_class": [
+      {
+        "asset_class": "FX",
+        "label": "Currencies (vs USD)",
+        "beta": -0.53,
+        "risk_pct": 3.8,
+        "stance": "short",
+        "long_count": 2,
+        "short_count": 3
+      },
+      {
+        "asset_class": "Equity",
+        "label": "Equity index",
+        "beta": 0.43,
+        "risk_pct": 6.3,
+        "stance": "long",
+        "long_count": 5,
+        "short_count": 1
+      },
+      {
+        "asset_class": "Sector",
+        "label": "Equity sectors",
+        "beta": 0.17,
+        "risk_pct": 0.8,
+        "stance": "long",
+        "long_count": 1,
+        "short_count": 0
+      },
+      {
+        "asset_class": "Ags",
+        "label": "Agriculturals",
+        "beta": 0.07,
+        "risk_pct": 2.2,
+        "stance": "long",
+        "long_count": 3,
+        "short_count": 2
+      },
+      {
+        "asset_class": "Metals",
+        "label": "Metals",
+        "beta": -0.03,
+        "risk_pct": 2.5,
+        "stance": "short",
+        "long_count": 0,
+        "short_count": 2
+      },
+      {
+        "asset_class": "Bond",
+        "label": "Government bonds",
+        "beta": 0.01,
+        "risk_pct": 1.7,
+        "stance": "long",
+        "long_count": 1,
+        "short_count": 3
+      }
+    ],
+    "positions": [
+      {
+        "code": "CHF",
+        "description": "CHFUSD currency",
+        "asset_class": "FX",
+        "region": "US",
+        "currency": "USD",
+        "contracts": -3.0,
+        "direction": "short",
+        "annual_risk_perc_capital": -3.4,
+        "exposure_perc_capital": -49.9,
+        "annual_vol_perc": 6.9,
+        "changed": false
+      },
+      {
+        "code": "AEX",
+        "description": "Netherlands equity index AEX",
+        "asset_class": "Equity",
+        "region": "EMEA",
+        "currency": "EUR",
+        "contracts": 1.0,
+        "direction": "long",
+        "annual_risk_perc_capital": 3.3,
+        "exposure_perc_capital": 26.3,
+        "annual_vol_perc": 12.5,
+        "changed": false
+      },
+      {
+        "code": "SMI",
+        "description": "Swiss equity index SMI",
+        "asset_class": "Equity",
+        "region": "EMEA",
+        "currency": "CHF",
+        "contracts": 1.0,
+        "direction": "long",
+        "annual_risk_perc_capital": 2.5,
+        "exposure_perc_capital": 18.7,
+        "annual_vol_perc": 13.3,
+        "changed": false
+      },
+      {
+        "code": "BITCOIN",
+        "description": "Micro Bitcoin",
+        "asset_class": "Metals",
+        "region": "US",
+        "currency": "USD",
+        "contracts": -7.0,
+        "direction": "short",
+        "annual_risk_perc_capital": -2.2,
+        "exposure_perc_capital": -4.6,
+        "annual_vol_perc": 46.8,
+        "changed": false
+      },
+      {
+        "code": "CAD10",
+        "description": "Canadian 10 year bond",
+        "asset_class": "Bond",
+        "region": "US",
+        "currency": "CAD",
+        "contracts": 4.0,
+        "direction": "long",
+        "annual_risk_perc_capital": 1.9,
+        "exposure_perc_capital": 36.0,
+        "annual_vol_perc": 5.3,
+        "changed": false
+      },
+      {
+        "code": "KR10",
+        "description": "Korean 10 year bond",
+        "asset_class": "Bond",
+        "region": "ASIA",
+        "currency": "KRW",
+        "contracts": -3.0,
+        "direction": "short",
+        "annual_risk_perc_capital": -1.5,
+        "exposure_perc_capital": -22.5,
+        "annual_vol_perc": 6.7,
+        "changed": false
+      },
+      {
+        "code": "LIVECOW",
+        "description": "Live cattle",
+        "asset_class": "Ags",
+        "region": "US",
+        "currency": "USD",
+        "contracts": 1.0,
+        "direction": "long",
+        "annual_risk_perc_capital": 1.4,
+        "exposure_perc_capital": 10.0,
+        "annual_vol_perc": 13.8,
+        "changed": false
+      },
+      {
+        "code": "GOLD_micro",
+        "description": "Gold micro",
+        "asset_class": "Metals",
+        "region": "US",
+        "currency": "USD",
+        "contracts": -1.0,
+        "direction": "short",
+        "annual_risk_perc_capital": -1.1,
+        "exposure_perc_capital": -4.4,
+        "annual_vol_perc": 25.6,
+        "changed": false
+      },
+      {
+        "code": "SOYOIL",
+        "description": "Soybean oil",
+        "asset_class": "Ags",
+        "region": "US",
+        "currency": "USD",
+        "contracts": 1.0,
+        "direction": "long",
+        "annual_risk_perc_capital": 1.0,
+        "exposure_perc_capital": 4.4,
+        "annual_vol_perc": 22.2,
+        "changed": false
+      },
+      {
+        "code": "LEANHOG",
+        "description": "Lean hogs",
+        "asset_class": "Ags",
+        "region": "US",
+        "currency": "USD",
+        "contracts": -1.0,
+        "direction": "short",
+        "annual_risk_perc_capital": -0.9,
+        "exposure_perc_capital": -3.6,
+        "annual_vol_perc": 24.3,
+        "changed": false
+      },
+      {
+        "code": "YENEUR",
+        "description": "YENEUR currency",
+        "asset_class": "FX",
+        "region": "US",
+        "currency": "JPY",
+        "contracts": 1.0,
+        "direction": "long",
+        "annual_risk_perc_capital": 0.9,
+        "exposure_perc_capital": 15.2,
+        "annual_vol_perc": 5.9,
+        "changed": false
+      },
+      {
+        "code": "BUND",
+        "description": "German 10 year bond Bund",
+        "asset_class": "Bond",
+        "region": "EMEA",
+        "currency": "EUR",
+        "contracts": -1.0,
+        "direction": "short",
+        "annual_risk_perc_capital": -0.8,
+        "exposure_perc_capital": -15.3,
+        "annual_vol_perc": 5.2,
+        "changed": false
+      },
+      {
+        "code": "REDWHEAT",
+        "description": "Hard Red Winter Wheat -KCBOT-",
+        "asset_class": "Ags",
+        "region": "US",
+        "currency": "USD",
+        "contracts": -1.0,
+        "direction": "short",
+        "annual_risk_perc_capital": -0.8,
+        "exposure_perc_capital": -3.5,
+        "annual_vol_perc": 22.4,
+        "changed": false
+      },
+      {
+        "code": "EU-BANKS",
+        "description": "Dow Jones Euro STOXX Banks Index",
+        "asset_class": "Sector",
+        "region": "EMEA",
+        "currency": "EUR",
+        "contracts": 2.0,
+        "direction": "long",
+        "annual_risk_perc_capital": 0.8,
+        "exposure_perc_capital": 3.6,
+        "annual_vol_perc": 21.7,
+        "changed": false
+      },
+      {
+        "code": "MXP",
+        "description": "MEXUSD currency",
+        "asset_class": "FX",
+        "region": "US",
+        "currency": "USD",
+        "contracts": 3.0,
+        "direction": "long",
+        "annual_risk_perc_capital": 0.8,
+        "exposure_perc_capital": 9.1,
+        "annual_vol_perc": 8.6,
+        "changed": false
+      },
+      {
+        "code": "DOW",
+        "description": "Micro E-Mini Dow Jones Industrial Average Index",
+        "asset_class": "Equity",
+        "region": "US",
+        "currency": "USD",
+        "contracts": 2.0,
+        "direction": "long",
+        "annual_risk_perc_capital": 0.7,
+        "exposure_perc_capital": 5.6,
+        "annual_vol_perc": 12.5,
+        "changed": false
+      },
+      {
+        "code": "CANOLA",
+        "description": "Rapeseed (Canola) in CAD",
+        "asset_class": "Ags",
+        "region": "US",
+        "currency": "CAD",
+        "contracts": 3.0,
+        "direction": "long",
+        "annual_risk_perc_capital": 0.7,
+        "exposure_perc_capital": 3.5,
+        "annual_vol_perc": 20.1,
+        "changed": false
+      },
+      {
+        "code": "JPY",
+        "description": "JPYUSD currency",
+        "asset_class": "FX",
+        "region": "US",
+        "currency": "USD",
+        "contracts": -1.0,
+        "direction": "short",
+        "annual_risk_perc_capital": -0.6,
+        "exposure_perc_capital": -8.2,
+        "annual_vol_perc": 7.2,
+        "changed": false
+      },
+      {
+        "code": "RUSSELL",
+        "description": "Micro E-Mini Russell 2000 Index",
+        "asset_class": "Equity",
+        "region": "US",
+        "currency": "USD",
+        "contracts": 2.0,
+        "direction": "long",
+        "annual_risk_perc_capital": 0.6,
+        "exposure_perc_capital": 3.2,
+        "annual_vol_perc": 17.5,
+        "changed": false
+      },
+      {
+        "code": "HANGENT_mini",
+        "description": "Hang Seng China Enterprise Index mini",
+        "asset_class": "Equity",
+        "region": "ASIA",
+        "currency": "HKD",
+        "contracts": -2.0,
+        "direction": "short",
+        "annual_risk_perc_capital": -0.5,
+        "exposure_perc_capital": -2.2,
+        "annual_vol_perc": 24.9,
+        "changed": false
+      },
+      {
+        "code": "US10",
+        "description": "US 10 year bond note",
+        "asset_class": "Bond",
+        "region": "US",
+        "currency": "USD",
+        "contracts": -1.0,
+        "direction": "short",
+        "annual_risk_perc_capital": -0.5,
+        "exposure_perc_capital": -11.6,
+        "annual_vol_perc": 4.5,
+        "changed": false
+      },
+      {
+        "code": "TOPIX",
+        "description": "Japan Mini Topix",
+        "asset_class": "Equity",
+        "region": "ASIA",
+        "currency": "JPY",
+        "contracts": 1.0,
+        "direction": "long",
+        "annual_risk_perc_capital": 0.5,
+        "exposure_perc_capital": 2.6,
+        "annual_vol_perc": 18.9,
+        "changed": false
+      },
+      {
+        "code": "EUR_micro",
+        "description": "EURUSD micro",
+        "asset_class": "FX",
+        "region": "US",
+        "currency": "USD",
+        "contracts": -1.0,
+        "direction": "short",
+        "annual_risk_perc_capital": -0.1,
+        "exposure_perc_capital": -1.5,
+        "annual_vol_perc": 5.5,
+        "changed": false
+      }
+    ],
+    "sources": {
+      "risk_report": "cache",
+      "strategy_report": "cache",
+      "instrument_list": "cache"
+    }
+  },
+  "coverage": {
+    "position_count": 23,
+    "asset_class_count": 0,
+    "source_count": 0
+  },
+  "explain": {
+    "summary": "Robert Carver positioning converts public futures trend-following reports into market regime, beta, and asset-class exposure context.",
+    "primary_use": "Use as macro/positioning context for equity risk, duration, USD, and commodity tilts.",
+    "not_a_signal": "This is not copied execution; it is a contextual market read from external futures positions.",
+    "freshness": {
+      "as_of": "09/07/2026 22:51",
+      "fetched_at": "2026-07-10T22:54:53.404055+00:00",
+      "source_count": 0
+    }
+  },
+  "source_artifacts": [
+    {
+      "name": "latest",
+      "href": "/data/latest.json"
+    },
+    {
+      "name": "market",
+      "href": "/data/market.json"
+    }
+  ]
+}
