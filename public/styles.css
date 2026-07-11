@@ -15145,6 +15145,7 @@ body.biasafe-theme #flowMarketSold > .idea .tags {
 
 /* Home hero viewport fill: prevent the page background from peeking under the first scene. */
 html:has(body.home-frontpage),
+html:has(body.home-frontpage) body,
 body.home-frontpage,
 body.home-frontpage .shell,
 body.home-frontpage .home-page {
@@ -15156,23 +15157,23 @@ body.home-frontpage .home-page {
 }
 
 body.home-frontpage .home-hero {
-  min-height: max(760px, 100dvh) !important;
+  min-height: max(760px, calc(100dvh + 8px)) !important;
   margin-top: calc(-1 * clamp(20px, 4vw, 52px)) !important;
-  margin-bottom: 0 !important;
+  margin-bottom: -8px !important;
 }
 
 body.home-frontpage .home-hero-animation,
 body.home-frontpage .home-hero-animation::after {
-  inset: 0 !important;
+  inset: 0 0 -16px !important;
 }
 
 body.home-frontpage .home-hero-matter {
-  inset: -8% 0 -24% !important;
-  min-height: 132% !important;
+  inset: -8% 0 -30% !important;
+  min-height: 138% !important;
 }
 
 @media (max-width: 900px) {
   body.home-frontpage .home-hero {
-    min-height: 100dvh !important;
+    min-height: calc(100dvh + 8px) !important;
   }
 }
