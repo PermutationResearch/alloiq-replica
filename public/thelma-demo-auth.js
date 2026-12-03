@@ -1,8 +1,6 @@
 (function () {
   const sessionKey = "thelma.demo.pro.session";
   const loginRefreshKey = "thelma.demo.pro.login-refresh";
-  const demoEmail = "demo@thelmafinance.com";
-  const demoPasswordHash = "a109e36947ad56de1dca1cc49f0ef8ac9ad9a7b1aa0df41fb3c4cb73c1ff01ea";
 
   function readSession() {
     try {
@@ -12,9 +10,19 @@
     }
   }
 
+  function sessionIsFresh(session) {
+    if (!session?.token || session?.tier !== "pro") return false;
+    if (!session.expiresAt) return true;
+    return Date.parse(session.expiresAt) > Date.now();
+  }
+
   function hasPremiumAccess() {
+    return sessionIsFresh(readSession());
+  }
+
+  function authHeaders() {
     const session = readSession();
-    return Boolean(session?.email === demoEmail && session?.tier === "pro");
+    return sessionIsFresh(session) ? { Authorization: `Bearer ${session.token}` } : {};
   }
 
   function dispatchAccessChange() {
@@ -41,13 +49,26 @@
     }, 900);
   }
 
-  function setSession(email) {
+  function tokenExpiry(token) {
+    try {
+      const bodyPart = String(token).split(".")[0].replace(/-/g, "+").replace(/_/g, "/");
+      const padded = bodyPart.padEnd(bodyPart.length + ((4 - (bodyPart.length % 4)) % 4), "=");
+      const body = JSON.parse(atob(padded));
+      return body.exp ? new Date(Number(body.exp) * 1000).toISOString() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function setSession({ email, token }) {
     window.localStorage.setItem(
       sessionKey,
       JSON.stringify({
         email,
+        token,
         tier: "pro",
         createdAt: new Date().toISOString(),
+        expiresAt: tokenExpiry(token),
       }),
     );
     dispatchAccessChange();
@@ -57,19 +78,6 @@
     window.localStorage.removeItem(sessionKey);
     dispatchAccessChange();
     window.location.reload();
-  }
-
-  async function sha256Hex(value) {
-    const bytes = new TextEncoder().encode(value);
-    const digest = await window.crypto.subtle.digest("SHA-256", bytes);
-    return Array.from(new Uint8Array(digest))
-      .map((byte) => byte.toString(16).padStart(2, "0"))
-      .join("");
-  }
-
-  async function passwordMatches(value) {
-    if (!window.crypto?.subtle) return false;
-    return (await sha256Hex(value)) === demoPasswordHash;
   }
 
   function closeProAccessModal() {
@@ -128,20 +136,39 @@
     event.preventDefault();
     const form = event.currentTarget;
     const status = form.querySelector(".demo-access-status");
+    const button = form.querySelector(".demo-access-submit");
     const email = String(new FormData(form).get("email") || "").trim().toLowerCase();
     const password = String(new FormData(form).get("password") || "");
     status.textContent = "Checking access...";
-    const ok = email === demoEmail && await passwordMatches(password);
-    if (!ok) {
-      status.textContent = "Email or password did not match a Pro account.";
-      return;
+    button.disabled = true;
+    try {
+      const response = await fetch("/api/demo-pro-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.token) {
+        // Only a genuine 401 means the credentials were wrong. Any other status
+        // (404 when the API isn't deployed, 5xx, a non-JSON body) is a service
+        // problem, and blaming the password would send the user chasing the
+        // wrong thing.
+        const message = response.status === 401
+          ? (payload.error || "Email or password did not match a Pro account.")
+          : `Pro login service is unavailable (HTTP ${response.status}). Please try again shortly.`;
+        throw new Error(message);
+      }
+      setSession({ email: payload.email || email, token: payload.token });
+      status.textContent = "Pro access unlocked. Loading data...";
+      closeLogin();
+      closeProAccessModal();
+      decorate();
+      ensureUnlockedAfterLogin();
+    } catch (error) {
+      status.textContent = error.message || "Pro login failed.";
+    } finally {
+      button.disabled = false;
     }
-    setSession(email);
-    status.textContent = "Pro access unlocked. Loading data...";
-    closeLogin();
-    closeProAccessModal();
-    decorate();
-    ensureUnlockedAfterLogin();
   }
 
   function openLogin() {
@@ -197,6 +224,7 @@
 
   window.addEventListener("DOMContentLoaded", decorate);
   window.ThelmaAuth = {
+    authHeaders,
     hasPremiumAccess,
     openLogin,
     logout,
